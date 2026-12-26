@@ -33,3 +33,11 @@ Isolated character work. Nothing here is read by the Android build, and nothing 
 - Key all 20 body bones (the set `Gentle_Idle` uses), never the 5 `Mouth_*` bones.
 - Animate in place. The app moves the overlay window.
 - Keep the 25 bone names, rest pose, morph order and existing clip names unchanged.
+
+## Rig suitability test
+
+    xvfb-run -a .venv/bin/python scripts/rig_suitability.py source/X.glb previews/X
+
+Runs 14 poses in memory (never writes a GLB), renders front / three-quarter / side sheets and writes
+`report.json`. The v12 result to compare against is in `reports/v12-baseline/`. "In head/torso %" is an
+approximate nearest-surface test: use it to compare models, and confirm with the renders.
