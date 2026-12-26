@@ -1,0 +1,35 @@
+# GLB workspace
+
+Isolated character work. Nothing here is read by the Android build, and nothing here writes to `app/`.
+
+| Path | Purpose | In git |
+|---|---|---|
+| `source/` | Read-only copies of the app GLBs + `SHA256SUMS` | checksums only |
+| `scripts/` | Inspection and Blender scripts | yes |
+| `blend/` | Working `.blend` files | yes |
+| `exports/` | Candidate GLBs, always a new version name | yes (decide per file: ~50 MB each) |
+| `previews/` | Stills and MP4s | no |
+| `.venv/` | Python 3.13 + Blender 5.2.6 (`bpy`) | no |
+
+## Setup (new container, from this folder)
+
+    mkdir -p source blend exports previews
+    uv venv --python 3.13 .venv
+    uv pip install --python .venv/bin/python bpy==5.2.6 pygltflib trimesh pillow
+    cp ../app/src/main/assets/*.glb source/ && (cd source && sha256sum -c SHA256SUMS)
+
+## Scripts
+
+    .venv/bin/python -I scripts/inspect_glb.py source/*.glb
+    .venv/bin/python scripts/blender_probe.py source/X.glb exports/OUT.glb previews/PREFIX CYCLES
+    xvfb-run -a .venv/bin/python scripts/deform_probe.py source/X.glb previews/deform
+
+## Rules for new clips
+
+- Set the scene to 30 fps *before* importing; Blender otherwise resamples the clips at 24 fps.
+- Do not ship a plain Blender re-export of v12: it expands the mouth clips from 6 to 76 channels, so
+  playing a viseme would reset the body, and it moves the mesh from node `Character` to `Mesh_0`.
+  Export from Blender, then append only the new animations to an untouched copy of v12.
+- Key all 20 body bones (the set `Gentle_Idle` uses), never the 5 `Mouth_*` bones.
+- Animate in place. The app moves the overlay window.
+- Keep the 25 bone names, rest pose, morph order and existing clip names unchanged.
