@@ -41,3 +41,11 @@ Isolated character work. Nothing here is read by the Android build, and nothing 
 Runs 14 poses in memory (never writes a GLB), renders front / three-quarter / side sheets and writes
 `report.json`. The v12 result to compare against is in `reports/v12-baseline/`. "In head/torso %" is an
 approximate nearest-surface test: use it to compare models, and confirm with the renders.
+
+## Milestone 1 designs
+
+`designs/<variation>/` holds six renders and `parameters.json`; `designs/compare_*.jpg` are the side-by-side sheets.
+Shapes and colours are set in `scripts/creature_variants.py`. The dense concept `.blend` files (~30 MB each) are not
+in git; this rebuilds one with its renders (add `--draft` for a quick look):
+
+    .venv/bin/python scripts/creature_design.py A designs/A_cute_athletic
