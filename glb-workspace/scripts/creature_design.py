@@ -80,7 +80,9 @@ class Creature:
         a = V['arm']; sh = A(*a['shoulder']); L1, L2 = a['len'][:2]
         for g in (1, -1):
             m = A(g, 1, 1)
-            if reach and g == 1: d1, d2, hd = unit((.46, -.20, 1)), unit((.06, -.14, 1)), unit((.02, -.05, 1)); S = sh + A(0, 0, .022)
+            if reach and 'reach' in V and (g == 1 or reach == 'both'): d1, d2, hd = (unit(q) for q in V['reach']['dirs']); S = sh + A(*V['reach']['lift'])
+            elif reach and g == 1: d1, d2, hd = unit((.46, -.20, 1)), unit((.06, -.14, 1)), unit((.02, -.05, 1)); S = sh + A(0, 0, .022)
+            elif reach and 'reach' in V: d1, d2, hd = (unit(q) for q in V['reach']['low']); S = sh
             elif reach: d1, d2, hd = unit((.8, -.55, .1)), unit((.05, -.55, .85)), unit((0, -.25, 1)); S = sh
             else: d1, d2, hd = unit((.62, .06, -.80)), unit((.34, -.30, -.90)), unit((.22, -.22, -.95)); S = sh
             el = S + d1 * L1; wr = el + d2 * L2; q = lambda x: x * m
@@ -91,7 +93,7 @@ class Creature:
         l = V['leg']
         for g in (1, -1):
             m = A(g, 1, 1); K = [A(*p) * m for p in l['pts']]
-            if reach and g == -1:
+            if reach and g == -1 and reach != 'both':
                 hip = K[0]; th = np.linalg.norm(K[2] - K[0]); shn = np.linalg.norm(K[4] - K[2]); kn = hip + unit((-.32, -.93, .0)) * th; an = kn + unit((0, .2, -1)) * shn
                 K = [hip, hip * .5 + kn * .5, kn, kn * .5 + an * .5 + A(0, .006, 0), an]
             s.add('leg', Sweep(K, l['rad'], 14), .035, 'along'); an = K[-1]; f = l['foot']
@@ -272,7 +274,7 @@ def main():
         v = c + r * (a[..., None] * rr + b[..., None] * uu + k[..., None] * ff); i, j = np.meshgrid(np.arange(nr), np.arange(ns), indexing='ij'); q = lambda i, j: i * ns + j % ns
         return v.reshape(-1, 3), np.stack([q(i, j), q(i, j + 1), q(i + 1, j + 1), q(i + 1, j)], -1).reshape(-1, 4)[:, ::-1], tt.ravel(), a.ravel(), b.ravel()
     def assemble(reach):
-        t = time.time(); C = Creature(V, reach); coll = bpy.data.collections.new('Reach' if reach else 'Character'); sc.collection.children.link(coll)
+        t = time.time(); C = Creature(V, reach); coll = bpy.data.collections.new({'both': 'Overhead', True: 'Reach'}.get(reach, 'Character')); sc.collection.children.link(coll)
         v, f = mesh(C, h); v, col = dress(C, v, normals(v, f)); obj(f'{key}_Body', v, f, 'fur', col, coll); y = V['eye']
         for e in C.eyes:
             v, f, th, a, b = ball(e['f'], e['u'], e['x'], e['f'], e['c'], e['r']); ec = V['col']; ir, pu = math.radians(y['iris']), math.radians(y['pupil'])
@@ -289,7 +291,7 @@ def main():
         for (cx, cy, cz, w, l) in V.get('teeth', []):
             for g in (1, -1): v, f, *_ = ball(A(0, 0, -1), A(0, 1, 0), A(1, 0, 0), A(0, 0, -1), A(0, 0, 0), 1, 12, 16); s_ = np.clip(1 - .75 * np.clip(-v[:, 2], 0, 1) ** 1.5, 0, 1)[:, None]; v[:, :2] *= s_; obj(f'{key}_Tooth', v * A(w, w * .7, l) + C.H + A(cx * g, cy, cz), f, 'tooth', None, coll)
         print(key, 'reach' if reach else 'main', 'built %.1fs' % (time.time() - t), len(coll.objects[0].data.vertices), 'verts', flush=True); return coll, C
-    main_c, C = assemble(False); reach_c = assemble(True)[0] if 'reach' in views else None
+    main_c, C = assemble(False); reach_c = assemble(True)[0] if 'reach' in views else None; over_c = assemble('both')[0] if 'overhead' in views else None
     # ---- identical studio for all variations
     prof = [(-14, 0)] + [(3.2 + 2.2 * math.sin(t), 2.2 - 2.2 * math.cos(t)) for t in np.linspace(0, math.pi / 2, 24)] + [(5.4, 12)]
     vv = [(x, y, z - .002) for y, z in prof for x in (-16, 16)]; ff = [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(len(prof) - 1)]
@@ -302,12 +304,13 @@ def main():
     cam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam')); sc.collection.objects.link(cam); sc.camera = cam; cam.data.lens = 85
     sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 14 if draft else 48; sc.cycles.max_bounces = 5; sc.cycles.use_denoising = True
     sc.view_settings.view_transform = 'Khronos PBR Neutral'; sc.view_settings.exposure = 0
-    hd = float(C.H[2]); az = {'front': 0, 'three_quarter': -38, 'side': -90, 'back': 180, 'reach': -20, 'face_front': 0, 'face_three_quarter': -35}
+    hd = float(C.H[2]); az = {'front': 0, 'three_quarter': -38, 'side': -90, 'back': 180, 'reach': -20, 'overhead': 0, 'face_front': 0, 'face_three_quarter': -35}
     for n in views:
-        fc = n.startswith('face'); tgt = Vector((0, 0 if not fc else -.05, hd + .015 if fc else (.55 if n == 'reach' else .49))); dist = 1.45 if fc else 3.15; el = math.radians(3 if fc else 6); a = math.radians(az[n])
+        fc = n.startswith('face'); tgt = Vector((0, 0 if not fc else -.05, hd + .015 if fc else (.55 if n in ('reach', 'overhead') else .49))); dist = 1.45 if fc else 3.15; el = math.radians(3 if fc else 6); a = math.radians(az[n])
         d = Vector((math.sin(a) * math.cos(el), -math.cos(a) * math.cos(el), math.sin(el))); cam.location = tgt + d * dist; cam.rotation_euler = d.to_track_quat('Z', 'Y').to_euler(); rig.rotation_euler = (0, 0, a)
         sc.render.resolution_x, sc.render.resolution_y = (900, 900) if fc else (900, 1080); sc.render.resolution_percentage = 50 if draft else 100
-        main_c.hide_render = n == 'reach'
+        main_c.hide_render = n in ('reach', 'overhead')
+        if over_c: over_c.hide_render = n != 'overhead'
         if reach_c: reach_c.hide_render = n != 'reach'
         sc.render.filepath = f'{out}/{n}.png'; t = time.time(); bpy.ops.render.render(write_still=True); print(key, n, '%.1fs' % (time.time() - t), flush=True)
     V['measured'] = measure(C)

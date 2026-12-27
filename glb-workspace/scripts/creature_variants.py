@@ -60,3 +60,27 @@ VARIANTS = {
   patches=[dict(c=(.074, -.135, .092), r=(.030, .05, .018), col='cream', a=0)],
   col=dict(ORANGE, base=(.95, .27, .025), brow=(.55, .10, .012), iris=((.07, .018, .005), (.50, .19, .05)))),
 }
+
+
+# ---- Selected design: A's face, ears, colours and tail on a body with B's arm and leg proportions -----------------
+def _blend_ab(k=.95):
+    """A's head scaled uniformly by k (keeps the face identical), body re-proportioned. A, B and C are not touched."""
+    from copy import deepcopy
+    A, V = VARIANTS['A'], deepcopy(VARIANTS['A']); t = lambda p: tuple(round(x * k, 5) for x in p)
+    V.update(name='Selected: Cute Athletic + Agile limbs', head_z=.752, head_r=t(A['head_r']),
+        torso=[((0, .014, .372), (.074, .069, .061)), ((0, .000, .450), (.062, .057, .077)), ((0, -.006, .533), (.094, .069, .069))],
+        neck=([(0, .005, .570), (0, .002, .625), (0, -.004, .680)], [.053, .049, .057]),
+        head_masses=[(t(c), t(r), q) for c, r, q in A['head_masses']], muzzle=[(t(c), t(r), q) for c, r, q in A['muzzle']],
+        arm=dict(shoulder=(.086, .004, .573), len=(.1915, .1705, .1125), rad=[.0365, .0355, .0270, .0320, .0205], palm=(.028, .0185), finger=.0140),
+        leg=dict(pts=[(.047, .014, .361), (.064, -.015, .270), (.071, -.033, .181), (.071, .007, .117), (.071, .023, .045)], rad=[.052, .050, .0325, .0350, .0220], foot=(.034, .061, .027, .0160)),
+        belly=(.057, .478, .152), mask=t(A['mask']))
+    for key in ('nose', 'tongue'): V[key] = dict(c=t(A[key]['c']), r=t(A[key]['r']))
+    m = A['mouth']; V['mouth'] = dict(m, z=m['z'] * k, width=m['width'] * k, curve=m['curve'] / k, open=m['open'] * k, w=m['w'] * k)
+    e = A['eye']; V['eye'] = dict(e, c=t(e['c']), r=e['r'] * k, open=t(e['open']), lid=(e['lid'][0] * k, e['lid'][1], e['lid'][2] / k), lower=t(e['lower']))
+    V['brow'] = dict(pts=[t(p) for p in A['brow']['pts']], rad=list(t(A['brow']['rad'])))
+    r = A['ear']; V['ear'] = dict(r, pts=[t(p) for p in r['pts']], rad=list(t(r['rad'])), in_off=r['in_off'] * k)
+    V['tufts'] = [dict(q, pts=[t(p) for p in q['pts']], rad=list(t(q['rad']))) if q.get('head', True) else dict(q, pts=[(x, y, z + .027) for x, y, z in q['pts']]) for q in A['tufts']]
+    V['tail'] = dict(A['tail'], pts=[(x, y, round(z + .037, 5)) for x, y, z in A['tail']['pts']])
+    V['reach'] = dict(dirs=[(.866, -.09, .50), (.02, -.07, 1), (0, -.04, 1)], low=[(.86, -.50, -.02), (.28, -.42, .86), (.10, -.20, 1)], lift=(.010, 0, .036))  # clear pose found by reach_check.py
+    return V
+VARIANTS['AB'] = _blend_ab()
