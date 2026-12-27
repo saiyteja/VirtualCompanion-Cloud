@@ -1,0 +1,220 @@
+{
+ "mesh": {
+  "vertices": 11482,
+  "quads": 11480,
+  "triangles": 22960,
+  "quads_percent": 100.0,
+  "regular_vertices_percent": 98.83,
+  "open_edges": 0,
+  "inconsistent_edges": 0,
+  "pieces": 1,
+  "symmetry_error": 0.0,
+  "folded_faces": 0,
+  "inverted_faces": 0,
+  "min_angle": 23.3,
+  "max_angle": 155.9,
+  "faces_angle_outside_30_150": 16,
+  "shortest_edge": 0.00067,
+  "longest_edge": 0.03428,
+  "surface_error_max": 0.00099,
+  "height": 1.0171,
+  "arm_percent": 47.8,
+  "leg_percent": 38.0
+ },
+ "poses": {
+  "neutral": {
+   "torn_edges": 0,
+   "stretched_over_2x": 0,
+   "squashed_under_0_25": 0,
+   "max_stretch": 1.0,
+   "self_intersections": 0,
+   "where": {},
+   "volume_percent": 100.0,
+   "arm_to_head_gap": 0.2533
+  },
+  "overhead": {
+   "torn_edges": 100,
+   "stretched_over_2x": 120,
+   "squashed_under_0_25": 8,
+   "max_stretch": 2.99,
+   "self_intersections": 0,
+   "where": {},
+   "volume_percent": 98.4,
+   "arm_to_head_gap": 0.0386,
+   "fingertip_above_skull_percent": 8.0,
+   "hand_forearm_to_head_gap_percent": 3.8
+  },
+  "elbows": {
+   "torn_edges": 0,
+   "stretched_over_2x": 20,
+   "squashed_under_0_25": 0,
+   "max_stretch": 2.28,
+   "self_intersections": 87,
+   "where": {
+    "forearm.R/upper_arm.R": 44,
+    "forearm.L/upper_arm.L": 43
+   },
+   "volume_percent": 99.3,
+   "arm_to_head_gap": 0.0882
+  },
+  "knees": {
+   "torn_edges": 10,
+   "stretched_over_2x": 17,
+   "squashed_under_0_25": 8,
+   "max_stretch": 2.41,
+   "self_intersections": 45,
+   "where": {
+    "shin.L/thigh.L": 33,
+    "hips/hips": 8,
+    "hips/thigh.L": 4
+   },
+   "volume_percent": 99.5,
+   "arm_to_head_gap": 0.2489
+  },
+  "crouch": {
+   "torn_edges": 60,
+   "stretched_over_2x": 70,
+   "squashed_under_0_25": 17,
+   "max_stretch": 2.84,
+   "self_intersections": 170,
+   "where": {
+    "shin.L/thigh.L": 55,
+    "shin.R/thigh.R": 55,
+    "hips/thigh.L": 17,
+    "hips/thigh.R": 17
+   },
+   "volume_percent": 98.3,
+   "arm_to_head_gap": 0.2108
+  },
+  "climb": {
+   "torn_edges": 92,
+   "stretched_over_2x": 133,
+   "squashed_under_0_25": 22,
+   "max_stretch": 4.37,
+   "self_intersections": 114,
+   "where": {
+    "shin.R/thigh.R": 41,
+    "forearm.R/upper_arm.R": 26,
+    "hips/thigh.R": 18,
+    "forearm.L/upper_arm.L": 9
+   },
+   "volume_percent": 98.1,
+   "arm_to_head_gap": 0.0632
+  },
+  "descend": {
+   "torn_edges": 72,
+   "stretched_over_2x": 131,
+   "squashed_under_0_25": 13,
+   "max_stretch": 4.37,
+   "self_intersections": 29,
+   "where": {
+    "forearm.L/upper_arm.L": 17,
+    "index/paw_hand.L": 4,
+    "index/paw_hand.R": 4,
+    "paw_foot.R/shin.R": 2
+   },
+   "volume_percent": 98.3,
+   "arm_to_head_gap": 0.049
+  },
+  "fall": {
+   "torn_edges": 32,
+   "stretched_over_2x": 54,
+   "squashed_under_0_25": 8,
+   "max_stretch": 2.43,
+   "self_intersections": 0,
+   "where": {},
+   "volume_percent": 100.4,
+   "arm_to_head_gap": 0.0886
+  },
+  "land": {
+   "torn_edges": 99,
+   "stretched_over_2x": 111,
+   "squashed_under_0_25": 17,
+   "max_stretch": 3.3,
+   "self_intersections": 259,
+   "where": {
+    "shin.R/thigh.R": 69,
+    "shin.L/thigh.L": 68,
+    "hips/thigh.L": 31,
+    "hips/thigh.R": 26
+   },
+   "volume_percent": 98.1,
+   "arm_to_head_gap": 0.195
+  },
+  "tail_up": {
+   "torn_edges": 0,
+   "stretched_over_2x": 0,
+   "squashed_under_0_25": 3,
+   "max_stretch": 1.57,
+   "self_intersections": 0,
+   "where": {},
+   "volume_percent": 99.9,
+   "arm_to_head_gap": 0.2533
+  },
+  "tail_side": {
+   "torn_edges": 0,
+   "stretched_over_2x": 0,
+   "squashed_under_0_25": 3,
+   "max_stretch": 1.99,
+   "self_intersections": 0,
+   "where": {},
+   "volume_percent": 99.9,
+   "arm_to_head_gap": 0.2533
+  },
+  "tail_s": {
+   "torn_edges": 1,
+   "stretched_over_2x": 4,
+   "squashed_under_0_25": 1,
+   "max_stretch": 2.18,
+   "self_intersections": 4,
+   "where": {
+    "hips/tail": 2,
+    "tail/tail": 2
+   },
+   "volume_percent": 99.9,
+   "arm_to_head_gap": 0.2533
+  },
+  "grip": {
+   "torn_edges": 0,
+   "stretched_over_2x": 36,
+   "squashed_under_0_25": 6,
+   "max_stretch": 6.18,
+   "self_intersections": 90,
+   "where": {
+    "index/paw_hand.L": 14,
+    "index/paw_hand.R": 14,
+    "little/little": 11,
+    "middle/middle": 11
+   },
+   "volume_percent": 100.0,
+   "arm_to_head_gap": 0.2533
+  },
+  "foot_down": {
+   "torn_edges": 0,
+   "stretched_over_2x": 0,
+   "squashed_under_0_25": 0,
+   "max_stretch": 1.85,
+   "self_intersections": 0,
+   "where": {},
+   "volume_percent": 100.0,
+   "arm_to_head_gap": 0.2533
+  },
+  "concept": {
+   "torn_edges": 0,
+   "stretched_over_2x": 0,
+   "squashed_under_0_25": 0,
+   "max_stretch": 1.47,
+   "self_intersections": 0,
+   "where": {},
+   "volume_percent": 99.7,
+   "arm_to_head_gap": 0.259
+  }
+ },
+ "edge_rings_at_joints": {
+  "elbow": 6,
+  "knee": 8,
+  "wrist": 5,
+  "finger_middle_joint": 6,
+  "tail_per_segment": 8
+ }
+}

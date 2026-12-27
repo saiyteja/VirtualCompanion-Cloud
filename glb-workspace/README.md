@@ -15,7 +15,7 @@ Isolated character work. Nothing here is read by the Android build, and nothing 
 
     mkdir -p source blend exports previews
     uv venv --python 3.13 .venv
-    uv pip install --python .venv/bin/python bpy==5.2.6 pygltflib trimesh pillow scikit-image scipy
+    uv pip install --python .venv/bin/python -r requirements.txt
     cp ../app/src/main/assets/*.glb source/ && (cd source && sha256sum -c SHA256SUMS)
 
 ## Scripts
@@ -45,7 +45,5 @@ approximate nearest-surface test: use it to compare models, and confirm with the
 ## Milestone 1 designs
 
 `designs/<variation>/` holds six renders and `parameters.json`; `designs/compare_*.jpg` are the side-by-side sheets.
-Shapes and colours are set in `scripts/creature_variants.py`. The dense concept `.blend` files (~30 MB each) are not
-in git; this rebuilds one with its renders (add `--draft` for a quick look):
-
-    .venv/bin/python scripts/creature_design.py A designs/A_cute_athletic
+Shapes and colours are set in `scripts/creature_variants.py`. `designs/AB_selected/` is the chosen design (key `AB`).
+The Blender projects are stored in git. See `docs/RECOVERY.md` to restore or rebuild, `docs/MILESTONE_2_PLAN.md` for next steps.
