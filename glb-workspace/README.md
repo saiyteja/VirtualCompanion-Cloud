@@ -15,7 +15,7 @@ Isolated character work. Nothing here is read by the Android build, and nothing 
 
     mkdir -p source blend exports previews
     uv venv --python 3.13 .venv
-    uv pip install --python .venv/bin/python bpy==5.2.6 pygltflib trimesh pillow
+    uv pip install --python .venv/bin/python bpy==5.2.6 pygltflib trimesh pillow scikit-image scipy
     cp ../app/src/main/assets/*.glb source/ && (cd source && sha256sum -c SHA256SUMS)
 
 ## Scripts
