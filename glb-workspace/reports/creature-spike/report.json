@@ -1,0 +1,421 @@
+{
+ "file": "spike.glb",
+ "roles": {
+  "hips": "hips",
+  "spine": "spine",
+  "chest": "chest",
+  "neck": "neck",
+  "head": "head",
+  "jaw": "jaw",
+  "shoulder.L": "shoulder.L",
+  "uarm.L": "upper_arm.L",
+  "farm.L": "forearm.L",
+  "hand.L": "paw_hand.L",
+  "shoulder.R": "shoulder.R",
+  "uarm.R": "upper_arm.R",
+  "farm.R": "forearm.R",
+  "hand.R": "paw_hand.R",
+  "tail": "tail_01",
+  "thigh.L": "thigh.L",
+  "shin.L": "shin.L",
+  "foot.L": "paw_foot.L",
+  "toe.L": "toe.L",
+  "thigh.R": "thigh.R",
+  "shin.R": "shin.R",
+  "foot.R": "paw_foot.R",
+  "toe.R": "toe.R"
+ },
+ "missing_roles": [],
+ "mesh": {
+  "verts": 14657,
+  "tris": 23228,
+  "height": 0.984,
+  "max_influences": 4,
+  "unweighted": 0,
+  "not_normalised": 0,
+  "morphs": []
+ },
+ "skeleton": [
+  {
+   "bone": "root",
+   "parent": null,
+   "head": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "dominant_verts": 0
+  },
+  {
+   "bone": "hips",
+   "parent": "root",
+   "head": [
+    0.0,
+    0.01,
+    0.3
+   ],
+   "dominant_verts": 664
+  },
+  {
+   "bone": "spine",
+   "parent": "hips",
+   "head": [
+    -0.0,
+    0.0,
+    0.4
+   ],
+   "dominant_verts": 549
+  },
+  {
+   "bone": "chest",
+   "parent": "spine",
+   "head": [
+    -0.0,
+    0.0,
+    0.48
+   ],
+   "dominant_verts": 556
+  },
+  {
+   "bone": "neck",
+   "parent": "chest",
+   "head": [
+    -0.0,
+    0.0,
+    0.575
+   ],
+   "dominant_verts": 300
+  },
+  {
+   "bone": "head",
+   "parent": "neck",
+   "head": [
+    -0.0,
+    -0.01,
+    0.62
+   ],
+   "dominant_verts": 5902
+  },
+  {
+   "bone": "jaw",
+   "parent": "head",
+   "head": [
+    0.0,
+    -0.06,
+    0.685
+   ],
+   "dominant_verts": 169
+  },
+  {
+   "bone": "shoulder.L",
+   "parent": "chest",
+   "head": [
+    0.03,
+    0.0,
+    0.555
+   ],
+   "dominant_verts": 0
+  },
+  {
+   "bone": "upper_arm.L",
+   "parent": "shoulder.L",
+   "head": [
+    0.115,
+    0.0,
+    0.555
+   ],
+   "dominant_verts": 517
+  },
+  {
+   "bone": "forearm.L",
+   "parent": "upper_arm.L",
+   "head": [
+    0.235,
+    0.0,
+    0.435
+   ],
+   "dominant_verts": 452
+  },
+  {
+   "bone": "paw_hand.L",
+   "parent": "forearm.L",
+   "head": [
+    0.34,
+    -0.01,
+    0.33
+   ],
+   "dominant_verts": 415
+  },
+  {
+   "bone": "shoulder.R",
+   "parent": "chest",
+   "head": [
+    -0.03,
+    0.0,
+    0.555
+   ],
+   "dominant_verts": 0
+  },
+  {
+   "bone": "upper_arm.R",
+   "parent": "shoulder.R",
+   "head": [
+    -0.115,
+    0.0,
+    0.555
+   ],
+   "dominant_verts": 474
+  },
+  {
+   "bone": "forearm.R",
+   "parent": "upper_arm.R",
+   "head": [
+    -0.235,
+    0.0,
+    0.435
+   ],
+   "dominant_verts": 423
+  },
+  {
+   "bone": "paw_hand.R",
+   "parent": "forearm.R",
+   "head": [
+    -0.34,
+    -0.01,
+    0.33
+   ],
+   "dominant_verts": 414
+  },
+  {
+   "bone": "tail_01",
+   "parent": "hips",
+   "head": [
+    0.0,
+    0.07,
+    0.3
+   ],
+   "dominant_verts": 295
+  },
+  {
+   "bone": "tail_02",
+   "parent": "tail_01",
+   "head": [
+    0.0,
+    0.15,
+    0.27
+   ],
+   "dominant_verts": 294
+  },
+  {
+   "bone": "tail_03",
+   "parent": "tail_02",
+   "head": [
+    0.0,
+    0.23,
+    0.27
+   ],
+   "dominant_verts": 339
+  },
+  {
+   "bone": "tail_04",
+   "parent": "tail_03",
+   "head": [
+    0.0,
+    0.31,
+    0.31
+   ],
+   "dominant_verts": 482
+  },
+  {
+   "bone": "tail_05",
+   "parent": "tail_04",
+   "head": [
+    0.0,
+    0.37,
+    0.38
+   ],
+   "dominant_verts": 167
+  },
+  {
+   "bone": "thigh.L",
+   "parent": "hips",
+   "head": [
+    0.075,
+    0.0,
+    0.3
+   ],
+   "dominant_verts": 448
+  },
+  {
+   "bone": "shin.L",
+   "parent": "thigh.L",
+   "head": [
+    0.09,
+    -0.015,
+    0.165
+   ],
+   "dominant_verts": 318
+  },
+  {
+   "bone": "paw_foot.L",
+   "parent": "shin.L",
+   "head": [
+    0.09,
+    0.01,
+    0.045
+   ],
+   "dominant_verts": 231
+  },
+  {
+   "bone": "toe.L",
+   "parent": "paw_foot.L",
+   "head": [
+    0.09,
+    -0.06,
+    0.02
+   ],
+   "dominant_verts": 114
+  },
+  {
+   "bone": "thigh.R",
+   "parent": "hips",
+   "head": [
+    -0.075,
+    0.0,
+    0.3
+   ],
+   "dominant_verts": 463
+  },
+  {
+   "bone": "shin.R",
+   "parent": "thigh.R",
+   "head": [
+    -0.09,
+    -0.015,
+    0.165
+   ],
+   "dominant_verts": 321
+  },
+  {
+   "bone": "paw_foot.R",
+   "parent": "shin.R",
+   "head": [
+    -0.09,
+    0.01,
+    0.045
+   ],
+   "dominant_verts": 231
+  },
+  {
+   "bone": "toe.R",
+   "parent": "paw_foot.R",
+   "head": [
+    -0.09,
+    -0.06,
+    0.02
+   ],
+   "dominant_verts": 119
+  }
+ ],
+ "proportions.L": {
+  "arm_len/H": 0.445,
+  "shoulder_to_headtop/H": 0.434,
+  "leg_len/H": 0.311
+ },
+ "proportions.R": {
+  "arm_len/H": 0.445,
+  "shoulder_to_headtop/H": 0.434,
+  "leg_len/H": 0.311
+ },
+ "head_width/H": 0.376,
+ "poses": {
+  "rest": {
+   "edges_torn(>2x & >2%H)": 0,
+   "max_edge_growth/H": 0.0
+  },
+  "overhead": {
+   "edges_torn(>2x & >2%H)": 10,
+   "max_edge_growth/H": 0.027,
+   "hand.L_tip_vs_headtop/H": 0.003,
+   "forearm+hand.L_in_head%": 24.3,
+   "forearm+hand.L_in_torso%": 0.0,
+   "hand.R_tip_vs_headtop/H": 0.003,
+   "forearm+hand.R_in_head%": 24.7,
+   "forearm+hand.R_in_torso%": 0.0,
+   "leg.L_in_torso%": 0.0,
+   "leg.R_in_torso%": 0.0
+  },
+  "climb": {
+   "edges_torn(>2x & >2%H)": 3,
+   "max_edge_growth/H": 0.027,
+   "hand.L_tip_vs_headtop/H": -0.02,
+   "forearm+hand.L_in_head%": 20.3,
+   "forearm+hand.L_in_torso%": 0.0,
+   "hand.R_tip_vs_headtop/H": -0.254,
+   "forearm+hand.R_in_head%": 0.0,
+   "forearm+hand.R_in_torso%": 0.0,
+   "leg.L_in_torso%": 0.0,
+   "leg.R_in_torso%": 0.0
+  },
+  "crouch_land": {
+   "edges_torn(>2x & >2%H)": 0,
+   "max_edge_growth/H": 0.018,
+   "hand.L_tip_vs_headtop/H": -0.427,
+   "forearm+hand.L_in_head%": 0.0,
+   "forearm+hand.L_in_torso%": 0.0,
+   "hand.R_tip_vs_headtop/H": -0.427,
+   "forearm+hand.R_in_head%": 0.0,
+   "forearm+hand.R_in_torso%": 0.0,
+   "leg.L_in_torso%": 0.0,
+   "leg.R_in_torso%": 0.0
+  },
+  "elbow90": {
+   "edges_torn(>2x & >2%H)": 0,
+   "max_edge_growth/H": 0.013,
+   "hand.L_tip_vs_headtop/H": -0.367,
+   "forearm+hand.L_in_head%": 0.0,
+   "forearm+hand.L_in_torso%": 0.0,
+   "hand.R_tip_vs_headtop/H": -0.523,
+   "forearm+hand.R_in_head%": 0.0,
+   "forearm+hand.R_in_torso%": 0.0,
+   "leg.L_in_torso%": 0.0,
+   "leg.R_in_torso%": 0.0
+  },
+  "wrist50": {
+   "edges_torn(>2x & >2%H)": 0,
+   "max_edge_growth/H": 0.013
+  },
+  "hip90": {
+   "edges_torn(>2x & >2%H)": 0,
+   "max_edge_growth/H": 0.019
+  },
+  "knee90": {
+   "edges_torn(>2x & >2%H)": 0,
+   "max_edge_growth/H": 0.019
+  },
+  "ankle35": {
+   "edges_torn(>2x & >2%H)": 0,
+   "max_edge_growth/H": 0.008
+  },
+  "spine_bend": {
+   "edges_torn(>2x & >2%H)": 0,
+   "max_edge_growth/H": 0.007
+  },
+  "spine_twist": {
+   "edges_torn(>2x & >2%H)": 0,
+   "max_edge_growth/H": 0.007
+  },
+  "head_nod": {
+   "edges_torn(>2x & >2%H)": 0,
+   "max_edge_growth/H": 0.005
+  },
+  "face": {
+   "edges_torn(>2x & >2%H)": 0,
+   "max_edge_growth/H": 0.015
+  },
+  "tail": {
+   "edges_torn(>2x & >2%H)": 0,
+   "max_edge_growth/H": 0.003
+  }
+ }
+}

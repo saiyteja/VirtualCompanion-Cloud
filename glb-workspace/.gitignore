@@ -1,0 +1,6 @@
+.venv/
+source/*.glb
+blend/*.blend1
+previews/
+__pycache__/
+designs/*/*.blend
