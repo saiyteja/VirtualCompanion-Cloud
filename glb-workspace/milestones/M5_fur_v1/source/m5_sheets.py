@@ -1,0 +1,18 @@
+"""Contact sheets for the Milestone 5 review.   m5_sheets.py MILESTONE_DIR"""
+import sys, os
+from PIL import Image, ImageDraw, ImageFont
+M = os.path.abspath(sys.argv[1]); f = ImageFont.load_default(24)
+def cell(p, w, h, t):
+    i = Image.open(p).convert('RGB'); s = max(w / i.width, h / i.height); i = i.resize((round(i.width * s), round(i.height * s)), Image.LANCZOS); x, y = (i.width - w) // 2, (i.height - h) // 2; i = i.crop((x, y, x + w, y + h)); ImageDraw.Draw(i).text((14, 12), t, fill='white', font=f, stroke_width=2, stroke_fill=(30, 45, 60)); return i
+def sheet(out, cols, w, h, items):
+    S = Image.new('RGB', (w * cols, h * -(-len(items) // cols)), (77, 107, 126)); [S.paste(cell(f'{M}/{p}.png', w, h, t), (w * (i % cols), h * (i // cols))) for i, (p, t) in enumerate(items)]; S.save(f'{M}/{out}.jpg', quality=91)
+def pairs(L): return [(f'before_after/{n}_before', 'M4: ' + t) for n, t in L] + [(f'before_after/{n}_after', 'M5: ' + t) for n, t in L]
+sheet('sheet_1_before_after_body', 4, 560, 560, pairs([('front', 'front'), ('three_quarter', 'three-quarter'), ('side', 'side'), ('back', 'back')]))
+sheet('sheet_2_before_after_details', 4, 560, 560, pairs([('face', 'face'), ('cheek', 'cheek and ear'), ('tail', 'tail, bent'), ('climb', 'climbing')]))
+sheet('sheet_3_fur_details', 3, 640, 640, [('details/' + n, t) for n, t in (('ear', 'Ear'), ('muzzle', 'Muzzle'), ('chest', 'Chest'), ('arm_and_hand', 'Arm and hand'), ('legs', 'Legs and feet'), ('tail_tip', 'Tail tip'))])
+q = lambda n, t: ('poses/' + n, t); sheet('sheet_4_fur_in_motion', 4, 540, 594, [q('walk_contact', 'Walk, step'), q('app_walk_2', "App's own walk code"), q('run', 'Run'), q('fall_flail', 'Falling'), q('climb_high_reach', 'Climb, high reach'), q('climb_back', 'Climb, from behind'), q('hang_one_arm', 'Hanging by one arm'), q('land', 'Landing'), q('sit', 'Sitting'), q('sit_back', 'Sitting, from behind'), q('curl_up', 'Curled up'), q('curl_up_back', 'Curled up, from behind'), q('crouch', 'Crouch'), q('elbows', 'Elbows bent'), q('hands_to_cheeks', 'Hands to cheeks'), q('walk_passing', 'Walk, passing')])
+g = lambda e, t: (f'faces/{e}', t); sheet('sheet_5_expressions_and_speech', 4, 540, 540, [g('happy', 'Happy'), g('sad', 'Sad'), g('angry', 'Angry'), g('surprised', 'Surprised'), g('smile', 'Closed smile'), g('eyes_closed', 'Eyes closed'), g('happy+climb', 'Happy, climbing'), g('viseme_A', 'Speech A'), g('viseme_E', 'Speech E'), g('viseme_I', 'Speech I'), g('viseme_O', 'Speech O'), g('viseme_U', 'Speech U')])
+S = Image.new('RGB', (1440, 720 + 480), (77, 107, 126)); k = (330, 60, 762, 492)      # texture size on the phone
+for i, t in enumerate((2048, 1024)): a = Image.open(f'{M}/phone_size/largest_{t}.png').convert('RGB').crop(k).resize((720, 720), Image.LANCZOS); ImageDraw.Draw(a).text((14, 12), f'{t // 1024}K textures, largest size in the app, enlarged', fill='white', font=f, stroke_width=2, stroke_fill=(30, 45, 60)); S.paste(a, (720 * i, 0)); b = Image.open(f'{M}/phone_size/normal_{t}.png').convert('RGB').resize((480, 480), Image.LANCZOS); ImageDraw.Draw(b).text((14, 12), f'{t // 1024}K, normal size', fill='white', font=f, stroke_width=2, stroke_fill=(30, 45, 60)); S.paste(b, (120 + 720 * i, 720))
+S.save(f'{M}/sheet_6_texture_size_on_phone.jpg', quality=93)
+T = Image.new('RGB', (1800, 600)); [T.paste(Image.open(f'{M}/textures/creature_{n}.jpg').convert('RGB').resize((600, 600), Image.LANCZOS), (600 * i, 0)) for i, n in enumerate(('base_2048', 'normal_2048', 'orm_1024'))]; d = ImageDraw.Draw(T); [d.text((14 + 600 * i, 12), t, fill='white', font=f, stroke_width=2, stroke_fill='black') for i, t in enumerate(('Colour', 'Surface relief (normal map)', 'Shadow and roughness'))]; T.save(f'{M}/sheet_7_textures.jpg', quality=90)
