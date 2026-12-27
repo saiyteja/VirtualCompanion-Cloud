@@ -1,0 +1,1137 @@
+{
+ "milestone_2_preserved": {
+  "vertices_in_m2": 11482,
+  "kept_exactly": 10567,
+  "moved_at_ears": 440,
+  "moved_on_face": 350,
+  "moved_elsewhere": 0,
+  "body_vertices_below_head": 9591,
+  "body_vertices_moved": 0
+ },
+ "proportions": {
+  "height": 1.0195,
+  "height_m2": 1.0171,
+  "head_width_percent": 32.0,
+  "head_width_percent_m2": 32.1,
+  "approved_concept_head_width_percent": 32.4
+ },
+ "mesh": {
+  "skin_vertices": 12268,
+  "skin_quads": 12236,
+  "skin_triangles": 24472,
+  "quads_percent": 100.0,
+  "regular_vertices_percent": 98.26,
+  "open_edges_at_eye_sockets": 64,
+  "inconsistent_edges": 0,
+  "folded_faces": 0,
+  "symmetry_error": 0.0,
+  "parts_triangles": {
+   "Eye_L": 792,
+   "Eye_R": 792,
+   "Eye_Highlight_L": 96,
+   "Eye_Highlight_R": 96,
+   "Nose": 384,
+   "Teeth_Upper": 640,
+   "Teeth_Lower": 480,
+   "Tongue": 252,
+   "Brows": 384,
+   "Cheek_Tufts": 720,
+   "Hair_Tuft": 480
+  },
+  "total_triangles": 29588,
+  "parts_edges_with_wrong_facing": {
+   "Eye_L": 0,
+   "Eye_R": 0,
+   "Eye_Highlight_L": 0,
+   "Eye_Highlight_R": 0,
+   "Nose": 0,
+   "Teeth_Upper": 0,
+   "Teeth_Lower": 0,
+   "Tongue": 0,
+   "Brows": 0,
+   "Cheek_Tufts": 0,
+   "Hair_Tuft": 0
+  },
+  "parts_open_edges": {
+   "Eye_L": 0,
+   "Eye_R": 0,
+   "Eye_Highlight_L": 32,
+   "Eye_Highlight_R": 32,
+   "Nose": 0,
+   "Teeth_Upper": 0,
+   "Teeth_Lower": 0,
+   "Tongue": 0,
+   "Brows": 0,
+   "Cheek_Tufts": 0,
+   "Hair_Tuft": 0
+  },
+  "parts_volume_positive": {
+   "Eye_L": true,
+   "Eye_R": true,
+   "Nose": true,
+   "Teeth_Upper": true,
+   "Teeth_Lower": true,
+   "Tongue": true,
+   "Brows": true,
+   "Cheek_Tufts": true,
+   "Hair_Tuft": true
+  }
+ },
+ "shapes": {
+  "neutral": {
+   "largest_move_percent": 0.0,
+   "folded_faces": 0,
+   "max_skin_stretch": 1.0,
+   "min_skin_stretch": 1.0,
+   "lips_or_lids_touching": 48,
+   "other_skin_overlaps": 0,
+   "teeth_upper_through_lips": 0,
+   "teeth_lower_through_lips": 0,
+   "tongue_through_lips": 0,
+   "teeth_or_tongue_visible": 0,
+   "teeth_touching_teeth": 0,
+   "eyeball_through_lids": 0,
+   "mouth_opening_percent": 0.0,
+   "mouth_width_percent": 8.59,
+   "eye_points_visible_of": [
+    2894,
+    3760
+   ]
+  },
+  "eyes_closed": {
+   "largest_move_percent": 6.64,
+   "folded_faces": 0,
+   "max_skin_stretch": 1.0,
+   "min_skin_stretch": 1.0,
+   "lips_or_lids_touching": 167,
+   "other_skin_overlaps": 0,
+   "teeth_upper_through_lips": 0,
+   "teeth_lower_through_lips": 0,
+   "tongue_through_lips": 0,
+   "teeth_or_tongue_visible": 0,
+   "teeth_touching_teeth": 0,
+   "eyeball_through_lids": 0,
+   "mouth_opening_percent": 0.0,
+   "mouth_width_percent": 8.59,
+   "eye_points_visible_of": [
+    0,
+    3760
+   ]
+  },
+  "half_blink": {
+   "largest_move_percent": 3.43,
+   "folded_faces": 0,
+   "max_skin_stretch": 1.0,
+   "min_skin_stretch": 1.0,
+   "lips_or_lids_touching": 48,
+   "other_skin_overlaps": 0,
+   "teeth_upper_through_lips": 0,
+   "teeth_lower_through_lips": 0,
+   "tongue_through_lips": 0,
+   "teeth_or_tongue_visible": 0,
+   "teeth_touching_teeth": 0,
+   "eyeball_through_lids": 0,
+   "mouth_opening_percent": 0.0,
+   "mouth_width_percent": 8.59,
+   "eye_points_visible_of": [
+    1614,
+    3760
+   ]
+  },
+  "wink": {
+   "largest_move_percent": 6.64,
+   "folded_faces": 0,
+   "max_skin_stretch": 4.05,
+   "min_skin_stretch": 0.65,
+   "lips_or_lids_touching": 59,
+   "other_skin_overlaps": 0,
+   "teeth_upper_through_lips": 0,
+   "teeth_lower_through_lips": 0,
+   "tongue_through_lips": 0,
+   "teeth_touching_teeth": 0,
+   "eyeball_through_lids": 0,
+   "mouth_opening_percent": 2.6,
+   "mouth_width_percent": 8.92
+  },
+  "happy": {
+   "largest_move_percent": 2.72,
+   "folded_faces": 0,
+   "max_skin_stretch": 4.05,
+   "min_skin_stretch": 0.65,
+   "lips_or_lids_touching": 0,
+   "other_skin_overlaps": 0,
+   "teeth_upper_through_lips": 0,
+   "teeth_lower_through_lips": 0,
+   "tongue_through_lips": 0,
+   "teeth_touching_teeth": 0,
+   "eyeball_through_lids": 0,
+   "mouth_opening_percent": 2.6,
+   "mouth_width_percent": 8.92
+  },
+  "smile": {
+   "largest_move_percent": 0.86,
+   "folded_faces": 0,
+   "max_skin_stretch": 1.33,
+   "min_skin_stretch": 0.72,
+   "lips_or_lids_touching": 49,
+   "other_skin_overlaps": 0,
+   "teeth_upper_through_lips": 0,
+   "teeth_lower_through_lips": 0,
+   "tongue_through_lips": 0,
+   "teeth_or_tongue_visible": 0,
+   "teeth_touching_teeth": 0,
+   "eyeball_through_lids": 0,
+   "mouth_opening_percent": 0.0,
+   "mouth_width_percent": 9.05
+  },
+  "sad": {
+   "largest_move_percent": 2.08,
+   "folded_faces": 0,
+   "max_skin_stretch": 1.58,
+   "min_skin_stretch": 0.61,
+   "lips_or_lids_touching": 50,
+   "other_skin_overlaps": 0,
+   "teeth_upper_through_lips": 0,
+   "teeth_lower_through_lips": 0,
+   "tongue_through_lips": 0,
+   "teeth_touching_teeth": 0,
+   "eyeball_through_lids": 0,
+   "mouth_opening_percent": 0.0,
+   "mouth_width_percent": 7.21
+  },
+  "angry": {
+   "largest_move_percent": 2.01,
+   "folded_faces": 0,
+   "max_skin_stretch": 1.48,
+   "min_skin_stretch": 0.69,
+   "lips_or_lids_touching": 50,
+   "other_skin_overlaps": 0,
+   "teeth_upper_through_lips": 0,
+   "teeth_lower_through_lips": 0,
+   "tongue_through_lips": 0,
+   "teeth_touching_teeth": 0,
+   "eyeball_through_lids": 0,
+   "mouth_opening_percent": 0.0,
+   "mouth_width_percent": 7.84
+  },
+  "surprised": {
+   "largest_move_percent": 4.02,
+   "folded_faces": 0,
+   "max_skin_stretch": 4.57,
+   "min_skin_stretch": 0.45,
+   "lips_or_lids_touching": 0,
+   "other_skin_overlaps": 0,
+   "teeth_upper_through_lips": 0,
+   "teeth_lower_through_lips": 0,
+   "tongue_through_lips": 0,
+   "teeth_touching_teeth": 0,
+   "eyeball_through_lids": 0,
+   "mouth_opening_percent": 3.6,
+   "mouth_width_percent": 4.69
+  },
+  "mouth_open": {
+   "largest_move_percent": 3.22,
+   "folded_faces": 0,
+   "max_skin_stretch": 4.7,
+   "min_skin_stretch": 0.58,
+   "lips_or_lids_touching": 0,
+   "other_skin_overlaps": 0,
+   "teeth_upper_through_lips": 0,
+   "teeth_lower_through_lips": 0,
+   "tongue_through_lips": 0,
+   "teeth_touching_teeth": 0,
+   "eyeball_through_lids": 0,
+   "mouth_opening_percent": 2.95,
+   "mouth_width_percent": 8.59
+  },
+  "viseme_A": {
+   "largest_move_percent": 4.36,
+   "folded_faces": 0,
+   "max_skin_stretch": 5.44,
+   "min_skin_stretch": 0.53,
+   "lips_or_lids_touching": 0,
+   "other_skin_overlaps": 0,
+   "teeth_upper_through_lips": 0,
+   "teeth_lower_through_lips": 0,
+   "tongue_through_lips": 0,
+   "teeth_touching_teeth": 0,
+   "eyeball_through_lids": 0,
+   "mouth_opening_percent": 4.06,
+   "mouth_width_percent": 6.52
+  },
+  "viseme_E": {
+   "largest_move_percent": 1.85,
+   "folded_faces": 0,
+   "max_skin_stretch": 2.57,
+   "min_skin_stretch": 0.62,
+   "lips_or_lids_touching": 0,
+   "other_skin_overlaps": 0,
+   "teeth_upper_through_lips": 0,
+   "teeth_lower_through_lips": 0,
+   "tongue_through_lips": 0,
+   "teeth_touching_teeth": 0,
+   "eyeball_through_lids": 0,
+   "mouth_opening_percent": 1.85,
+   "mouth_width_percent": 8.8
+  },
+  "viseme_I": {
+   "largest_move_percent": 1.14,
+   "folded_faces": 0,
+   "max_skin_stretch": 1.32,
+   "min_skin_stretch": 0.45,
+   "lips_or_lids_touching": 0,
+   "other_skin_overlaps": 0,
+   "teeth_upper_through_lips": 0,
+   "teeth_lower_through_lips": 0,
+   "tongue_through_lips": 0,
+   "teeth_touching_teeth": 0,
+   "eyeball_through_lids": 0,
+   "mouth_opening_percent": 1.11,
+   "mouth_width_percent": 9.38
+  },
+  "viseme_O": {
+   "largest_move_percent": 3.83,
+   "folded_faces": 0,
+   "max_skin_stretch": 3.69,
+   "min_skin_stretch": 0.37,
+   "lips_or_lids_touching": 0,
+   "other_skin_overlaps": 0,
+   "teeth_upper_through_lips": 0,
+   "teeth_lower_through_lips": 0,
+   "tongue_through_lips": 0,
+   "teeth_touching_teeth": 0,
+   "eyeball_through_lids": 0,
+   "mouth_opening_percent": 3.27,
+   "mouth_width_percent": 4.27
+  },
+  "viseme_U": {
+   "largest_move_percent": 4.05,
+   "folded_faces": 0,
+   "max_skin_stretch": 2.84,
+   "min_skin_stretch": 0.24,
+   "lips_or_lids_touching": 0,
+   "other_skin_overlaps": 0,
+   "teeth_upper_through_lips": 0,
+   "teeth_lower_through_lips": 0,
+   "tongue_through_lips": 0,
+   "teeth_touching_teeth": 0,
+   "eyeball_through_lids": 0,
+   "mouth_opening_percent": 1.36,
+   "mouth_width_percent": 2.76
+  },
+  "Eye_Wide": {
+   "largest_move_percent": 0.78,
+   "folded_faces": 0,
+   "max_skin_stretch": 1.0,
+   "min_skin_stretch": 1.0,
+   "lips_or_lids_touching": 48,
+   "other_skin_overlaps": 0,
+   "teeth_upper_through_lips": 0,
+   "teeth_lower_through_lips": 0,
+   "tongue_through_lips": 0,
+   "teeth_touching_teeth": 0,
+   "eyeball_through_lids": 0,
+   "mouth_opening_percent": 0.0,
+   "mouth_width_percent": 8.59
+  },
+  "Brow_Happy": {
+   "largest_move_percent": 0.0,
+   "folded_faces": 0,
+   "max_skin_stretch": 1.0,
+   "min_skin_stretch": 1.0,
+   "lips_or_lids_touching": 48,
+   "other_skin_overlaps": 0,
+   "teeth_upper_through_lips": 0,
+   "teeth_lower_through_lips": 0,
+   "tongue_through_lips": 0,
+   "teeth_touching_teeth": 0,
+   "eyeball_through_lids": 0,
+   "mouth_opening_percent": 0.0,
+   "mouth_width_percent": 8.59
+  },
+  "Brow_Sad": {
+   "largest_move_percent": 0.0,
+   "folded_faces": 0,
+   "max_skin_stretch": 1.0,
+   "min_skin_stretch": 1.0,
+   "lips_or_lids_touching": 48,
+   "other_skin_overlaps": 0,
+   "teeth_upper_through_lips": 0,
+   "teeth_lower_through_lips": 0,
+   "tongue_through_lips": 0,
+   "teeth_touching_teeth": 0,
+   "eyeball_through_lids": 0,
+   "mouth_opening_percent": 0.0,
+   "mouth_width_percent": 8.59
+  },
+  "Brow_Angry": {
+   "largest_move_percent": 0.0,
+   "folded_faces": 0,
+   "max_skin_stretch": 1.0,
+   "min_skin_stretch": 1.0,
+   "lips_or_lids_touching": 48,
+   "other_skin_overlaps": 0,
+   "teeth_upper_through_lips": 0,
+   "teeth_lower_through_lips": 0,
+   "tongue_through_lips": 0,
+   "teeth_touching_teeth": 0,
+   "eyeball_through_lids": 0,
+   "mouth_opening_percent": 0.0,
+   "mouth_width_percent": 8.59
+  },
+  "Ear_Twitch_L": {
+   "largest_move_percent": 3.86,
+   "folded_faces": 0,
+   "max_skin_stretch": 2.35,
+   "min_skin_stretch": 0.5,
+   "lips_or_lids_touching": 48,
+   "other_skin_overlaps": 0,
+   "teeth_upper_through_lips": 0,
+   "teeth_lower_through_lips": 0,
+   "tongue_through_lips": 0,
+   "teeth_touching_teeth": 0,
+   "eyeball_through_lids": 0,
+   "mouth_opening_percent": 0.0,
+   "mouth_width_percent": 8.59
+  },
+  "Ear_Twitch_R": {
+   "largest_move_percent": 3.86,
+   "folded_faces": 0,
+   "max_skin_stretch": 2.35,
+   "min_skin_stretch": 0.5,
+   "lips_or_lids_touching": 48,
+   "other_skin_overlaps": 0,
+   "teeth_upper_through_lips": 0,
+   "teeth_lower_through_lips": 0,
+   "tongue_through_lips": 0,
+   "teeth_touching_teeth": 0,
+   "eyeball_through_lids": 0,
+   "mouth_opening_percent": 0.0,
+   "mouth_width_percent": 8.59
+  },
+  "Blink_Left_Mid": {
+   "largest_move_percent": 3.43,
+   "folded_faces": 0,
+   "max_skin_stretch": 1.0,
+   "min_skin_stretch": 1.0,
+   "lips_or_lids_touching": 48,
+   "other_skin_overlaps": 0,
+   "teeth_upper_through_lips": 0,
+   "teeth_lower_through_lips": 0,
+   "tongue_through_lips": 0,
+   "teeth_touching_teeth": 0,
+   "eyeball_through_lids": 0,
+   "mouth_opening_percent": 0.0,
+   "mouth_width_percent": 8.59
+  },
+  "Blink_Right_Mid": {
+   "largest_move_percent": 3.43,
+   "folded_faces": 0,
+   "max_skin_stretch": 1.0,
+   "min_skin_stretch": 1.0,
+   "lips_or_lids_touching": 48,
+   "other_skin_overlaps": 0,
+   "teeth_upper_through_lips": 0,
+   "teeth_lower_through_lips": 0,
+   "tongue_through_lips": 0,
+   "teeth_touching_teeth": 0,
+   "eyeball_through_lids": 0,
+   "mouth_opening_percent": 0.0,
+   "mouth_width_percent": 8.59
+  },
+  "Blink_Left_Full": {
+   "largest_move_percent": 6.64,
+   "folded_faces": 0,
+   "max_skin_stretch": 1.0,
+   "min_skin_stretch": 1.0,
+   "lips_or_lids_touching": 107,
+   "other_skin_overlaps": 0,
+   "teeth_upper_through_lips": 0,
+   "teeth_lower_through_lips": 0,
+   "tongue_through_lips": 0,
+   "teeth_touching_teeth": 0,
+   "eyeball_through_lids": 0,
+   "mouth_opening_percent": 0.0,
+   "mouth_width_percent": 8.59
+  },
+  "Blink_Right_Full": {
+   "largest_move_percent": 6.64,
+   "folded_faces": 0,
+   "max_skin_stretch": 1.0,
+   "min_skin_stretch": 1.0,
+   "lips_or_lids_touching": 108,
+   "other_skin_overlaps": 0,
+   "teeth_upper_through_lips": 0,
+   "teeth_lower_through_lips": 0,
+   "tongue_through_lips": 0,
+   "teeth_touching_teeth": 0,
+   "eyeball_through_lids": 0,
+   "mouth_opening_percent": 0.0,
+   "mouth_width_percent": 8.59
+  },
+  "Mouth_Open_Original": {
+   "largest_move_percent": 3.22,
+   "folded_faces": 0,
+   "max_skin_stretch": 4.7,
+   "min_skin_stretch": 0.58,
+   "lips_or_lids_touching": 0,
+   "other_skin_overlaps": 0,
+   "teeth_upper_through_lips": 0,
+   "teeth_lower_through_lips": 0,
+   "tongue_through_lips": 0,
+   "teeth_touching_teeth": 0,
+   "eyeball_through_lids": 0,
+   "mouth_opening_percent": 2.95,
+   "mouth_width_percent": 8.59
+  },
+  "Lid_Happy": {
+   "largest_move_percent": 1.54,
+   "folded_faces": 0,
+   "max_skin_stretch": 1.0,
+   "min_skin_stretch": 1.0,
+   "lips_or_lids_touching": 48,
+   "other_skin_overlaps": 0,
+   "teeth_upper_through_lips": 0,
+   "teeth_lower_through_lips": 0,
+   "tongue_through_lips": 0,
+   "teeth_touching_teeth": 0,
+   "eyeball_through_lids": 0,
+   "mouth_opening_percent": 0.0,
+   "mouth_width_percent": 8.59
+  },
+  "Lid_Sad": {
+   "largest_move_percent": 2.08,
+   "folded_faces": 0,
+   "max_skin_stretch": 1.0,
+   "min_skin_stretch": 1.0,
+   "lips_or_lids_touching": 48,
+   "other_skin_overlaps": 0,
+   "teeth_upper_through_lips": 0,
+   "teeth_lower_through_lips": 0,
+   "tongue_through_lips": 0,
+   "teeth_touching_teeth": 0,
+   "eyeball_through_lids": 0,
+   "mouth_opening_percent": 0.0,
+   "mouth_width_percent": 8.59
+  },
+  "Lid_Angry": {
+   "largest_move_percent": 2.01,
+   "folded_faces": 0,
+   "max_skin_stretch": 1.0,
+   "min_skin_stretch": 1.0,
+   "lips_or_lids_touching": 48,
+   "other_skin_overlaps": 0,
+   "teeth_upper_through_lips": 0,
+   "teeth_lower_through_lips": 0,
+   "tongue_through_lips": 0,
+   "teeth_touching_teeth": 0,
+   "eyeball_through_lids": 0,
+   "mouth_opening_percent": 0.0,
+   "mouth_width_percent": 8.59
+  },
+  "Mouth_Smile": {
+   "largest_move_percent": 0.86,
+   "folded_faces": 0,
+   "max_skin_stretch": 1.33,
+   "min_skin_stretch": 0.72,
+   "lips_or_lids_touching": 49,
+   "other_skin_overlaps": 0,
+   "teeth_upper_through_lips": 0,
+   "teeth_lower_through_lips": 0,
+   "tongue_through_lips": 0,
+   "teeth_touching_teeth": 0,
+   "eyeball_through_lids": 0,
+   "mouth_opening_percent": 0.0,
+   "mouth_width_percent": 9.05
+  },
+  "Mouth_Happy": {
+   "largest_move_percent": 2.72,
+   "folded_faces": 0,
+   "max_skin_stretch": 4.05,
+   "min_skin_stretch": 0.65,
+   "lips_or_lids_touching": 0,
+   "other_skin_overlaps": 0,
+   "teeth_upper_through_lips": 0,
+   "teeth_lower_through_lips": 0,
+   "tongue_through_lips": 0,
+   "teeth_touching_teeth": 0,
+   "eyeball_through_lids": 0,
+   "mouth_opening_percent": 2.6,
+   "mouth_width_percent": 8.92
+  },
+  "Mouth_Sad": {
+   "largest_move_percent": 1.98,
+   "folded_faces": 0,
+   "max_skin_stretch": 1.58,
+   "min_skin_stretch": 0.61,
+   "lips_or_lids_touching": 50,
+   "other_skin_overlaps": 0,
+   "teeth_upper_through_lips": 0,
+   "teeth_lower_through_lips": 0,
+   "tongue_through_lips": 0,
+   "teeth_touching_teeth": 0,
+   "eyeball_through_lids": 0,
+   "mouth_opening_percent": 0.0,
+   "mouth_width_percent": 7.21
+  },
+  "Mouth_Angry": {
+   "largest_move_percent": 1.62,
+   "folded_faces": 0,
+   "max_skin_stretch": 1.48,
+   "min_skin_stretch": 0.69,
+   "lips_or_lids_touching": 50,
+   "other_skin_overlaps": 0,
+   "teeth_upper_through_lips": 0,
+   "teeth_lower_through_lips": 0,
+   "tongue_through_lips": 0,
+   "teeth_touching_teeth": 0,
+   "eyeball_through_lids": 0,
+   "mouth_opening_percent": 0.0,
+   "mouth_width_percent": 7.84
+  },
+  "Mouth_Surprised": {
+   "largest_move_percent": 4.02,
+   "folded_faces": 0,
+   "max_skin_stretch": 4.57,
+   "min_skin_stretch": 0.45,
+   "lips_or_lids_touching": 0,
+   "other_skin_overlaps": 0,
+   "teeth_upper_through_lips": 0,
+   "teeth_lower_through_lips": 0,
+   "tongue_through_lips": 0,
+   "teeth_touching_teeth": 0,
+   "eyeball_through_lids": 0,
+   "mouth_opening_percent": 3.6,
+   "mouth_width_percent": 4.69
+  },
+  "Viseme_A": {
+   "largest_move_percent": 4.36,
+   "folded_faces": 0,
+   "max_skin_stretch": 5.44,
+   "min_skin_stretch": 0.53,
+   "lips_or_lids_touching": 0,
+   "other_skin_overlaps": 0,
+   "teeth_upper_through_lips": 0,
+   "teeth_lower_through_lips": 0,
+   "tongue_through_lips": 0,
+   "teeth_touching_teeth": 0,
+   "eyeball_through_lids": 0,
+   "mouth_opening_percent": 4.06,
+   "mouth_width_percent": 6.52
+  },
+  "Viseme_E": {
+   "largest_move_percent": 1.85,
+   "folded_faces": 0,
+   "max_skin_stretch": 2.57,
+   "min_skin_stretch": 0.62,
+   "lips_or_lids_touching": 0,
+   "other_skin_overlaps": 0,
+   "teeth_upper_through_lips": 0,
+   "teeth_lower_through_lips": 0,
+   "tongue_through_lips": 0,
+   "teeth_touching_teeth": 0,
+   "eyeball_through_lids": 0,
+   "mouth_opening_percent": 1.85,
+   "mouth_width_percent": 8.8
+  },
+  "Viseme_I": {
+   "largest_move_percent": 1.14,
+   "folded_faces": 0,
+   "max_skin_stretch": 1.32,
+   "min_skin_stretch": 0.45,
+   "lips_or_lids_touching": 0,
+   "other_skin_overlaps": 0,
+   "teeth_upper_through_lips": 0,
+   "teeth_lower_through_lips": 0,
+   "tongue_through_lips": 0,
+   "teeth_touching_teeth": 0,
+   "eyeball_through_lids": 0,
+   "mouth_opening_percent": 1.11,
+   "mouth_width_percent": 9.38
+  },
+  "Viseme_O": {
+   "largest_move_percent": 3.83,
+   "folded_faces": 0,
+   "max_skin_stretch": 3.69,
+   "min_skin_stretch": 0.37,
+   "lips_or_lids_touching": 0,
+   "other_skin_overlaps": 0,
+   "teeth_upper_through_lips": 0,
+   "teeth_lower_through_lips": 0,
+   "tongue_through_lips": 0,
+   "teeth_touching_teeth": 0,
+   "eyeball_through_lids": 0,
+   "mouth_opening_percent": 3.27,
+   "mouth_width_percent": 4.27
+  },
+  "Viseme_U": {
+   "largest_move_percent": 4.05,
+   "folded_faces": 0,
+   "max_skin_stretch": 2.84,
+   "min_skin_stretch": 0.24,
+   "lips_or_lids_touching": 0,
+   "other_skin_overlaps": 0,
+   "teeth_upper_through_lips": 0,
+   "teeth_lower_through_lips": 0,
+   "tongue_through_lips": 0,
+   "teeth_touching_teeth": 0,
+   "eyeball_through_lids": 0,
+   "mouth_opening_percent": 1.36,
+   "mouth_width_percent": 2.76
+  }
+ },
+ "speech": {
+  "shapes": {
+   "Viseme_A": {
+    "mouth_width_percent": 6.52,
+    "opening_percent": 4.06,
+    "lips_forward_percent": -0.54
+   },
+   "Viseme_E": {
+    "mouth_width_percent": 8.8,
+    "opening_percent": 1.85,
+    "lips_forward_percent": -0.07
+   },
+   "Viseme_I": {
+    "mouth_width_percent": 9.38,
+    "opening_percent": 1.11,
+    "lips_forward_percent": 0.13
+   },
+   "Viseme_O": {
+    "mouth_width_percent": 4.27,
+    "opening_percent": 3.27,
+    "lips_forward_percent": 0.69
+   },
+   "Viseme_U": {
+    "mouth_width_percent": 2.76,
+    "opening_percent": 1.36,
+    "lips_forward_percent": 1.37
+   }
+  },
+  "lip_difference_percent_of_height": {
+   "A-E": 2.0,
+   "A-I": 2.95,
+   "A-O": 1.79,
+   "A-U": 3.11,
+   "E-I": 0.98,
+   "E-O": 2.47,
+   "E-U": 3.1,
+   "I-O": 3.18,
+   "I-U": 3.46,
+   "O-U": 1.43
+  },
+  "closest_pair": "E-I",
+  "blends_checked": 53,
+  "blends_with_problems": {},
+  "blink_added_to_mood_without_fading_the_lid_slider": {
+   "blink_Happy_half_added": {
+    "folded_faces": 0,
+    "other_skin_overlaps": 14,
+    "teeth_or_tongue_through_lips": 0,
+    "eyeball_through_lids": 0,
+    "teeth_touching_teeth": 0
+   },
+   "blink_Happy_full_added": {
+    "folded_faces": 9,
+    "other_skin_overlaps": 64,
+    "teeth_or_tongue_through_lips": 0,
+    "eyeball_through_lids": 0,
+    "teeth_touching_teeth": 0
+   },
+   "blink_Sad_half_added": {
+    "folded_faces": 1,
+    "other_skin_overlaps": 10,
+    "teeth_or_tongue_through_lips": 0,
+    "eyeball_through_lids": 0,
+    "teeth_touching_teeth": 0
+   },
+   "blink_Sad_full_added": {
+    "folded_faces": 8,
+    "other_skin_overlaps": 38,
+    "teeth_or_tongue_through_lips": 0,
+    "eyeball_through_lids": 0,
+    "teeth_touching_teeth": 0
+   },
+   "blink_Angry_half_added": {
+    "folded_faces": 1,
+    "other_skin_overlaps": 2,
+    "teeth_or_tongue_through_lips": 0,
+    "eyeball_through_lids": 0,
+    "teeth_touching_teeth": 0
+   },
+   "blink_Angry_full_added": {
+    "folded_faces": 10,
+    "other_skin_overlaps": 64,
+    "teeth_or_tongue_through_lips": 0,
+    "eyeball_through_lids": 0,
+    "teeth_touching_teeth": 0
+   }
+  }
+ },
+ "blink": {
+  "lid_clearance_over_eyeball_permille_by_step": {
+   "0.0": 4.98,
+   "0.1": 4.23,
+   "0.2": 4.08,
+   "0.3": 4.54,
+   "0.4": 5.1,
+   "0.5": 5.1,
+   "0.6": 5.1,
+   "0.7": 5.07,
+   "0.8": 4.89,
+   "0.9": 5.1,
+   "1.0": 5.1
+  },
+  "full_key_alone_at_65_percent": -0.23,
+  "note": "positive = lid surface stays outside the eyeball"
+ },
+ "poses": {
+  "neutral": {
+   "cheek_tufts_through_arm": 0,
+   "head_through_arm": 0,
+   "head_or_parts_through_chest": 0,
+   "cheek_tuft_gap_percent": 9.13,
+   "same_in_m2": [
+    0,
+    0
+   ],
+   "max_neck_stretch": 1.0
+  },
+  "overhead": {
+   "cheek_tufts_through_arm": 0,
+   "head_through_arm": 0,
+   "head_or_parts_through_chest": 0,
+   "cheek_tuft_gap_percent": 3.69,
+   "old_concept_tufts_through_arm": 80,
+   "fingertip_above_skull_percent": 7.9,
+   "same_in_m2": [
+    0,
+    0
+   ],
+   "max_neck_stretch": 1.98
+  },
+  "overhead+mouth_open": {
+   "cheek_tufts_through_arm": 0,
+   "head_through_arm": 0,
+   "head_or_parts_through_chest": 0,
+   "cheek_tuft_gap_percent": 3.69,
+   "old_concept_tufts_through_arm": 80,
+   "fingertip_above_skull_percent": 7.9,
+   "same_in_m2": [
+    0,
+    0
+   ],
+   "max_neck_stretch": 3.9
+  },
+  "elbows": {
+   "cheek_tufts_through_arm": 0,
+   "head_through_arm": 0,
+   "head_or_parts_through_chest": 0,
+   "cheek_tuft_gap_percent": 9.35,
+   "same_in_m2": [
+    0,
+    0
+   ],
+   "max_neck_stretch": 1.42
+  },
+  "knees": {
+   "cheek_tufts_through_arm": 0,
+   "head_through_arm": 0,
+   "head_or_parts_through_chest": 0,
+   "cheek_tuft_gap_percent": 9.12,
+   "same_in_m2": [
+    0,
+    0
+   ],
+   "max_neck_stretch": 1.21
+  },
+  "crouch": {
+   "cheek_tufts_through_arm": 0,
+   "head_through_arm": 0,
+   "head_or_parts_through_chest": 0,
+   "cheek_tuft_gap_percent": 9.93,
+   "same_in_m2": [
+    0,
+    0
+   ],
+   "max_neck_stretch": 1.9
+  },
+  "climb": {
+   "cheek_tufts_through_arm": 0,
+   "head_through_arm": 4,
+   "head_or_parts_through_chest": 0,
+   "cheek_tuft_gap_percent": 2.8,
+   "same_in_m2": [
+    4,
+    0
+   ],
+   "max_neck_stretch": 1.96
+  },
+  "climb+mouth_open": {
+   "cheek_tufts_through_arm": 0,
+   "head_through_arm": 4,
+   "head_or_parts_through_chest": 0,
+   "cheek_tuft_gap_percent": 2.8,
+   "same_in_m2": [
+    4,
+    0
+   ],
+   "max_neck_stretch": 3.9
+  },
+  "descend": {
+   "cheek_tufts_through_arm": 0,
+   "head_through_arm": 0,
+   "head_or_parts_through_chest": 0,
+   "cheek_tuft_gap_percent": 6.64,
+   "same_in_m2": [
+    0,
+    0
+   ],
+   "max_neck_stretch": 2.44
+  },
+  "fall": {
+   "cheek_tufts_through_arm": 0,
+   "head_through_arm": 0,
+   "head_or_parts_through_chest": 0,
+   "cheek_tuft_gap_percent": 1.31,
+   "same_in_m2": [
+    0,
+    0
+   ],
+   "max_neck_stretch": 1.94
+  },
+  "land": {
+   "cheek_tufts_through_arm": 0,
+   "head_through_arm": 0,
+   "head_or_parts_through_chest": 6,
+   "cheek_tuft_gap_percent": 10.23,
+   "same_in_m2": [
+    0,
+    6
+   ],
+   "max_neck_stretch": 2.36
+  },
+  "tail_up": {
+   "cheek_tufts_through_arm": 0,
+   "head_through_arm": 0,
+   "head_or_parts_through_chest": 0,
+   "cheek_tuft_gap_percent": 9.13,
+   "same_in_m2": [
+    0,
+    0
+   ],
+   "max_neck_stretch": 1.0
+  },
+  "tail_side": {
+   "cheek_tufts_through_arm": 0,
+   "head_through_arm": 0,
+   "head_or_parts_through_chest": 0,
+   "cheek_tuft_gap_percent": 9.13,
+   "same_in_m2": [
+    0,
+    0
+   ],
+   "max_neck_stretch": 1.0
+  },
+  "tail_s": {
+   "cheek_tufts_through_arm": 0,
+   "head_through_arm": 0,
+   "head_or_parts_through_chest": 0,
+   "cheek_tuft_gap_percent": 9.13,
+   "same_in_m2": [
+    0,
+    0
+   ],
+   "max_neck_stretch": 1.0
+  },
+  "grip": {
+   "cheek_tufts_through_arm": 0,
+   "head_through_arm": 0,
+   "head_or_parts_through_chest": 0,
+   "cheek_tuft_gap_percent": 9.13,
+   "same_in_m2": [
+    0,
+    0
+   ],
+   "max_neck_stretch": 1.0
+  },
+  "foot_down": {
+   "cheek_tufts_through_arm": 0,
+   "head_through_arm": 0,
+   "head_or_parts_through_chest": 0,
+   "cheek_tuft_gap_percent": 9.13,
+   "same_in_m2": [
+    0,
+    0
+   ],
+   "max_neck_stretch": 1.0
+  },
+  "concept": {
+   "cheek_tufts_through_arm": 0,
+   "head_through_arm": 0,
+   "head_or_parts_through_chest": 0,
+   "cheek_tuft_gap_percent": 9.25,
+   "same_in_m2": [
+    0,
+    0
+   ],
+   "max_neck_stretch": 1.18
+  },
+  "stand": {
+   "cheek_tufts_through_arm": 0,
+   "head_through_arm": 0,
+   "head_or_parts_through_chest": 0,
+   "cheek_tuft_gap_percent": 9.13,
+   "same_in_m2": [
+    0,
+    0
+   ],
+   "max_neck_stretch": 1.0
+  },
+  "turn_left": {
+   "cheek_tufts_through_arm": 0,
+   "head_through_arm": 0,
+   "head_or_parts_through_chest": 0,
+   "cheek_tuft_gap_percent": 7.4,
+   "same_in_m2": [
+    0,
+    0
+   ],
+   "max_neck_stretch": 2.59
+  },
+  "turn_right": {
+   "cheek_tufts_through_arm": 0,
+   "head_through_arm": 0,
+   "head_or_parts_through_chest": 0,
+   "cheek_tuft_gap_percent": 7.4,
+   "same_in_m2": [
+    0,
+    0
+   ],
+   "max_neck_stretch": 2.59
+  },
+  "nod_down": {
+   "cheek_tufts_through_arm": 0,
+   "head_through_arm": 0,
+   "head_or_parts_through_chest": 0,
+   "cheek_tuft_gap_percent": 8.03,
+   "same_in_m2": [
+    0,
+    0
+   ],
+   "max_neck_stretch": 2.1
+  },
+  "nod_down+mouth_open": {
+   "cheek_tufts_through_arm": 0,
+   "head_through_arm": 0,
+   "head_or_parts_through_chest": 0,
+   "cheek_tuft_gap_percent": 8.03,
+   "same_in_m2": [
+    0,
+    0
+   ],
+   "max_neck_stretch": 3.9
+  },
+  "nod_up": {
+   "cheek_tufts_through_arm": 0,
+   "head_through_arm": 0,
+   "head_or_parts_through_chest": 0,
+   "cheek_tuft_gap_percent": 9.78,
+   "same_in_m2": [
+    0,
+    0
+   ],
+   "max_neck_stretch": 1.85
+  },
+  "tilt": {
+   "cheek_tufts_through_arm": 0,
+   "head_through_arm": 0,
+   "head_or_parts_through_chest": 0,
+   "cheek_tuft_gap_percent": 6.33,
+   "same_in_m2": [
+    0,
+    0
+   ],
+   "max_neck_stretch": 1.58
+  }
+ },
+ "app_compatibility": {
+  "shape_key_playback_error": 5.960464477539063e-08,
+  "teeth_follow_main_sliders": true,
+  "largest_single_slider_error": 1.862645149230957e-09,
+  "opens_in_neutral_face": true,
+  "geometry_size_mb_sparse": 5.17,
+  "geometry_size_mb_full": 9.34,
+  "meshes_with_face_shapes": 1,
+  "face_shapes": 26,
+  "first_13_match_current_app": true,
+  "face_shape_order": [
+   "Eye_Wide",
+   "Brow_Happy",
+   "Brow_Sad",
+   "Brow_Angry",
+   "Ear_Twitch_L",
+   "Ear_Twitch_R",
+   "Blink_Left_Mid",
+   "Blink_Right_Mid",
+   "Blink_Left_Full",
+   "Blink_Right_Full",
+   "Mouth_Close",
+   "Mouth_Seal_Corrective",
+   "Mouth_Open_Original",
+   "Lid_Happy",
+   "Lid_Sad",
+   "Lid_Angry",
+   "Mouth_Smile",
+   "Mouth_Happy",
+   "Mouth_Sad",
+   "Mouth_Angry",
+   "Mouth_Surprised",
+   "Viseme_A",
+   "Viseme_E",
+   "Viseme_I",
+   "Viseme_O",
+   "Viseme_U"
+  ],
+  "every_part_has_all_shapes": true,
+  "triangles": 29588,
+  "exported_vertices": 14916,
+  "draw_calls": 10,
+  "extensions_required": []
+ },
+ "changes_since_earlier_version": {
+  "compared_with": "M3_face_v1",
+  "same_objects_and_sliders": true,
+  "resting_model_largest_difference": 0,
+  "unchanged_sliders": [
+   "Eye_Wide",
+   "Brow_Happy",
+   "Ear_Twitch_L",
+   "Ear_Twitch_R",
+   "Blink_Left_Mid",
+   "Blink_Right_Mid",
+   "Blink_Left_Full",
+   "Blink_Right_Full",
+   "Mouth_Close",
+   "Mouth_Seal_Corrective",
+   "Mouth_Open_Original",
+   "Lid_Happy",
+   "Mouth_Smile",
+   "Mouth_Happy",
+   "Mouth_Surprised"
+  ],
+  "changed_sliders": {
+   "Brow_Sad": 0.0031,
+   "Brow_Angry": 0.0035,
+   "Lid_Sad": 0.0044,
+   "Lid_Angry": 0.003,
+   "Mouth_Sad": 0.0082,
+   "Mouth_Angry": 0.0198,
+   "Viseme_A": 0.0139,
+   "Viseme_E": 0.0065,
+   "Viseme_I": 0.0108,
+   "Viseme_O": 0.008,
+   "Viseme_U": 0.0151
+  }
+ }
+}

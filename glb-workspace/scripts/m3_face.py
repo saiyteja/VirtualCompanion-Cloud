@@ -15,13 +15,16 @@ FLIP = np.array([-1., 1, 1])
 # ------------------------------------------------------------------ facial shapes. 0-12 keep the names and order the app already uses
 KEYS = ['Eye_Wide', 'Brow_Happy', 'Brow_Sad', 'Brow_Angry', 'Ear_Twitch_L', 'Ear_Twitch_R', 'Blink_Left_Mid', 'Blink_Right_Mid', 'Blink_Left_Full', 'Blink_Right_Full', 'Mouth_Close', 'Mouth_Seal_Corrective', 'Mouth_Open_Original',
         'Lid_Happy', 'Lid_Sad', 'Lid_Angry', 'Mouth_Smile', 'Mouth_Happy', 'Mouth_Sad', 'Mouth_Angry', 'Mouth_Surprised', 'Viseme_A', 'Viseme_E', 'Viseme_I', 'Viseme_O', 'Viseme_U']
-MOUTH = dict(   # jaw degrees; corner out / up; upper lip up; lower lip down; width change; forward push; tongue (up, forward)
-    Mouth_Open_Original=dict(jaw=13), Mouth_Smile=dict(cx=.0045, cz=.0075), Mouth_Happy=dict(jaw=11, cx=.0030, cz=.0070, ul=.0010, tongue=(.002, .004)), Mouth_Sad=dict(cx=-.0030, cz=-.0130, ul=.0012, round=.5),
-    Mouth_Angry=dict(jaw=3.2, cx=.0035, cz=-.0090, ul=.0042, ll=.0015), Mouth_Surprised=dict(jaw=11.5, wide=-.50, pro=.0040, ul=.0030, ll=.0070, cz=-.0030, round=1.0),
-    Viseme_A=dict(jaw=13.5, wide=-.06, tongue=(-.001, 0)), Viseme_E=dict(jaw=6.5, cx=.0050, ul=.0015, tongue=(.004, .003)), Viseme_I=dict(jaw=3.6, cx=.0075, cz=.0020, ul=.0022, tongue=(.006, .004)), Viseme_O=dict(jaw=8.8, wide=-.56, pro=.0065, ul=.0028, ll=.0056, cz=-.0030, round=1.0, tongue=(0, -.004)), Viseme_U=dict(jaw=4.0, wide=-.58, pro=.0090, round=1.0, tongue=(.002, -.006)))
+MOUTH = dict(   # jaw degrees; corner out / up; upper lip up; lower lip down; width change; forward push; tongue (up, forward); lower teeth up (bite); strict = two-way fold cleaning (shapes revised in v2)
+    Mouth_Open_Original=dict(jaw=13), Mouth_Smile=dict(cx=.0045, cz=.0075), Mouth_Happy=dict(jaw=11, cx=.0030, cz=.0070, ul=.0010, tongue=(.002, .004)), Mouth_Sad=dict(cx=-.0030, cz=-.0070, ul=.0012, ll=-.0018, pro=.0008, round=1.6, strict=True),
+    Mouth_Angry=dict(cz=-.0035, ul=.0010, ll=-.0018, pro=.0012, round=1.55, strict=True), Mouth_Surprised=dict(jaw=11.5, wide=-.50, pro=.0040, ul=.0030, ll=.0070, cz=-.0030, round=1.0),
+    # speech: A tall and open, E half open and wide with the tongue up, I stretched wide with the teeth together, O a round ring, U a small pucker pushed forward
+    Viseme_A=dict(jaw=15.5, wide=-.24, cz=-.0050, ul=.0012, ll=.0050, round=.9, tongue=(-.003, 0), bite=-.004, strict=True), Viseme_E=dict(jaw=6.0, cx=.0050, cz=-.0020, ul=.0028, ll=.0025, round=.65, tongue=(.009, .008), bite=-.003, strict=True),
+    Viseme_I=dict(jaw=0, cx=.0110, cz=.0020, ul=.0056, ll=.0068, round=.9, tongue=(-.003, -.006), bite=.0030, strict=True), Viseme_O=dict(jaw=8, wide=-.56, pro=.0095, ul=.0032, ll=.0120, cz=-.0010, round=1.1, tongue=(-.005, -.012), bite=-.008, strict=True),
+    Viseme_U=dict(jaw=2.0, wide=-.70, pro=.0140, ul=.0018, ll=.0080, round=1.05, tongue=(-.006, -.022), bite=-.007, strict=True))
 N_ = lambda s: np.clip(s, -1, 1)      # s: -1 = inner corner of the eye, +1 = outer corner; value = share of the way to closed
-LIDS = dict(Eye_Wide=(lambda s: 0 * s - .115, lambda s: 0 * s - .16), Lid_Happy=(lambda s: 0 * s + .06, lambda s: .62 * (1 - .35 * s * s)), Lid_Sad=(lambda s: .13 + .19 * (N_(s) + 1) / 2, lambda s: 0 * s + .06), Lid_Angry=(lambda s: .36 - .27 * (N_(s) + 1) / 2, lambda s: 0 * s + .22))
-BROW = dict(Eye_Wide=[(0, .013), (0, .015), (0, .012)], Brow_Happy=[(0, .006), (0, .011), (.001, .006)], Brow_Sad=[(-.004, .015), (-.002, -.001), (.001, -.015)], Brow_Angry=[(-.011, -.017), (-.005, -.012), (.003, .008)])
+LIDS = dict(Eye_Wide=(lambda s: 0 * s - .115, lambda s: 0 * s - .16), Lid_Happy=(lambda s: 0 * s + .06, lambda s: .62 * (1 - .35 * s * s)), Lid_Sad=(lambda s: .15 + .27 * (N_(s) + 1) / 2, lambda s: 0 * s + .10), Lid_Angry=(lambda s: .43 - .33 * (N_(s) + 1) / 2, lambda s: 0 * s + .27))
+BROW = dict(Eye_Wide=[(0, .013), (0, .015), (0, .012)], Brow_Happy=[(0, .006), (0, .011), (.001, .006)], Brow_Sad=[(-.007, .019), (-.003, 0), (.001, -.018)], Brow_Angry=[(-.013, -.021), (-.006, -.013), (.003, .012)])
 FULL = dict(neutral={}, eyes_closed=dict(Blink_Left_Full=1, Blink_Right_Full=1), half_blink=dict(Blink_Left_Mid=1, Blink_Right_Mid=1), wink=dict(Blink_Left_Full=1, Brow_Happy=.6, Mouth_Happy=1), happy=dict(Brow_Happy=1, Lid_Happy=1, Mouth_Happy=1), smile=dict(Brow_Happy=.6, Lid_Happy=.5, Mouth_Smile=1),
     sad=dict(Brow_Sad=1, Lid_Sad=1, Mouth_Sad=1), angry=dict(Brow_Angry=1, Lid_Angry=1, Mouth_Angry=1), surprised=dict(Eye_Wide=1, Mouth_Surprised=1), mouth_open=dict(Mouth_Open_Original=1), **{'viseme_' + k: {'Viseme_' + k: 1} for k in 'AEIOU'})
 
@@ -153,13 +156,16 @@ class Face:
         X[s.midline, 0] = 0; s.P = s.untangle(X); s.ears(); s.finish()
     def folds(s):
         P = s.P[s.Qh]; a = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]); b = np.cross(P[:, 2] - P[:, 0], P[:, 3] - P[:, 0]); return np.nonzero((a * b).sum(1) <= 0)[0]
-    def untangle(s, X):
-        """ease skin points of any folded cell toward their neighbours"""
-        X = X.copy()
-        for _ in range(12):
-            P = X[s.Qh]; a = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]); b = np.cross(P[:, 2] - P[:, 0], P[:, 3] - P[:, 0]); w = np.zeros(s.nh, bool); w[s.Qh[(a * b).sum(1) <= .15 * np.linalg.norm(a, axis=1) * np.linalg.norm(b, axis=1)]] = True; w &= s.free & ~s.midline
+    def untangle(s, X, both=False):
+        """ease skin points of any folded cell toward their neighbours. both: test each cell along both diagonals, so the mirrored side is clean too, and let the lip edge move as well"""
+        X = X.copy(); ok = s.free & ~s.midline
+        if both: ok = ok.copy(); ok[s.rings('L1', 'L2', 'L3', 'L4')] = True; ok &= ~s.midline
+        for _ in range(30 if both else 12):
+            P = X[s.Qh]; w = np.zeros(s.nh, bool)
+            for P in (P, np.roll(P, 1, 1))[:2 if both else 1]: a = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]); b = np.cross(P[:, 2] - P[:, 0], P[:, 3] - P[:, 0]); w[s.Qh[(a * b).sum(1) <= .15 * np.linalg.norm(a, axis=1) * np.linalg.norm(b, axis=1)]] = True
+            w &= ok
             if not w.any(): break
-            L = np.zeros_like(X); np.add.at(L, s.Eh[:, 0], X[s.Eh[:, 1]]); np.add.at(L, s.Eh[:, 1], X[s.Eh[:, 0]]); X[w] += .5 * (L[w] / s.degh[w, None] - X[w])
+            L = np.zeros_like(X); np.add.at(L, s.Eh[:, 0], X[s.Eh[:, 1]]); np.add.at(L, s.Eh[:, 1], X[s.Eh[:, 0]]); X[w] += (.25 if both else .5) * (L[w] / s.degh[w, None] - X[w])
         return X
     def ears(s):
         """slightly longer, finer ear tips (M2's were blunt)"""
@@ -198,7 +204,7 @@ class Face:
         for _ in range(5): L = np.zeros_like(D); np.add.at(L, s.Eh[:, 0], D[s.Eh[:, 1]]); np.add.at(L, s.Eh[:, 1], D[s.Eh[:, 0]]); D[m] += .5 * (L[m] / s.degh[m, None] - D[m])
         X = s.untangle(s.P + D); d5 = X[s.ring['L5']] - s.P[s.ring['L5']]
         for n, k in (('C1', .75), ('C2', .35), ('C3', .1)): X[s.ring[n]] += d5 * k
-        X[s.midline, 0] = 0; return s.untangle(s.jaw(X, s.wj, M.get('jaw', 0)))
+        X[s.midline, 0] = 0; return s.untangle(s.jaw(X, s.wj, M.get('jaw', 0)), M.get('strict', False))
     def shape(s, key):
         """full-mesh positions of the skin for one facial shape at strength 1"""
         if key in MOUTH: return s.full(s.mouth(MOUTH[key]))
@@ -272,7 +278,7 @@ def parts(Fc):
     sh = {}
     for k, M in MOUTH.items():
         q = 1 + .5 * M.get('wide', 0); a, _ = tongue(Fc, *M.get('tongue', (0, 0))); a = a * np.array([q, 1, 1]); sh[k] = J(a, k)
-    P = dict(Eye_L=eyeball(Fc, 1), Eye_R=eyeball(Fc, -1), Eye_Highlight_L=highlight(Fc, 1), Eye_Highlight_R=highlight(Fc, -1), Nose=nose(Fc), Teeth_Upper=dict(v=tu, f=fu), Teeth_Lower=dict(v=td, f=fd, shapes={k: J(td, k) for k in MOUTH}), Tongue=dict(v=tv, f=tf, shapes=sh), Brows=dict(v=bv, f=bf, shapes={k: brows(Fc, d)[0] for k, d in BROW.items()}), Cheek_Tufts=dict(v=cv, f=cf), Hair_Tuft=dict(v=hv, f=hf))
+    P = dict(Eye_L=eyeball(Fc, 1), Eye_R=eyeball(Fc, -1), Eye_Highlight_L=highlight(Fc, 1), Eye_Highlight_R=highlight(Fc, -1), Nose=nose(Fc), Teeth_Upper=dict(v=tu, f=fu), Teeth_Lower=dict(v=td, f=fd, shapes={k: J(td + np.array([0, 0, M.get('bite', 0)]), k) for k, M in MOUTH.items()}), Tongue=dict(v=tv, f=tf, shapes=sh), Brows=dict(v=bv, f=bf, shapes={k: brows(Fc, d)[0] for k, d in BROW.items()}), Cheek_Tufts=dict(v=cv, f=cf), Hair_Tuft=dict(v=hv, f=hf))
     for p in P.values(): p.setdefault('shapes', {})
     return P
 def blend(base, shapes, w):
