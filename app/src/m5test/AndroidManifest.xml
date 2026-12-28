@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Only to read the v12 model from the normal app, if it is installed, for the comparison -->
+    <queries>
+        <package android:name="com.example.virtualcompanion" />
+    </queries>
+
+    <application>
+        <activity
+            android:name=".m5test.M5LabActivity"
+            android:exported="true"
+            android:label="M5 Test Lab"
+            android:launchMode="singleTop"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
+            android:theme="@style/Theme.VirtualCompanion">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>

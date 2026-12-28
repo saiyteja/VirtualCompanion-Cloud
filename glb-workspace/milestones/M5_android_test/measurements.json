@@ -1,0 +1,39 @@
+{
+ "environment": "Android 12 emulator, software rendering, not a phone",
+ "bones_found": 54,
+ "bones_movable": 54,
+ "changed_pixels_per_slider": {
+  "Eye_Wide": 448,
+  "Brow_Happy": 138,
+  "Brow_Sad": 124,
+  "Brow_Angry": 180,
+  "Ear_Twitch_L": 565,
+  "Ear_Twitch_R": 568,
+  "Blink_Left_Mid": 385,
+  "Blink_Right_Mid": 381,
+  "Blink_Left_Full": 715,
+  "Blink_Right_Full": 698,
+  "Mouth_Close": 6,
+  "Mouth_Seal_Corrective": 3,
+  "Mouth_Open_Original": 350,
+  "Lid_Happy": 411,
+  "Lid_Sad": 371,
+  "Lid_Angry": 477,
+  "Mouth_Smile": 23,
+  "Mouth_Happy": 309,
+  "Mouth_Sad": 50,
+  "Mouth_Angry": 40,
+  "Mouth_Surprised": 292,
+  "Viseme_A": 430,
+  "Viseme_E": 198,
+  "Viseme_I": 106,
+  "Viseme_O": 231,
+  "Viseme_U": 112
+ },
+ "flicker_pixels": 5,
+ "results": [
+  "RESULT M5: 4.0 pictures/s shown, slowest 5% of frames over 133.3 ms, processor 73% of one core, load 10674 ms, memory total 141 MB (graphics 0, native 53, code 34)",
+  "RESULT M5: 3.9 pictures/s shown, slowest 5% of frames over 133.3 ms, processor 75% of one core, load 9628 ms, memory total 135 MB (graphics 0, native 51, code 15)",
+  "RESULT v12: 4.3 pictures/s shown, slowest 5% of frames over 150.0 ms, processor 73% of one core, load 17636 ms, memory total 188 MB (graphics 0, native 51, code 15)"
+ ]
+}
