@@ -1,0 +1,210 @@
+diff --git a/app/src/main/java/com/example/virtualcompanion/renderer/filamentRenderer.kt b/app/src/main/java/com/example/virtualcompanion/renderer/filamentRenderer.kt
+index 9e9026f..4ea815d 100644
+--- a/app/src/main/java/com/example/virtualcompanion/renderer/filamentRenderer.kt
++++ b/app/src/main/java/com/example/virtualcompanion/renderer/filamentRenderer.kt
+@@ -38,7 +38,8 @@ class FilamentRenderer(
+     private val modelFileName: String = "character.glb",
+     private val defaultAnimationName: String = "idle",
+     private val normalViewportHeightRatio: Float = 1.0f,
+-    private val keepMouthClosedByDefault: Boolean = false
++    private val keepMouthClosedByDefault: Boolean = false,
++    private val clipBlendSec: Float = 0f
+ ) {
+     private val choreographer = Choreographer.getInstance()
+     private val mainHandler = Handler(Looper.getMainLooper())
+@@ -66,6 +67,11 @@ class FilamentRenderer(
+     private var activeAnimLoop: Boolean = true
+     private var animStartTimeNanos: Long = 0L
+ 
++    // Previous body clip, faded out over clipBlendSec after a change of clip
++    private var previousAnimIndex: Int = -1
++    private var previousAnimTimeSec: Float = 0f
++    private var activeAnimTimeSec: Float = 0f
++
+     // Secondary layered mouth/viseme clip (only animates mouth bones + weights)
+     private var activeMouthClipIndex: Int = -1
+     private var activeMouthClipName: String = ""
+@@ -309,6 +315,8 @@ class FilamentRenderer(
+         }
+         if (foundIndex == activeAnimIndex && loop && activeAnimLoop) return true
+ 
++        previousAnimIndex = if (clipBlendSec > 0f) activeAnimIndex else -1
++        previousAnimTimeSec = activeAnimTimeSec
+         activeAnimIndex = foundIndex
+         activeAnimName = name
+         activeAnimDurationSec = anim.getAnimationDuration(foundIndex).coerceAtLeast(0f)
+@@ -645,6 +653,12 @@ class FilamentRenderer(
+                 elapsedSec.coerceAtMost(activeAnimDurationSec)
+             }
+             anim.applyAnimation(activeAnimIndex, timeSec)
++            activeAnimTimeSec = timeSec
++            if (previousAnimIndex >= 0) {
++                val blend = elapsedSec / clipBlendSec
++                if (blend < 1f) anim.applyCrossFade(previousAnimIndex, previousAnimTimeSec, blend)
++                else previousAnimIndex = -1
++            }
+         }
+ 
+         // 2. Layered mouth / viseme clip
+diff --git a/app/src/main/java/service/CompanionService.kt b/app/src/main/java/service/CompanionService.kt
+index 1bf6473..802ad54 100644
+--- a/app/src/main/java/service/CompanionService.kt
++++ b/app/src/main/java/service/CompanionService.kt
+@@ -90,6 +90,12 @@ class CompanionService : Service() {
+             get() = ACTIVE_MODEL == ActiveModel.ORANGE_V12 || ACTIVE_MODEL == ActiveModel.ORANGE_M5 ||
+                     ACTIVE_MODEL == ActiveModel.ORANGE_M6 || ACTIVE_MODEL == ActiveModel.ORANGE_M7
+ 
++        // M7 brings its own walk and climb clips, so the procedural walk and climb stay off
++        private val HAS_MOVEMENT_CLIPS: Boolean
++            get() = ACTIVE_MODEL == ActiveModel.ORANGE_M7
++        private const val CLIP_BLEND_SEC = 0.25f
++        private const val CLIMB_VIEW_YAW = 80f
++
+         // v12 Morph target indices (verified from GLB extras.targetNames)
+         private const val MORPH_EYE_WIDE = 0
+         private const val MORPH_BROW_HAPPY = 1
+@@ -103,6 +109,13 @@ class CompanionService : Service() {
+         private const val MORPH_MOUTH_SEAL_CORRECTIVE = 11
+         private const val MORPH_MOUTH_OPEN_ORIGINAL = 12
+ 
++        // Whole faces of the new character (sliders 13 to 19 do not exist on v12)
++        private val HAPPY_FACE: Map<Int, Float>
++            get() = if (HAS_MOVEMENT_CLIPS) mapOf(MORPH_BROW_HAPPY to 1.0f, 13 to 1.0f, 17 to 1.0f)
++            else mapOf(MORPH_BROW_HAPPY to 1.0f)
++        private val SAD_FACE = mapOf(MORPH_BROW_SAD to 1.0f, 14 to 1.0f, 18 to 1.0f)
++        private val ANGRY_FACE = mapOf(MORPH_BROW_ANGRY to 1.0f, 15 to 1.0f, 19 to 1.0f)
++
+         private const val PREFS_NAME = "virtual_companion_prefs"
+         private const val KEY_SIZE_DP = "companion_size_dp"
+         private const val DEFAULT_SIZE_DP = 220f
+@@ -156,23 +169,28 @@ class CompanionService : Service() {
+     private fun initMovementController() {
+         movementController = MovementController { yaw, pitch ->
+             if (IS_ORANGE_CREATURE && movementController.currentState is MovementState.ClimbVertical) {
+-                val params = overlayParams
+-                val wm = windowManager
+-                val facingYaw = if (params != null && wm != null) {
+-                    val bounds = getUsableScreenBounds(wm, params.width, params.height)
+-                    val midX = (bounds.minX + bounds.maxX) / 2
+-                    // Left half -> face left wall (-90°); right half -> face right wall (+90°)
+-                    if (params.x <= midX) -90f else 90f
+-                } else {
+-                    yaw
+-                }
+-                filamentRenderer?.setTargetOrientation(facingYaw, pitch)
++                faceWall(yaw, pitch)
+             } else {
+                 filamentRenderer?.setTargetOrientation(yaw, pitch)
+             }
+         }
+     }
+ 
++    private fun faceWall(yaw: Float, pitch: Float) {
++        val params = overlayParams
++        val wm = windowManager
++        val facingYaw = if (params != null && wm != null) {
++            val bounds = getUsableScreenBounds(wm, params.width, params.height)
++            val midX = (bounds.minX + bounds.maxX) / 2
++            // Left half -> face left wall; right half -> face right wall
++            val wallYaw = if (HAS_MOVEMENT_CLIPS) CLIMB_VIEW_YAW else 90f
++            if (params.x <= midX) -wallYaw else wallYaw
++        } else {
++            yaw
++        }
++        filamentRenderer?.setTargetOrientation(facingYaw, if (HAS_MOVEMENT_CLIPS) 0f else pitch)
++    }
++
+     private val movementRunnable = object : Runnable {
+         override fun run() {
+             if (!isMovementLoopActive) return
+@@ -330,7 +348,8 @@ class CompanionService : Service() {
+                 modelFileName = ACTIVE_MODEL_FILE,
+                 defaultAnimationName = ACTIVE_DEFAULT_CLIP,
+                 normalViewportHeightRatio = NORMAL_HEIGHT_RATIO,
+-                keepMouthClosedByDefault = IS_ORANGE_V12
++                keepMouthClosedByDefault = IS_ORANGE_V12 && !HAS_MOVEMENT_CLIPS,
++                clipBlendSec = if (HAS_MOVEMENT_CLIPS) CLIP_BLEND_SEC else 0f
+             )
+             filamentRenderer = renderer
+ 
+@@ -520,12 +539,16 @@ class CompanionService : Service() {
+ 
+         val steps = listOf(
+             "Happy (Brows + Smile)" to {
+-                renderer.triggerMorphExpression(mapOf(MORPH_BROW_HAPPY to 1.0f), 2000L)
+-                renderer.playMouthClip("Mouth_Smile", 2000L)
++                renderer.triggerMorphExpression(HAPPY_FACE, 2000L)
++                if (!HAS_MOVEMENT_CLIPS) renderer.playMouthClip("Mouth_Smile", 2000L)
+             },
+             "Sad (Brows + Corners Down)" to {
+-                renderer.triggerMorphExpression(mapOf(MORPH_BROW_SAD to 1.0f), 2000L)
+-                renderer.playMouthClip("Mouth_CornersDown", 2000L)
++                if (HAS_MOVEMENT_CLIPS) {
++                    renderer.triggerMorphExpression(SAD_FACE, 2000L)
++                } else {
++                    renderer.triggerMorphExpression(mapOf(MORPH_BROW_SAD to 1.0f), 2000L)
++                    renderer.playMouthClip("Mouth_CornersDown", 2000L)
++                }
+             },
+             "Surprised (Wide Eyes + Open Mouth)" to {
+                 renderer.triggerMorphExpression(
+@@ -539,7 +562,10 @@ class CompanionService : Service() {
+                 )
+             },
+             "Angry (Angry Brows)" to {
+-                renderer.triggerMorphExpression(mapOf(MORPH_BROW_ANGRY to 1.0f), 2000L)
++                renderer.triggerMorphExpression(
++                    if (HAS_MOVEMENT_CLIPS) ANGRY_FACE else mapOf(MORPH_BROW_ANGRY to 1.0f),
++                    2000L
++                )
+             },
+             "Blink (Full)" to {
+                 renderer.triggerMorphExpression(
+@@ -620,7 +646,7 @@ class CompanionService : Service() {
+                 override fun onAnimationStart(animation: Animator) {
+                     filamentRenderer?.playAnimation(ACTIVE_DEFAULT_CLIP, loop = true)
+                     if (IS_ORANGE_CREATURE) {
+-                        filamentRenderer?.triggerMorphExpression(mapOf(MORPH_BROW_HAPPY to 1.0f), durationMs = 1200L)
++                        filamentRenderer?.triggerMorphExpression(HAPPY_FACE, durationMs = 1200L)
+                     }
+                     filamentRenderer?.setTargetOrientation(0f, 10f)
+                     spawnSparkles(wm, charParams, charParams.width, charParams.height)
+@@ -667,6 +693,16 @@ class CompanionService : Service() {
+         val renderer = filamentRenderer ?: return
+         if (renderer.isAttackAnimationActive()) return
+ 
++        if (HAS_MOVEMENT_CLIPS) {
++            val clip = when (val state = movementController.currentState) {
++                is MovementState.WalkHorizontal -> "Walk"
++                is MovementState.ClimbVertical -> if (state.direction < 0) "Climb_Up" else "Climb_Down"
++                is MovementState.Idle, is MovementState.ReturnToBottom -> ORANGE_DEFAULT_CLIP
++            }
++            renderer.playAnimation(clip, loop = true)
++            return
++        }
++
+         if (IS_ORANGE_CREATURE) {
+             renderer.playAnimation(ORANGE_DEFAULT_CLIP, loop = true)
+             when (movementController.currentState) {
+@@ -717,7 +753,11 @@ class CompanionService : Service() {
+             filamentRenderer?.setTargetOrientation(0f, 12f)
+         } else {
+             val (yaw, pitch) = movementController.getOrientationForCurrentState()
+-            filamentRenderer?.setTargetOrientation(yaw, pitch)
++            if (HAS_MOVEMENT_CLIPS && movementController.currentState is MovementState.ClimbVertical) {
++                faceWall(yaw, pitch)
++            } else {
++                filamentRenderer?.setTargetOrientation(yaw, pitch)
++            }
+         }
+     }
+ 
+@@ -1167,7 +1207,7 @@ class CompanionService : Service() {
+                 override fun onAnimationStart(animation: Animator) {
+                     filamentRenderer?.playAnimation(ACTIVE_DEFAULT_CLIP, loop = true)
+                     if (IS_ORANGE_CREATURE) {
+-                        filamentRenderer?.triggerMorphExpression(mapOf(MORPH_BROW_HAPPY to 1.0f), durationMs = 1500L)
++                        filamentRenderer?.triggerMorphExpression(HAPPY_FACE, durationMs = 1500L)
+                     }
+                     filamentRenderer?.setTargetOrientation(-18f, -8f)
+                     spawnLoveHearts(wm, charParams, charParams.width, charParams.height)
