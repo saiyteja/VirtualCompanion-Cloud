@@ -55,10 +55,10 @@ class CompanionService : Service() {
         const val CHANNEL_ID = "virtual_companion_channel"
         const val NOTIFICATION_ID = 1001
 
-        enum class ActiveModel { CORGI, ORANGE_V6, ORANGE_V12, ORANGE_M5, ORANGE_M6, ORANGE_M7 }
+        enum class ActiveModel { CORGI, ORANGE_V6, ORANGE_V12, ORANGE_M5, ORANGE_M6, ORANGE_M7, BLUE_MONKEY }
 
         // Change this single line to switch between models anytime
-        private val ACTIVE_MODEL = ActiveModel.ORANGE_M7
+        private val ACTIVE_MODEL = ActiveModel.BLUE_MONKEY
 
         private const val CORGI_MODEL_FILE = "companion_dog.glb"
         private const val ORANGE_V6_MODEL_FILE = "orange-creature-mobile-preview-v6.glb"
@@ -66,6 +66,8 @@ class CompanionService : Service() {
         private const val ORANGE_M5_MODEL_FILE = "orange-creature-m5.glb"
         private const val ORANGE_M6_MODEL_FILE = "orange-creature-m6.glb"
         private const val ORANGE_M7_MODEL_FILE = "orange-creature-m7.glb"
+        private const val BLUE_MONKEY_MODEL_FILE = "blue-monkey.glb"
+        private const val MONKEY_DEFAULT_CLIP = "Idle"
         private const val ORANGE_DEFAULT_CLIP = "Gentle_Idle"
         private const val CORGI_DEFAULT_CLIP = "idle"
 
@@ -77,18 +79,34 @@ class CompanionService : Service() {
                 ActiveModel.ORANGE_M5 -> ORANGE_M5_MODEL_FILE
                 ActiveModel.ORANGE_M6 -> ORANGE_M6_MODEL_FILE
                 ActiveModel.ORANGE_M7 -> ORANGE_M7_MODEL_FILE
+                ActiveModel.BLUE_MONKEY -> BLUE_MONKEY_MODEL_FILE
             }
 
         private val ACTIVE_DEFAULT_CLIP: String
-            get() = if (ACTIVE_MODEL == ActiveModel.CORGI) CORGI_DEFAULT_CLIP else ORANGE_DEFAULT_CLIP
+            get() = when (ACTIVE_MODEL) {
+                ActiveModel.CORGI -> CORGI_DEFAULT_CLIP
+                ActiveModel.BLUE_MONKEY -> MONKEY_DEFAULT_CLIP
+                else -> ORANGE_DEFAULT_CLIP
+            }
 
         private val IS_ORANGE_CREATURE: Boolean
-            get() = ACTIVE_MODEL != ActiveModel.CORGI
+            get() = ACTIVE_MODEL != ActiveModel.CORGI && !IS_BLUE_MONKEY
+
+        // The blue monkey has its own movement class, its faces are clips, and it always looks at the viewer
+        private val IS_BLUE_MONKEY: Boolean
+            get() = ACTIVE_MODEL == ActiveModel.BLUE_MONKEY
+        private const val MONKEY_TICK_MS = 16L
 
         // M5, M6 and M7 use the same clip names and the same first 13 morph targets as v12
         private val IS_ORANGE_V12: Boolean
             get() = ACTIVE_MODEL == ActiveModel.ORANGE_V12 || ACTIVE_MODEL == ActiveModel.ORANGE_M5 ||
                     ACTIVE_MODEL == ActiveModel.ORANGE_M6 || ACTIVE_MODEL == ActiveModel.ORANGE_M7
+
+        // M7 brings its own walk and climb clips, so the procedural walk and climb stay off
+        private val HAS_MOVEMENT_CLIPS: Boolean
+            get() = ACTIVE_MODEL == ActiveModel.ORANGE_M7
+        private const val CLIP_BLEND_SEC = 0.25f
+        private const val CLIMB_VIEW_YAW = 80f
 
         // v12 Morph target indices (verified from GLB extras.targetNames)
         private const val MORPH_EYE_WIDE = 0
@@ -102,6 +120,13 @@ class CompanionService : Service() {
         private const val MORPH_MOUTH_CLOSE = 10
         private const val MORPH_MOUTH_SEAL_CORRECTIVE = 11
         private const val MORPH_MOUTH_OPEN_ORIGINAL = 12
+
+        // Whole faces of the new character (sliders 13 to 19 do not exist on v12)
+        private val HAPPY_FACE: Map<Int, Float>
+            get() = if (HAS_MOVEMENT_CLIPS) mapOf(MORPH_BROW_HAPPY to 1.0f, 13 to 1.0f, 17 to 1.0f)
+            else mapOf(MORPH_BROW_HAPPY to 1.0f)
+        private val SAD_FACE = mapOf(MORPH_BROW_SAD to 1.0f, 14 to 1.0f, 18 to 1.0f)
+        private val ANGRY_FACE = mapOf(MORPH_BROW_ANGRY to 1.0f, 15 to 1.0f, 19 to 1.0f)
 
         private const val PREFS_NAME = "virtual_companion_prefs"
         private const val KEY_SIZE_DP = "companion_size_dp"
@@ -153,24 +178,56 @@ class CompanionService : Service() {
     private var lastMoveTimeMs = 0L
     private lateinit var movementController: MovementController
 
+    private val monkey: MonkeyMovementController?
+        get() = movementController as? MonkeyMovementController
+    private var monkeySounds: MonkeySounds? = null
+
+    /** Clip for moments in which the character does not move by itself. */
+    private fun restingClip(): String {
+        val m = monkey ?: return ACTIVE_DEFAULT_CLIP
+        return when {
+            isFallingToSleep -> "Drop"
+            isSleeping -> "Sleep"
+            else -> m.restingClip
+        }
+    }
+
+    private fun playRestingClip(): Boolean =
+        filamentRenderer?.playAnimation(restingClip(), loop = true) ?: false
+
+    /** Shows a face: sliders on the orange creature, a face clip on the monkey, nothing on the dog. */
+    private fun showFace(orangeFace: Map<Int, Float>, monkeyFace: String, durationMs: Long) {
+        if (IS_BLUE_MONKEY) filamentRenderer?.playMouthClip(monkeyFace, durationMs)
+        else if (IS_ORANGE_CREATURE) filamentRenderer?.triggerMorphExpression(orangeFace, durationMs)
+    }
+
     private fun initMovementController() {
+        if (IS_BLUE_MONKEY) {
+            movementController = MonkeyMovementController(onSound = { monkeySounds?.play(it) })
+            return
+        }
         movementController = MovementController { yaw, pitch ->
             if (IS_ORANGE_CREATURE && movementController.currentState is MovementState.ClimbVertical) {
-                val params = overlayParams
-                val wm = windowManager
-                val facingYaw = if (params != null && wm != null) {
-                    val bounds = getUsableScreenBounds(wm, params.width, params.height)
-                    val midX = (bounds.minX + bounds.maxX) / 2
-                    // Left half -> face left wall (-90°); right half -> face right wall (+90°)
-                    if (params.x <= midX) -90f else 90f
-                } else {
-                    yaw
-                }
-                filamentRenderer?.setTargetOrientation(facingYaw, pitch)
+                faceWall(yaw, pitch)
             } else {
                 filamentRenderer?.setTargetOrientation(yaw, pitch)
             }
         }
+    }
+
+    private fun faceWall(yaw: Float, pitch: Float) {
+        val params = overlayParams
+        val wm = windowManager
+        val facingYaw = if (params != null && wm != null) {
+            val bounds = getUsableScreenBounds(wm, params.width, params.height)
+            val midX = (bounds.minX + bounds.maxX) / 2
+            // Left half -> face left wall; right half -> face right wall
+            val wallYaw = if (HAS_MOVEMENT_CLIPS) CLIMB_VIEW_YAW else 90f
+            if (params.x <= midX) -wallYaw else wallYaw
+        } else {
+            yaw
+        }
+        filamentRenderer?.setTargetOrientation(facingYaw, if (HAS_MOVEMENT_CLIPS) 0f else pitch)
     }
 
     private val movementRunnable = object : Runnable {
@@ -199,7 +256,7 @@ class CompanionService : Service() {
                         movementController.syncPosition(params.x.toFloat(), params.y.toFloat())
                         filamentRenderer?.setWalking(false)
                         filamentRenderer?.setClimbing(false)
-                        filamentRenderer?.playAnimation(ACTIVE_DEFAULT_CLIP, loop = true)
+                        playRestingClip()
                         try {
                             wm.updateViewLayout(view, params)
                         } catch (e: Exception) {
@@ -213,12 +270,13 @@ class CompanionService : Service() {
                     filamentRenderer?.setWalking(false)
                     filamentRenderer?.setClimbing(false)
                     if (filamentRenderer?.isAttackAnimationActive() != true) {
-                        filamentRenderer?.playAnimation(ACTIVE_DEFAULT_CLIP, loop = true)
+                        playRestingClip()
                     }
                 } else {
                     val density = resources.displayMetrics.density
                     val bounds = getUsableScreenBounds(wm, params.width, params.height)
 
+                    monkey?.windowHeightPx = params.height.toFloat()
                     val moved = movementController.update(dtMs, density, bounds)
                     syncAnimationWithMovementState()
 
@@ -234,7 +292,14 @@ class CompanionService : Service() {
                 }
             }
 
-            mainHandler.postDelayed(this, MOVE_TICK_MS)
+            if (menuView != null && !isCharacterAnimating) {
+                monkey?.let {
+                    it.pause()
+                    playRestingClip()
+                }
+            }
+
+            mainHandler.postDelayed(this, if (IS_BLUE_MONKEY) MONKEY_TICK_MS else MOVE_TICK_MS)
         }
     }
 
@@ -330,9 +395,11 @@ class CompanionService : Service() {
                 modelFileName = ACTIVE_MODEL_FILE,
                 defaultAnimationName = ACTIVE_DEFAULT_CLIP,
                 normalViewportHeightRatio = NORMAL_HEIGHT_RATIO,
-                keepMouthClosedByDefault = IS_ORANGE_V12
+                keepMouthClosedByDefault = IS_ORANGE_V12 && !HAS_MOVEMENT_CLIPS,
+                clipBlendSec = if (HAS_MOVEMENT_CLIPS || IS_BLUE_MONKEY) CLIP_BLEND_SEC else 0f
             )
             filamentRenderer = renderer
+            if (IS_BLUE_MONKEY) monkeySounds = MonkeySounds(this)
 
             movementController.initialize(params.x.toFloat(), params.y.toFloat())
             syncAnimationWithMovementState()
@@ -446,6 +513,10 @@ class CompanionService : Service() {
 
                             if (!isDragging && (abs(deltaX) > touchSlop || abs(deltaY) > touchSlop)) {
                                 isDragging = true
+                                monkey?.let {
+                                    it.onHeld()
+                                    syncAnimationWithMovementState()
+                                }
                             }
 
                             if (isDragging) {
@@ -498,6 +569,14 @@ class CompanionService : Service() {
 
     private fun cycleNextExpressionTest() {
         val renderer = filamentRenderer ?: return
+        if (IS_BLUE_MONKEY) {
+            val faces = listOf("Happy", "Sad", "Surprised", "Angry", "Sleepy", "Dizzy")
+            val face = faces[expressionTestIndex % faces.size]
+            expressionTestIndex++
+            renderer.playMouthClip("Face_$face", 2000L)
+            Toast.makeText(this, "Expression: $face", Toast.LENGTH_SHORT).show()
+            return
+        }
         if (renderer.getMorphTargetCount() <= 0) {
             Toast.makeText(this, "No facial morph targets on this model", Toast.LENGTH_SHORT).show()
             return
@@ -520,12 +599,16 @@ class CompanionService : Service() {
 
         val steps = listOf(
             "Happy (Brows + Smile)" to {
-                renderer.triggerMorphExpression(mapOf(MORPH_BROW_HAPPY to 1.0f), 2000L)
-                renderer.playMouthClip("Mouth_Smile", 2000L)
+                renderer.triggerMorphExpression(HAPPY_FACE, 2000L)
+                if (!HAS_MOVEMENT_CLIPS) renderer.playMouthClip("Mouth_Smile", 2000L)
             },
             "Sad (Brows + Corners Down)" to {
-                renderer.triggerMorphExpression(mapOf(MORPH_BROW_SAD to 1.0f), 2000L)
-                renderer.playMouthClip("Mouth_CornersDown", 2000L)
+                if (HAS_MOVEMENT_CLIPS) {
+                    renderer.triggerMorphExpression(SAD_FACE, 2000L)
+                } else {
+                    renderer.triggerMorphExpression(mapOf(MORPH_BROW_SAD to 1.0f), 2000L)
+                    renderer.playMouthClip("Mouth_CornersDown", 2000L)
+                }
             },
             "Surprised (Wide Eyes + Open Mouth)" to {
                 renderer.triggerMorphExpression(
@@ -539,7 +622,10 @@ class CompanionService : Service() {
                 )
             },
             "Angry (Angry Brows)" to {
-                renderer.triggerMorphExpression(mapOf(MORPH_BROW_ANGRY to 1.0f), 2000L)
+                renderer.triggerMorphExpression(
+                    if (HAS_MOVEMENT_CLIPS) ANGRY_FACE else mapOf(MORPH_BROW_ANGRY to 1.0f),
+                    2000L
+                )
             },
             "Blink (Full)" to {
                 renderer.triggerMorphExpression(
@@ -587,7 +673,7 @@ class CompanionService : Service() {
         isFeedingModeActive = true
         filamentRenderer?.setWalking(false)
         filamentRenderer?.setClimbing(false)
-        filamentRenderer?.playAnimation(ACTIVE_DEFAULT_CLIP, loop = true)
+        playRestingClip()
         filamentRenderer?.setTargetOrientation(0f, -4f)
         feedOverlayController?.showTray()
     }
@@ -618,10 +704,8 @@ class CompanionService : Service() {
             play(chompBounce)
             addListener(object : AnimatorListenerAdapter() {
                 override fun onAnimationStart(animation: Animator) {
-                    filamentRenderer?.playAnimation(ACTIVE_DEFAULT_CLIP, loop = true)
-                    if (IS_ORANGE_CREATURE) {
-                        filamentRenderer?.triggerMorphExpression(mapOf(MORPH_BROW_HAPPY to 1.0f), durationMs = 1200L)
-                    }
+                    playRestingClip()
+                    showFace(HAPPY_FACE, "Face_Eat", 1200L)
                     filamentRenderer?.setTargetOrientation(0f, 10f)
                     spawnSparkles(wm, charParams, charParams.width, charParams.height)
                     mainHandler.postDelayed({
@@ -666,6 +750,23 @@ class CompanionService : Service() {
     private fun syncAnimationWithMovementState() {
         val renderer = filamentRenderer ?: return
         if (renderer.isAttackAnimationActive()) return
+
+        monkey?.let {
+            if (renderer.currentClipName != it.clip) {
+                renderer.playAnimation(it.clip, it.stage.loop, it.stage.blendSec)
+            }
+            return
+        }
+
+        if (HAS_MOVEMENT_CLIPS) {
+            val clip = when (val state = movementController.currentState) {
+                is MovementState.WalkHorizontal -> "Walk"
+                is MovementState.ClimbVertical -> if (state.direction < 0) "Climb_Up" else "Climb_Down"
+                is MovementState.Idle, is MovementState.ReturnToBottom -> ORANGE_DEFAULT_CLIP
+            }
+            renderer.playAnimation(clip, loop = true)
+            return
+        }
 
         if (IS_ORANGE_CREATURE) {
             renderer.playAnimation(ORANGE_DEFAULT_CLIP, loop = true)
@@ -714,10 +815,14 @@ class CompanionService : Service() {
         if (isManualIdleActive) {
             filamentRenderer?.setTargetOrientation(0f, 0f)
         } else if (isSleeping) {
-            filamentRenderer?.setTargetOrientation(0f, 12f)
+            filamentRenderer?.setTargetOrientation(0f, if (IS_BLUE_MONKEY) 0f else 12f)
         } else {
             val (yaw, pitch) = movementController.getOrientationForCurrentState()
-            filamentRenderer?.setTargetOrientation(yaw, pitch)
+            if (HAS_MOVEMENT_CLIPS && movementController.currentState is MovementState.ClimbVertical) {
+                faceWall(yaw, pitch)
+            } else {
+                filamentRenderer?.setTargetOrientation(yaw, pitch)
+            }
         }
     }
 
@@ -747,7 +852,7 @@ class CompanionService : Service() {
             isFallingToSleep = true
             filamentRenderer?.setWalking(false)
             filamentRenderer?.setClimbing(false)
-            filamentRenderer?.playAnimation(ACTIVE_DEFAULT_CLIP, loop = true)
+            playRestingClip()
             filamentRenderer?.setTargetOrientation(0f, 0f)
         } else {
             beginSleepAtCurrentPosition()
@@ -764,8 +869,8 @@ class CompanionService : Service() {
 
         filamentRenderer?.setWalking(false)
         filamentRenderer?.setClimbing(false)
-        filamentRenderer?.playAnimation(ACTIVE_DEFAULT_CLIP, loop = true)
-        filamentRenderer?.setTargetOrientation(0f, 12f)
+        playRestingClip()
+        filamentRenderer?.setTargetOrientation(0f, if (IS_BLUE_MONKEY) 0f else 12f)
 
         val density = resources.displayMetrics.density
         val settleDown = AnimatorSet().apply {
@@ -1082,11 +1187,13 @@ class CompanionService : Service() {
             addListener(object : AnimatorListenerAdapter() {
                 override fun onAnimationStart(animation: Animator) {
                     filamentRenderer?.setPlayCameraZoom(true)
-                    val playClip = if (IS_ORANGE_CREATURE) ORANGE_DEFAULT_CLIP else "walk"
-                    filamentRenderer?.playAnimation(playClip, loop = true)
-                    if (IS_ORANGE_CREATURE) {
-                        filamentRenderer?.triggerMorphExpression(mapOf(MORPH_EYE_WIDE to 1.0f), durationMs = 2400L)
+                    val playClip = when {
+                        IS_BLUE_MONKEY -> restingClip()
+                        IS_ORANGE_CREATURE -> ORANGE_DEFAULT_CLIP
+                        else -> "walk"
                     }
+                    filamentRenderer?.playAnimation(playClip, loop = true)
+                    showFace(mapOf(MORPH_EYE_WIDE to 1.0f), "Face_Happy", 2400L)
                     filamentRenderer?.setTargetOrientation(-25f, -10f)
                     mainHandler.postDelayed({
                         if (isCharacterAnimating) filamentRenderer?.setTargetOrientation(25f, -10f)
@@ -1165,10 +1272,8 @@ class CompanionService : Service() {
             playSequentially(giggleWiggle, settle)
             addListener(object : AnimatorListenerAdapter() {
                 override fun onAnimationStart(animation: Animator) {
-                    filamentRenderer?.playAnimation(ACTIVE_DEFAULT_CLIP, loop = true)
-                    if (IS_ORANGE_CREATURE) {
-                        filamentRenderer?.triggerMorphExpression(mapOf(MORPH_BROW_HAPPY to 1.0f), durationMs = 1500L)
-                    }
+                    playRestingClip()
+                    showFace(HAPPY_FACE, "Face_Happy", 1500L)
                     filamentRenderer?.setTargetOrientation(-18f, -8f)
                     spawnLoveHearts(wm, charParams, charParams.width, charParams.height)
                     mainHandler.postDelayed({
@@ -1410,7 +1515,11 @@ class CompanionService : Service() {
         )
         val (message, yawAngle) = reactions[Random.nextInt(reactions.size)]
         Log.d(TAG, "Single Tap reaction: $message")
-        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+        if (IS_BLUE_MONKEY) {
+            filamentRenderer?.playMouthClip("Face_Happy", 1200L)
+        } else {
+            Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+        }
 
         filamentRenderer?.setTargetOrientation(yawAngle, -8f)
         mainHandler.postDelayed({
@@ -1474,11 +1583,13 @@ class CompanionService : Service() {
             add("🍎 Feed")
             add("😴 Sleep")
             add("🎮 Play")
-            if (IS_ORANGE_CREATURE) {
+            if (IS_ORANGE_CREATURE || IS_BLUE_MONKEY) {
                 add("😊 Expressions")
             }
             add("▶ Idle")
-            if (!IS_ORANGE_CREATURE) {
+            if (IS_BLUE_MONKEY) {
+                // walks by itself and does not attack
+            } else if (!IS_ORANGE_CREATURE) {
                 add("▶ Walk")
                 add("▶ Attack")
             } else {
@@ -1616,8 +1727,8 @@ class CompanionService : Service() {
                 filamentRenderer?.setWalking(false)
                 filamentRenderer?.setClimbing(false)
                 filamentRenderer?.setTargetOrientation(0f, 0f)
-                val ok = filamentRenderer?.playAnimation(ACTIVE_DEFAULT_CLIP, loop = true) ?: false
-                if (!ok) Toast.makeText(this, "Clip '$ACTIVE_DEFAULT_CLIP' not found", Toast.LENGTH_SHORT).show()
+                val ok = playRestingClip()
+                if (!ok) Toast.makeText(this, "Clip '${restingClip()}' not found", Toast.LENGTH_SHORT).show()
             }
             "▶ Walk" -> {
                 dismissFeedMode()
@@ -1664,16 +1775,27 @@ class CompanionService : Service() {
         windowHeightPx: Int
     ): MovementBounds {
         // Deeper side inset for Orange Creature v12 so hands/feet reach the left/right screen edges
-        val edgePaddingPx = if (IS_ORANGE_CREATURE) {
+        val edgePaddingPx = if (IS_BLUE_MONKEY) {
+            (windowWidthPx * MonkeyMovementController.SIDE_PADDING).toInt()
+        } else if (IS_ORANGE_CREATURE) {
             (windowWidthPx * 0.24f).toInt()
         } else {
             (windowWidthPx * 0.15f).toInt()
         }
         // Smaller bottom lift for Orange Creature v12 so feet sit visually flush with the bottom
-        val bottomLiftPx = if (IS_ORANGE_CREATURE) {
+        val bottomLiftPx = if (IS_BLUE_MONKEY) {
+            -(windowHeightPx * MonkeyMovementController.SPACE_BELOW_FEET).toInt()
+        } else if (IS_ORANGE_CREATURE) {
             (4f * resources.displayMetrics.density).toInt()
         } else {
             (16f * resources.displayMetrics.density).toInt()
+        }
+
+        // The monkey's head meets the top edge of the screen
+        val topPaddingPx = if (IS_BLUE_MONKEY) {
+            (windowHeightPx * MonkeyMovementController.SPACE_ABOVE_HEAD).toInt()
+        } else {
+            edgePaddingPx
         }
 
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -1686,7 +1808,7 @@ class CompanionService : Service() {
 
             val minX = -edgePaddingPx
             val maxX = (screenWidth - windowWidthPx + edgePaddingPx).coerceAtLeast(minX)
-            val minY = -edgePaddingPx
+            val minY = -topPaddingPx
             val maxY = (screenHeight - insets.bottom - windowHeightPx - bottomLiftPx).coerceAtLeast(minY)
 
             MovementBounds(minX, maxX, minY, maxY)
@@ -1697,7 +1819,7 @@ class CompanionService : Service() {
             }
             val minX = -edgePaddingPx
             val maxX = (displayMetrics.widthPixels - windowWidthPx + edgePaddingPx).coerceAtLeast(minX)
-            val minY = -edgePaddingPx
+            val minY = -topPaddingPx
             val maxY = (displayMetrics.heightPixels - windowHeightPx - bottomLiftPx).coerceAtLeast(minY)
 
             MovementBounds(minX, maxX, minY, maxY)
@@ -1728,6 +1850,8 @@ class CompanionService : Service() {
 
         filamentRenderer?.destroy()
         filamentRenderer = null
+        monkeySounds?.release()
+        monkeySounds = null
 
         overlayView?.let { view ->
             try {

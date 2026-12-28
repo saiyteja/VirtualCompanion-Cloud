@@ -1,0 +1,212 @@
+{
+ "model": {
+  "bytes": 5324836,
+  "sha256": "8111cb548e9f051636f3e8942bec2b92481bc8cd74a106e6d3b24852ddffb348",
+  "vertices": 65679,
+  "triangles": 96560,
+  "bones": 60,
+  "glTF validator": {
+   "errors": 0,
+   "warnings": 1,
+   "note": "skinned mesh is not a root node, harmless"
+  }
+ },
+ "unit tests": {
+  "passed": 8,
+  "failed": 0,
+  "of these for the monkey": 7
+ },
+ "time from start of drawing to first visible picture, software-drawn emulator, seconds": {
+  "blue monkey, 96,560 triangles": 40,
+  "orange creature M7, about 34,000 triangles": 14
+ },
+ "clip checks (room in percent of the window)": {
+  "Idle": {
+   "room_top": 9.8,
+   "room_bottom": 6.3,
+   "room_sides": 24.1,
+   "lowest_point": [
+    -0.003,
+    -0.002
+   ],
+   "loop_seam_vs_normal_step": [
+    0.0193,
+    0.0185
+   ]
+  },
+  "Walk_R": {
+   "room_top": 6.9,
+   "room_bottom": 5.1,
+   "room_sides": 23.9,
+   "lowest_point": [
+    -0.003,
+    0.007
+   ],
+   "loop_seam_vs_normal_step": [
+    0.0344,
+    0.0387
+   ]
+  },
+  "Jump_R": {
+   "room_top": 3.4,
+   "room_bottom": 2.7,
+   "room_sides": 17.0,
+   "lowest_point": [
+    -0.028,
+    0.179
+   ],
+   "head_past_edge_percent_of_window": 3.1
+  },
+  "Climb_Up_R": {
+   "room_top": 1.4,
+   "room_bottom": 14.3,
+   "room_sides": 17.2,
+   "lowest_point": [
+    0.101,
+    0.193
+   ],
+   "head_past_edge_percent_of_window": 0.6,
+   "loop_seam_vs_normal_step": [
+    0.057,
+    0.0595
+   ]
+  },
+  "Climb_Down_R": {
+   "room_top": 0.5,
+   "room_bottom": 15.1,
+   "room_sides": 17.2,
+   "lowest_point": [
+    0.101,
+    0.195
+   ],
+   "head_past_edge_percent_of_window": 1.8,
+   "loop_seam_vs_normal_step": [
+    0.1017,
+    0.0556
+   ]
+  },
+  "Cling_R": {
+   "room_top": 4.4,
+   "room_bottom": 19.0,
+   "room_sides": 15.0,
+   "lowest_point": [
+    0.121,
+    0.121
+   ],
+   "head_past_edge_percent_of_window": 2.2,
+   "loop_seam_vs_normal_step": [
+    0.0111,
+    0.0145
+   ]
+  },
+  "Rest_R": {
+   "room_top": 2.7,
+   "room_bottom": 19.0,
+   "room_sides": 18.6,
+   "lowest_point": [
+    0.121,
+    0.121
+   ],
+   "head_past_edge_percent_of_window": 0.0
+  },
+  "Bonk_R": {
+   "room_top": 7.4,
+   "room_bottom": 19.5,
+   "room_sides": 17.1,
+   "lowest_point": [
+    0.166,
+    0.296
+   ],
+   "head_past_edge_percent_of_window": 3.1
+  },
+  "Fall_R": {
+   "room_top": 6.4,
+   "room_bottom": -0.0,
+   "room_sides": 12.2,
+   "lowest_point": [
+    -0.048,
+    0.185
+   ]
+  },
+  "Land": {
+   "room_top": 2.3,
+   "room_bottom": 0.6,
+   "room_sides": 15.7,
+   "lowest_point": [
+    -0.003,
+    0.103
+   ]
+  },
+  "Drop": {
+   "room_top": 5.1,
+   "room_bottom": 7.4,
+   "room_sides": 21.1,
+   "lowest_point": [
+    0.031,
+    0.081
+   ],
+   "loop_seam_vs_normal_step": [
+    0.0688,
+    0.0654
+   ]
+  },
+  "Land_Soft": {
+   "room_top": 6.9,
+   "room_bottom": 6.0,
+   "room_sides": 17.3,
+   "lowest_point": [
+    -0.011,
+    -0.002
+   ]
+  },
+  "Held": {
+   "room_top": 5.0,
+   "room_bottom": 3.5,
+   "room_sides": 23.0,
+   "lowest_point": [
+    -0.035,
+    -0.022
+   ],
+   "loop_seam_vs_normal_step": [
+    0.0305,
+    0.0249
+   ]
+  },
+  "Sleep": {
+   "room_top": 30.9,
+   "room_bottom": 3.2,
+   "room_sides": 14.2,
+   "lowest_point": [
+    0.011,
+    0.011
+   ],
+   "loop_seam_vs_normal_step": [
+    0.0045,
+    0.0038
+   ]
+  },
+  "planted": {
+   "foot_L": 0.0,
+   "foot_R": 0.0,
+   "hand_L": 0.0,
+   "hand_R": 0.0
+  },
+  "left copy is a mirror": true,
+  "for Kotlin": {
+   "monkey_height_in_window": 0.7449,
+   "side_padding_of_width": 0.208,
+   "head_top_from_window_top": 0.083,
+   "floor_from_window_bottom": 0.0868,
+   "walk_speed": 0.5437,
+   "climb_speed": 0.6226,
+   "edge": 0.42,
+   "jump_start": 1.63,
+   "jump_end": 2.05,
+   "jump_rise": 0.3372,
+   "fall_seconds": 1.0,
+   "head_top": 1.11,
+   "step_seconds": 0.4,
+   "pull_seconds": 0.3
+  }
+ }
+}
