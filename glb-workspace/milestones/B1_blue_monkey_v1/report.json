@@ -1,0 +1,62 @@
+{
+ "walk, flat foot moves per frame (share of height)": 0.0,
+ "climb, holding hand moves per frame": 0.0,
+ "climb, holding foot moves per frame": 0.0049,
+ "on the floor: lowest skin point, min and max": [
+  -0.002,
+  0.021
+ ],
+ "parts that touch or pass the edge": {
+  "ear_L": 0.065,
+  "fing_R": 0,
+  "foot_L": 0,
+  "fing_L": 0.042
+ },
+ "at the edge: furthest skin point beyond the screen edge": 0.075,
+ "limb length change": 0.0,
+ "fastest turns at 60 pictures a second (time, bone, degrees)": [
+  [
+   16.73,
+   "armU_L",
+   43.5
+  ],
+  [
+   15.85,
+   "armU_L",
+   28.0
+  ],
+  [
+   15.38,
+   "armL_R",
+   27.8
+  ],
+  [
+   15.82,
+   "legL_L",
+   26.2
+  ],
+  [
+   15.35,
+   "armU_R",
+   25.5
+  ],
+  [
+   15.37,
+   "armU_R",
+   24.7
+  ]
+ ],
+ "mesh": {
+  "triangles": 92784,
+  "vertices": 63530,
+  "fur_tufts": 6404,
+  "bones": 40
+ },
+ "rotations are clean": true,
+ "numbers finite": true,
+ "pictures compared (walk, hand, foot)": [
+  68,
+  120,
+  130
+ ]
+}
