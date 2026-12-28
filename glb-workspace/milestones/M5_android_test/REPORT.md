@@ -1,6 +1,6 @@
 # M5 character in the Android app: test report
 
-Isolated test. `debug` and `release` still use v12. Nothing is merged into `main`.
+Written for the isolated test. Afterwards M5 was also made the active character of the normal app on this branch (`orange-creature-m5.glb`, `ACTIVE_MODEL` in `CompanionService.kt`); v12 stays in place. Nothing is merged into `main`.
 
 ## How it is isolated
 - New build type `m5test` in `app/build.gradle.kts` (18 added lines). Own app id `com.example.virtualcompanion.m5test`, so it installs next to the normal app.

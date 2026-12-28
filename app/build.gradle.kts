@@ -27,7 +27,7 @@ android {
             }
         }
         // Isolated test of the new M5 character. Installs next to the normal app (own application id).
-        // app/src/m5test only replaces the character file inside this build; debug and release still use v12.
+        // app/src/m5test only adds the M5 Test Lab screen and its own copy of the character to this build.
         create("m5test") {
             initWith(getByName("debug"))
             applicationIdSuffix = ".m5test"

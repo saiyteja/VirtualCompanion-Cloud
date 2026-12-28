@@ -1,6 +1,6 @@
 # M5 test build
 
-Shows the new M5 character in the existing app, without changing the app.
+Adds the M5 Test Lab screen to the app. The normal app itself now shows M5 too (`orange-creature-m5.glb`, chosen by `ACTIVE_MODEL` in `CompanionService.kt`).
 
 - `assets/orange-creature-mobile-preview-v12.glb` **is the M5 character**, not v12. It has v12's file name on purpose: the app loads
   that name, and a file in a build type's own folder replaces the one from `src/main` in that build only. The real v12 stays in `src/main/assets`.
