@@ -1,0 +1,200 @@
+{
+ "character_same_as_M6": true,
+ "glb_mb": 5.08,
+ "glTF_validator": {
+  "errors": 0,
+  "warnings": 6
+ },
+ "clips": {
+  "Gentle_Idle": {
+   "moments_checked": 48,
+   "folded_faces_rest": 0,
+   "folded_faces_worst": 0,
+   "folded_faces_average": 0.0,
+   "folded_where": {},
+   "max_stretch": 1.36,
+   "head_through_arm": 0,
+   "cheek_tufts_through_arm": 0,
+   "head_or_tufts_through_chest": 0,
+   "fur_tufts_touching_skin": 0,
+   "deepest_tuft_percent": 0.0,
+   "contacts": {
+    "foot.L": {
+     "holding_percent_of_time": 100,
+     "slip_percent_of_travel": 0.0,
+     "deepest_through": 0.001
+    },
+    "foot.R": {
+     "holding_percent_of_time": 100,
+     "slip_percent_of_travel": 0.0,
+     "deepest_through": 0.001
+    }
+   },
+   "limb_reach": {
+    "leg.L": 0.937,
+    "leg.R": 0.937
+   },
+   "loop_closes": true,
+   "jerk_at_loop_vs_worst_elsewhere": [
+    0.05,
+    0.43
+   ]
+  },
+  "Walk": {
+   "moments_checked": 24,
+   "folded_faces_rest": 0,
+   "folded_faces_worst": 0,
+   "folded_faces_average": 0.0,
+   "folded_where": {},
+   "max_stretch": 1.38,
+   "head_through_arm": 0,
+   "cheek_tufts_through_arm": 0,
+   "head_or_tufts_through_chest": 0,
+   "fur_tufts_touching_skin": 9,
+   "deepest_tuft_percent": 0.14,
+   "contacts": {
+    "foot.L": {
+     "holding_percent_of_time": 62,
+     "slip_percent_of_travel": 6.7,
+     "deepest_through": 0.001
+    },
+    "foot.R": {
+     "holding_percent_of_time": 62,
+     "slip_percent_of_travel": 6.7,
+     "deepest_through": 0.001
+    }
+   },
+   "limb_reach": {
+    "leg.L": 0.931,
+    "leg.R": 0.931
+   },
+   "loop_closes": true,
+   "jerk_at_loop_vs_worst_elsewhere": [
+    6.0,
+    6.88
+   ]
+  },
+  "Climb_Up": {
+   "moments_checked": 24,
+   "folded_faces_rest": 0,
+   "folded_faces_worst": 77,
+   "folded_faces_average": 52.6,
+   "folded_where": {
+    "hips": 39,
+    "thigh": 24,
+    "shin": 14
+   },
+   "max_stretch": 2.57,
+   "head_through_arm": 0,
+   "cheek_tufts_through_arm": 0,
+   "head_or_tufts_through_chest": 0,
+   "pressed": {
+    "hips/hips": 29,
+    "hips/thigh": 47,
+    "shin/thigh": 17
+   },
+   "fur_tufts_touching_skin": 16,
+   "deepest_tuft_percent": 0.34,
+   "contacts": {
+    "foot.L": {
+     "holding_percent_of_time": 62,
+     "slip_percent_of_travel": 0.4,
+     "deepest_through": 0.0
+    },
+    "hand.L": {
+     "holding_percent_of_time": 62,
+     "slip_percent_of_travel": 0.1,
+     "deepest_through": 0
+    },
+    "foot.R": {
+     "holding_percent_of_time": 62,
+     "slip_percent_of_travel": 0.4,
+     "deepest_through": 0.0
+    },
+    "hand.R": {
+     "holding_percent_of_time": 62,
+     "slip_percent_of_travel": 0.1,
+     "deepest_through": 0
+    }
+   },
+   "limb_reach": {
+    "leg.L": 0.989,
+    "leg.R": 0.989,
+    "arm.L": 0.946,
+    "arm.R": 0.946
+   },
+   "loop_closes": true,
+   "jerk_at_loop_vs_worst_elsewhere": [
+    9.98,
+    21.6
+   ]
+  },
+  "Climb_Down": {
+   "moments_checked": 24,
+   "folded_faces_rest": 0,
+   "folded_faces_worst": 77,
+   "folded_faces_average": 53.6,
+   "folded_where": {
+    "hips": 36,
+    "thigh": 22,
+    "shin": 19
+   },
+   "max_stretch": 2.57,
+   "head_through_arm": 0,
+   "cheek_tufts_through_arm": 0,
+   "head_or_tufts_through_chest": 0,
+   "pressed": {
+    "hips/thigh": 47,
+    "hips/hips": 29,
+    "shin/thigh": 17
+   },
+   "fur_tufts_touching_skin": 11,
+   "deepest_tuft_percent": 0.28,
+   "contacts": {
+    "foot.L": {
+     "holding_percent_of_time": 62,
+     "slip_percent_of_travel": 0.4,
+     "deepest_through": 0
+    },
+    "hand.L": {
+     "holding_percent_of_time": 62,
+     "slip_percent_of_travel": 0.1,
+     "deepest_through": 0
+    },
+    "foot.R": {
+     "holding_percent_of_time": 62,
+     "slip_percent_of_travel": 0.4,
+     "deepest_through": 0
+    },
+    "hand.R": {
+     "holding_percent_of_time": 62,
+     "slip_percent_of_travel": 0.1,
+     "deepest_through": 0
+    }
+   },
+   "limb_reach": {
+    "leg.L": 0.989,
+    "leg.R": 0.989,
+    "arm.L": 0.899,
+    "arm.R": 0.899
+   },
+   "loop_closes": true,
+   "jerk_at_loop_vs_worst_elsewhere": [
+    9.98,
+    21.6
+   ]
+  }
+ },
+ "smallest_margin_px_in_660x607_window": {
+  "Walk": 22,
+  "Climb_Up": 33,
+  "Climb_Down": 23,
+  "Gentle_Idle": 38
+ },
+ "android_12_emulator": {
+  "bones": "54 of 54",
+  "sliders": "23 of 26 clearly visible; Mouth_Smile 23 px, below the limit of 32 set by the flicker; 2 do nothing on purpose",
+  "load_ms": 3870,
+  "crashes": 0
+ }
+}

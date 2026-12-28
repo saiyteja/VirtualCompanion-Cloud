@@ -40,7 +40,7 @@ class M5LabActivity : ComponentActivity() {
 
     private companion object {
         const val TAG = "M5Lab"
-        val MODELS = mapOf("M6" to "orange-creature-m6.glb", "M5" to "orange-creature-m5.glb", "v12" to "orange-creature-mobile-preview-v12.glb")
+        val MODELS = mapOf("M7" to "orange-creature-m7.glb", "M6" to "orange-creature-m6.glb", "M5" to "orange-creature-m5.glb", "v12" to "orange-creature-mobile-preview-v12.glb")
         const val HOLD_MS = 600_000L
         const val GRAB_W = 660 // size of the pictures compared in the slider check
         const val GRAB_H = 607
@@ -64,7 +64,7 @@ class M5LabActivity : ComponentActivity() {
     private lateinit var panel: LinearLayout
     private var view: TextureView? = null
     private var renderer: FilamentRenderer? = null
-    private var shown = "M6"
+    private var shown = "M7"
     private var slider = -1
     private var loadMs = 0L
     private var framesShown = 0
@@ -95,9 +95,10 @@ class M5LabActivity : ComponentActivity() {
         panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.argb(225, 25, 28, 36))
-            addView(row("M6" to { load("M6") }, "M5" to { load("M5") }, "v12" to { load("v12") }, "Check bones + sliders" to { check() }, "Measure 10 s" to { measure() }))
+            addView(row("M7" to { load("M7") }, "M6" to { load("M6") }, "M5" to { load("M5") }, "v12" to { load("v12") }, "Check bones + sliders" to { check() }, "Measure 10 s" to { measure() }))
             addView(row("Slider ◀" to { stepSlider(-1) }, "Slider ▶" to { stepSlider(1) }, "Neutral" to { showSlider(-1) }, "Say A E I O U" to { speak() }))
             addView(row("Front" to { yaw(0f) }, "Right" to { yaw(65f) }, "Left" to { yaw(-65f) }, "Stand" to { move(false, false) }, "Walk" to { move(true, false) }, "Climb (old code)" to { move(false, true) }))
+            addView(row("New idle" to { body("Gentle_Idle", 0f) }, "New walk" to { body("Walk", 65f) }, "New climb up" to { body("Climb_Up", 80f) }, "New climb down" to { body("Climb_Down", 80f) }))
             addView(ScrollView(context).apply { addView(output) }, LinearLayout.LayoutParams(-1, (170 * d).toInt()))
         }
         setContentView(FrameLayout(this).apply {
@@ -107,7 +108,7 @@ class M5LabActivity : ComponentActivity() {
             addView(panel, FrameLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
         })
         say("${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}, ${Build.SUPPORTED_ABIS.first()}")
-        load("M6")
+        load("M7")
         run(intent)
     }
 
@@ -130,6 +131,7 @@ class M5LabActivity : ComponentActivity() {
                 "model" -> MODELS.keys.firstOrNull { it.equals(value, true) }?.let { load(it) }
                 "slider" -> showSlider(value.toInt())
                 "clip" -> renderer?.playMouthClip(value, HOLD_MS)
+                "body" -> body(value, null)
                 "yaw" -> yaw(value.toFloat())
                 "walk" -> move(value == "1", false)
                 "climb" -> move(false, value == "1")
@@ -213,10 +215,20 @@ class M5LabActivity : ComponentActivity() {
 
     private fun yaw(degrees: Float) { renderer?.setTargetOrientation(degrees, 0f); say("Turned to $degrees°") }
 
+    /** Plays one of M7's own movements. The normal app does not use them yet. */
+    private fun body(clip: String, degrees: Float?) {
+        renderer?.setWalking(false)
+        renderer?.setClimbing(false)
+        val ok = renderer?.playAnimation(clip) == true
+        if (degrees != null) yaw(degrees)
+        say(if (ok) "Playing $clip" else "${name()} has no clip $clip")
+    }
+
     private fun move(walk: Boolean, climb: Boolean) {
+        renderer?.playAnimation("Gentle_Idle")
         renderer?.setWalking(walk)
         renderer?.setClimbing(climb)
-        say(if (walk) "Walking" else if (climb) "Climbing with the existing v12 code (real climbing comes in M7)" else "Standing")
+        say(if (walk) "Walking" else if (climb) "Climbing with the existing v12 code (the real climb is \"New climb up\")" else "Standing")
     }
 
     // --- Automatic check ---
@@ -227,6 +239,7 @@ class M5LabActivity : ComponentActivity() {
         val engine = hidden<Engine>("engine")
         if (asset == null || engine == null) { say("CHECK FAILED: the model did not load"); return }
         move(false, false); yaw(0f); showSlider(-1)
+        if (shown != "v12") r.playAnimation("Viseme_A") // moves no body bone, so the pictures differ by the slider alone
 
         // Bones: each joint must have a transform, and turning it must move the joints below it
         val tm = engine.transformManager
@@ -258,8 +271,9 @@ class M5LabActivity : ComponentActivity() {
                 fun next(i: Int) {
                     if (i >= sliders.size) {
                         r.clearMorphOverrides()
+                        r.playAnimation("Gentle_Idle")
                         say("${name()} sliders: ${results.size} of ${sliders.size} change the picture (flicker $noise px)")
-                        say("No visible change: ${sliders - results.toSet()} (Mouth_Close and Mouth_Seal_Corrective are meant to do nothing on M5 and M6)")
+                        say("No visible change: ${sliders - results.toSet()} (Mouth_Close and Mouth_Seal_Corrective are meant to do nothing on the new character)")
                         return
                     }
                     r.triggerMorphExpression(mapOf(i to 1f), HOLD_MS)
