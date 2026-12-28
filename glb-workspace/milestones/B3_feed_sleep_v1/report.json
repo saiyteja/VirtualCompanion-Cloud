@@ -1,0 +1,335 @@
+{
+ "model": {
+  "bytes": 4360160,
+  "sha256": "ce31cb33a7ca94f378c15d13f4554bac979ceb19ce2bd9824eadbe3b25edcc10",
+  "vertices": 45170,
+  "triangles": 67110,
+  "joints": 81,
+  "B2 for comparison": {
+   "bytes": 5324836,
+   "triangles": 96560
+  },
+  "glTF validator": {
+   "errors": 0,
+   "warnings": 1,
+   "note": "skinned mesh is not a root node, harmless"
+  }
+ },
+ "unit tests": {
+  "passed": 18,
+  "failed": 0,
+  "monkey movement": 13,
+  "soft changes": 4
+ },
+ "emulator, Android 12": {
+  "crashes": 0,
+  "touches blocked by the sky window": 0,
+  "processor time while the screen is off, ticks in 6 s": 0
+ },
+ "clips (room in percent of the window; travel in monkey heights)": {
+  "Idle": {
+   "room_top": 17.8,
+   "room_bottom": 6.3,
+   "room_sides": 24.2,
+   "lowest_point": -0.002,
+   "longest_still_ms": 0,
+   "sharpest_change_per_frame": 0.002,
+   "seconds": 8.0,
+   "seam_vs_largest_step": [
+    0.0097,
+    0.0167
+   ]
+  },
+  "Walk_R": {
+   "room_top": 14.7,
+   "room_bottom": 5.1,
+   "room_sides": 25.3,
+   "lowest_point": -0.002,
+   "longest_still_ms": 0,
+   "sharpest_change_per_frame": 0.04,
+   "seconds": 3.2,
+   "seam_vs_largest_step": [
+    0.0199,
+    0.0254
+   ]
+  },
+  "Jump_R": {
+   "room_top": 8.3,
+   "room_bottom": 2.7,
+   "room_sides": 17.0,
+   "lowest_point": -0.027,
+   "longest_still_ms": 0,
+   "sharpest_change_per_frame": 0.076,
+   "seconds": 2.05
+  },
+  "Climb_Up_R": {
+   "room_top": 8.6,
+   "room_bottom": 14.4,
+   "room_sides": 17.2,
+   "lowest_point": 0.097,
+   "longest_still_ms": 0,
+   "sharpest_change_per_frame": 0.028,
+   "seconds": 2.4,
+   "seam_vs_largest_step": [
+    0.0295,
+    0.0397
+   ]
+  },
+  "Climb_Down_R": {
+   "room_top": 7.7,
+   "room_bottom": 14.6,
+   "room_sides": 17.2,
+   "lowest_point": 0.104,
+   "longest_still_ms": 0,
+   "sharpest_change_per_frame": 0.031,
+   "seconds": 2.4,
+   "seam_vs_largest_step": [
+    0.0518,
+    0.0518
+   ]
+  },
+  "Cling_R": {
+   "room_top": 12.1,
+   "room_bottom": 19.1,
+   "room_sides": 14.8,
+   "lowest_point": 0.12,
+   "longest_still_ms": 0,
+   "sharpest_change_per_frame": 0.001,
+   "seconds": 5.0,
+   "seam_vs_largest_step": [
+    0.0055,
+    0.0124
+   ]
+  },
+  "Rest_R": {
+   "room_top": 11.4,
+   "room_bottom": 19.1,
+   "room_sides": 18.6,
+   "lowest_point": 0.12,
+   "longest_still_ms": 0,
+   "sharpest_change_per_frame": 0.016,
+   "seconds": 1.13
+  },
+  "Bonk_R": {
+   "room_top": 13.4,
+   "room_bottom": 19.8,
+   "room_sides": 17.2,
+   "lowest_point": 0.17,
+   "longest_still_ms": 0,
+   "sharpest_change_per_frame": 0.038,
+   "seconds": 0.92
+  },
+  "Fall_R": {
+   "room_top": 2.1,
+   "room_bottom": -0.3,
+   "room_sides": 11.3,
+   "lowest_point": -0.033,
+   "longest_still_ms": 0,
+   "sharpest_change_per_frame": 0.23,
+   "seconds": 1.0
+  },
+  "Land": {
+   "room_top": 10.6,
+   "room_bottom": 0.6,
+   "room_sides": 17.4,
+   "lowest_point": -0.007,
+   "longest_still_ms": 0,
+   "sharpest_change_per_frame": 0.036,
+   "seconds": 4.45
+  },
+  "Drop": {
+   "room_top": 11.7,
+   "room_bottom": 7.0,
+   "room_sides": 21.0,
+   "lowest_point": 0.036,
+   "longest_still_ms": 0,
+   "sharpest_change_per_frame": 0.018,
+   "seconds": 0.8,
+   "seam_vs_largest_step": [
+    0.0348,
+    0.0441
+   ]
+  },
+  "Land_Soft": {
+   "room_top": 14.0,
+   "room_bottom": 6.0,
+   "room_sides": 17.5,
+   "lowest_point": -0.006,
+   "longest_still_ms": 0,
+   "sharpest_change_per_frame": 0.039,
+   "seconds": 0.75
+  },
+  "Held": {
+   "room_top": 13.1,
+   "room_bottom": 3.5,
+   "room_sides": 23.0,
+   "lowest_point": -0.035,
+   "longest_still_ms": 0,
+   "sharpest_change_per_frame": 0.001,
+   "seconds": 1.8,
+   "seam_vs_largest_step": [
+    0.0153,
+    0.02
+   ]
+  },
+  "Curious": {
+   "room_top": 18.9,
+   "room_bottom": 6.3,
+   "room_sides": 24.8,
+   "lowest_point": -0.002,
+   "longest_still_ms": 0,
+   "sharpest_change_per_frame": 0.004,
+   "seconds": 4.8,
+   "seam_vs_largest_step": [
+    0.0168,
+    0.0245
+   ]
+  },
+  "Hope": {
+   "room_top": 17.3,
+   "room_bottom": 6.3,
+   "room_sides": 24.6,
+   "lowest_point": -0.002,
+   "longest_still_ms": 0,
+   "sharpest_change_per_frame": 0.009,
+   "seconds": 2.4,
+   "seam_vs_largest_step": [
+    0.0291,
+    0.0391
+   ]
+  },
+  "Eat": {
+   "room_top": 13.4,
+   "room_bottom": 2.1,
+   "room_sides": 20.2,
+   "lowest_point": -0.042,
+   "longest_still_ms": 0,
+   "sharpest_change_per_frame": 0.065,
+   "seconds": 4.75,
+   "travel": [
+    0.0,
+    0.221
+   ],
+   "window_jump_dp_per_frame": 0.54
+  },
+  "Love": {
+   "room_top": 16.1,
+   "room_bottom": 6.2,
+   "room_sides": 19.5,
+   "lowest_point": -0.004,
+   "longest_still_ms": 0,
+   "sharpest_change_per_frame": 0.021,
+   "seconds": 2.6
+  },
+  "Dance": {
+   "room_top": 15.5,
+   "room_bottom": 6.3,
+   "room_sides": 20.5,
+   "lowest_point": -0.002,
+   "longest_still_ms": 0,
+   "sharpest_change_per_frame": 0.01,
+   "seconds": 1.84,
+   "seam_vs_largest_step": [
+    0.0325,
+    0.0337
+   ]
+  },
+  "Cheer": {
+   "room_top": 11.9,
+   "room_bottom": 4.1,
+   "room_sides": 19.0,
+   "lowest_point": -0.027,
+   "longest_still_ms": 0,
+   "sharpest_change_per_frame": 0.114,
+   "seconds": 2.3,
+   "travel": [
+    0.0,
+    0.157
+   ],
+   "window_jump_dp_per_frame": 0.43
+  },
+  "Flip_R": {
+   "room_top": 10.4,
+   "room_bottom": -0.1,
+   "room_sides": 12.5,
+   "lowest_point": -0.049,
+   "longest_still_ms": 0,
+   "sharpest_change_per_frame": 0.068,
+   "seconds": 1.72,
+   "travel": [
+    0.0,
+    0.348
+   ],
+   "window_jump_dp_per_frame": 0.71
+  },
+  "Cartwheel_R": {
+   "room_top": 8.9,
+   "room_bottom": 2.0,
+   "room_sides": 12.3,
+   "lowest_point": -0.021,
+   "longest_still_ms": 0,
+   "sharpest_change_per_frame": 0.057,
+   "seconds": 1.18,
+   "travel": [
+    -0.7,
+    0.0
+   ],
+   "window_jump_dp_per_frame": 0.32
+  },
+  "Handstand_R": {
+   "room_top": 6.7,
+   "room_bottom": 1.6,
+   "room_sides": 12.3,
+   "lowest_point": -0.022,
+   "longest_still_ms": 0,
+   "sharpest_change_per_frame": 0.066,
+   "seconds": 3.02,
+   "travel": [
+    -0.7,
+    0.0
+   ],
+   "window_jump_dp_per_frame": 0.28
+  },
+  "Bedtime_R": {
+   "room_top": 17.3,
+   "room_bottom": 5.1,
+   "room_sides": 13.2,
+   "lowest_point": -0.025,
+   "longest_still_ms": 0,
+   "sharpest_change_per_frame": 0.029,
+   "seconds": 6.2
+  },
+  "Asleep_R": {
+   "room_top": 42.5,
+   "room_bottom": 4.9,
+   "room_sides": 13.2,
+   "lowest_point": -0.028,
+   "longest_still_ms": 0,
+   "sharpest_change_per_frame": 0.001,
+   "seconds": 4.4,
+   "seam_vs_largest_step": [
+    0.0014,
+    0.0029
+   ]
+  },
+  "Wake_R": {
+   "room_top": 10.4,
+   "room_bottom": 5.1,
+   "room_sides": 13.4,
+   "lowest_point": -0.025,
+   "longest_still_ms": 0,
+   "sharpest_change_per_frame": 0.078,
+   "seconds": 3.35
+  },
+  "planted, largest drift": {
+   "Eat feet": 0.0,
+   "Handstand hands": [
+    0.0116,
+    0.0062
+   ],
+   "Bedtime feet standing": 0.0,
+   "Flip feet before": 0.0,
+   "Flip feet after": 0.0
+  }
+ }
+}
