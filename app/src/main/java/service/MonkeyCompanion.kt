@@ -1,0 +1,256 @@
+package com.example.virtualcompanion.service
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.util.Log
+import android.view.TextureView
+import android.view.WindowManager
+import com.example.virtualcompanion.renderer.FilamentRenderer
+
+/**
+ * Brings the parts of the blue monkey together: movement, clips, sounds, bubble, flying food and sky. All of it advances
+ * in [onFrame], which the renderer calls once for every picture it draws, so window, body and effects share one clock.
+ */
+class MonkeyCompanion(
+    context: Context,
+    private val windowManager: WindowManager,
+    private val view: TextureView,
+    private val params: WindowManager.LayoutParams,
+    private val renderer: FilamentRenderer,
+    private val monkey: MonkeyMovementController,
+    private val sounds: MonkeySounds,
+    private val screen: () -> Screen,
+    private val isMenuOpen: () -> Boolean
+) : MonkeyBubble.Listener {
+
+    /** Size of the screen, height of the status bar and the places the monkey window may take. */
+    class Screen(val width: Int, val height: Int, val topInset: Int, val bounds: MovementBounds)
+
+    companion object {
+        private const val TAG = "MonkeyCompanion"
+        private const val SCREEN_CHECK_SEC = 0.5f
+
+        /** The picture stays this long after the catch, until the food in the hands has surely reached the screen. */
+        private const val HAND_OVER_SEC = 0.05f
+
+        /** Share of the change time for each joint: body 1, face a short moment, effects none. */
+        fun jointBlend(name: String): Float = when {
+            name.startsWith("eye") || name.startsWith("brow") || name.startsWith("mouth") -> 0.4f
+            name.startsWith("star") || name.startsWith("dust") || name.startsWith("line") ||
+                    name.startsWith("bite") || name.startsWith("crumb") ||
+                    MonkeyFood.entries.any { name.startsWith(it.file) } -> 0f
+            else -> 1f
+        }
+    }
+
+    private val pictures: Map<MonkeyFood, Bitmap> = MonkeyFood.entries.associateWith { food ->
+        context.assets.open("monkey_food/${food.file}.webp").use { BitmapFactory.decodeStream(it) }
+    }
+    private val sky = MonkeySky(context, windowManager)
+    private val flight = MonkeyFoodFlight(context, windowManager)
+    private val bubble = MonkeyBubble(context, windowManager, { pictures.getValue(it) }, sounds::play, this)
+
+    private var place = screen()
+    private var screenAge = 0f
+    private var shownStage = -1
+    private var stageTime = 0f
+    private var wantsFoodList = false
+    private var dismissedAt = 0L
+
+    /** Must be called before the monkey's own window is added, because the sky belongs behind it. */
+    fun attach() = sky.attach(place.width, place.height)
+
+    fun detach() {
+        renderer.onFrame = null
+        bubble.remove()
+        flight.remove()
+        sky.detach()
+    }
+
+    // ------------------------------------------------------------ every picture
+
+    fun onFrame(dt: Float) {
+        screenAge += dt
+        if (screenAge > SCREEN_CHECK_SEC) refreshScreen()
+        monkey.windowHeightPx = params.height.toFloat()
+        if (isMenuOpen() && !monkey.isWaiting && !monkey.isAsleep) monkey.waitForUser()
+        if (wantsFoodList && monkey.isCalm) openBubble(foodsAtOnce = true)
+        monkey.step(dt, place.bounds)
+
+        val started = shownStage != monkey.stageCount
+        if (started) {
+            shownStage = monkey.stageCount
+            stageTime = 0f
+            renderer.playAnimation(monkey.clip, monkey.stage.loop, monkey.stage.blendSec, restart = true)
+            if (!monkey.isWaiting) bubble.close()
+            renderer.maxFps = when (monkey.stage) {
+                MonkeyMovementController.Stage.ASLEEP -> 30
+                MonkeyMovementController.Stage.IDLE, MonkeyMovementController.Stage.CURIOUS,
+                MonkeyMovementController.Stage.HOPE, MonkeyMovementController.Stage.CLING -> 60
+                else -> 0
+            }
+        }
+        renderer.clipTimeSec = monkey.clipTime
+        if (monkey.stage != MonkeyMovementController.Stage.HELD) moveWindow()
+        effects(stageTime, monkey.clipTime)
+        stageTime = monkey.clipTime
+        fly(dt)
+        sky.step(dt)
+    }
+
+    private fun moveWindow() {
+        val x = Math.round(monkey.posX)
+        val y = Math.round(monkey.posY)
+        if (x == params.x && y == params.y) return
+        params.x = x
+        params.y = y
+        try {
+            windowManager.updateViewLayout(view, params)
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to move the monkey", e)
+        }
+    }
+
+    fun refreshScreen() {
+        screenAge = 0f
+        val now = screen()
+        if (now.width != place.width || now.height != place.height) {
+            bubble.remove()
+            sky.resize(now.width, now.height)
+        }
+        place = now
+    }
+
+    private fun fly(dt: Float) {
+        if (!flight.isFlying) return
+        val t = monkey.clipTime
+        if (monkey.stage == MonkeyMovementController.Stage.EAT) {
+            if (t >= MonkeyPaths.CATCH_SEC + HAND_OVER_SEC) return flight.remove()
+            val endY = place.bounds.maxY - MonkeyPaths.EAT.z(MonkeyPaths.CATCH_SEC) * monkey.monkeyPx
+            flight.fly(
+                t / MonkeyPaths.CATCH_SEC,
+                params.x + params.width * MonkeyPaths.CATCH_X, endY + params.height * MonkeyPaths.CATCH_Y,
+                params.height * MonkeyPaths.CATCH_SIZE, MonkeyPaths.CATCH_TILT
+            )
+        } else if (monkey.willEat) flight.hover(dt)
+        else flight.remove()
+    }
+
+    private fun effects(before: Float, now: Float) {
+        val stage = monkey.stage
+        val w = params.width
+        val h = params.height
+        val middle = params.x + w * 0.5f
+        fun every(sec: Float, from: Float, to: Float) =
+            now in from..to && ((before - from) / sec).toInt() != ((now - from) / sec).toInt()
+        when (stage) {
+            MonkeyMovementController.Stage.LOVE ->
+                if (every(0.24f, 0.2f, 2.0f)) heart(middle, h)
+            MonkeyMovementController.Stage.EAT ->
+                if (every(0.17f, 3.6f, 4.6f)) heart(middle, h)
+            MonkeyMovementController.Stage.CHEER ->
+                if (before < 0.3f && now >= 0.3f) sky.confetti(middle, params.y + h * 0.42f)
+            MonkeyMovementController.Stage.ASLEEP ->
+                if (every(1.45f, 0f, Float.MAX_VALUE)) sky.z(middle - monkey.side * w * 0.20f, params.y + h * 0.50f)
+            else -> Unit
+        }
+        sky.setNight(
+            stage == MonkeyMovementController.Stage.ASLEEP ||
+                    (stage == MonkeyMovementController.Stage.BEDTIME && now > 1.6f)
+        )
+    }
+
+    private fun heart(middle: Float, h: Int) {
+        val side = if (heartCount++ % 2 == 0) -1f else 1f
+        sky.heart(middle + side * h * (0.14f + 0.10f * Math.random().toFloat()), params.y + h * 0.26f)
+    }
+
+    private var heartCount = 0
+
+    // ------------------------------------------------------------ the user
+
+    fun onTap() {
+        when {
+            // this tap has just closed the bubble or the menu
+            android.os.SystemClock.uptimeMillis() - dismissedAt < 400L -> Unit
+            bubble.isOpen -> {
+                bubble.close()
+                monkey.goOn()
+            }
+            monkey.isAsleep -> monkey.wakeUp()
+            monkey.isCalm -> openBubble()
+            else -> {
+                renderer.playMouthClip("Face_Happy", 1200L)
+                sounds.play(MonkeySound.GIGGLE)
+            }
+        }
+    }
+
+    fun onDoubleTap() {
+        if (monkey.isAsleep) return
+        bubble.close()
+        monkey.trick()
+    }
+
+    fun onMenuClosed() {
+        dismissedAt = android.os.SystemClock.uptimeMillis()
+        monkey.goOn()
+    }
+
+    fun onDragStart() {
+        wantsFoodList = false
+        bubble.remove()
+        flight.remove()
+        monkey.onHeld()
+    }
+
+    fun onDragEnd() {
+        refreshScreen()
+        monkey.windowHeightPx = params.height.toFloat()
+        monkey.resetToIdleAfterDrag(params.x.toFloat(), params.y.toFloat())
+    }
+
+    fun onResized() {
+        bubble.remove()
+        refreshScreen()
+        monkey.windowHeightPx = params.height.toFloat()
+        monkey.place(params.x.toFloat(), params.y.toFloat())
+    }
+
+    /** Opens the list of foods as soon as the monkey has time for it. */
+    fun askForFood() {
+        if (monkey.isAsleep) monkey.wakeUp()
+        wantsFoodList = true
+    }
+
+    private fun openBubble(foodsAtOnce: Boolean = false) {
+        wantsFoodList = false
+        if (!monkey.waitForUser(hoping = foodsAtOnce)) return
+        refreshScreen()
+        val h = params.height
+        bubble.open(
+            params.x + params.width / 2f, params.y + h * 0.10f, params.y + h * 0.97f,
+            place.width, place.topInset, foodsAtOnce
+        )
+    }
+
+    override fun onFoodListOpened() {
+        monkey.waitForUser(hoping = true)
+    }
+
+    override fun onFood(food: MonkeyFood, x: Float, y: Float, size: Float) {
+        // blue-monkey.glb holds every food in three pieces, all in the same place
+        for (f in MonkeyFood.entries) for (piece in 0..2) renderer.setNodeVisible("${f.file}_$piece", f == food)
+        flight.begin(pictures.getValue(food), x, y, size, params.height * MonkeyPaths.CATCH_SIZE)
+        sounds.play(MonkeySound.WHOOSH)
+        monkey.eat()
+    }
+
+    override fun onSleep() = monkey.sleep()
+
+    override fun onDismissed() {
+        dismissedAt = android.os.SystemClock.uptimeMillis()
+        monkey.goOn()
+    }
+}
