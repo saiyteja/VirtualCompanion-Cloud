@@ -1,0 +1,2091 @@
+{
+ "approved_face_kept": {
+  "base_file": "milestones/M3_face_v2/M3_face_v2.blend",
+  "same_parts_and_sliders": true,
+  "largest_difference_in_any_stored_position": 0.0,
+  "sliders": 26,
+  "slider_order_unchanged": true,
+  "opens_neutral": true
+ },
+ "skeleton": {
+  "bones": 54,
+  "v12_bones_present": true,
+  "new_bones": [
+   "chest",
+   "tail_04",
+   "tail_05",
+   "shoulder.L",
+   "shoulder.R",
+   "forearm_twist.L",
+   "forearm_twist.R",
+   "index_01.L",
+   "index_01.R",
+   "index_02.L",
+   "index_02.R",
+   "middle_01.L",
+   "middle_01.R",
+   "middle_02.L",
+   "middle_02.R",
+   "little_01.L",
+   "little_01.R",
+   "little_02.L",
+   "little_02.R",
+   "thumb_01.L",
+   "thumb_01.R",
+   "thumb_02.L",
+   "thumb_02.R",
+   "toe.L",
+   "toe.R",
+   "eye.L",
+   "eye.R",
+   "ear.L",
+   "ear.R"
+  ],
+  "parents": {
+   "root": null,
+   "hips": "root",
+   "spine": "hips",
+   "chest": "spine",
+   "neck": "chest",
+   "head": "neck",
+   "tail_01": "hips",
+   "tail_02": "tail_01",
+   "tail_03": "tail_02",
+   "tail_04": "tail_03",
+   "tail_05": "tail_04",
+   "shoulder.L": "chest",
+   "shoulder.R": "chest",
+   "upper_arm.L": "shoulder.L",
+   "upper_arm.R": "shoulder.R",
+   "forearm.L": "upper_arm.L",
+   "forearm.R": "upper_arm.R",
+   "forearm_twist.L": "forearm.L",
+   "forearm_twist.R": "forearm.R",
+   "paw_hand.L": "forearm.L",
+   "paw_hand.R": "forearm.R",
+   "index_01.L": "paw_hand.L",
+   "index_01.R": "paw_hand.R",
+   "index_02.L": "index_01.L",
+   "index_02.R": "index_01.R",
+   "middle_01.L": "paw_hand.L",
+   "middle_01.R": "paw_hand.R",
+   "middle_02.L": "middle_01.L",
+   "middle_02.R": "middle_01.R",
+   "little_01.L": "paw_hand.L",
+   "little_01.R": "paw_hand.R",
+   "little_02.L": "little_01.L",
+   "little_02.R": "little_01.R",
+   "thumb_01.L": "paw_hand.L",
+   "thumb_01.R": "paw_hand.R",
+   "thumb_02.L": "thumb_01.L",
+   "thumb_02.R": "thumb_01.R",
+   "thigh.L": "hips",
+   "thigh.R": "hips",
+   "shin.L": "thigh.L",
+   "shin.R": "thigh.R",
+   "paw_foot.L": "shin.L",
+   "paw_foot.R": "shin.R",
+   "toe.L": "paw_foot.L",
+   "toe.R": "paw_foot.R",
+   "eye.L": "head",
+   "eye.R": "head",
+   "Mouth_Jaw": "head",
+   "Mouth_LowerLip": "Mouth_Jaw",
+   "Mouth_UpperLip": "head",
+   "Mouth_Corner_L": "head",
+   "Mouth_Corner_R": "head",
+   "ear.L": "head",
+   "ear.R": "head"
+  },
+  "bone_axis_error_in_blender": 8.493661880493164e-07
+ },
+ "weights": {
+  "max_bones_per_vertex": 4,
+  "largest_sum_error": 2.220446049250313e-16,
+  "left_right_difference": 0.0035401144254734868,
+  "vertices_without_weight": 0
+ },
+ "blender_vs_check_numbers": {
+  "neutral+neutral": 1e-07,
+  "overhead+happy": 3e-07,
+  "climb+viseme_A": 4e-07,
+  "land+sad": 2e-07,
+  "curl_up+eyes_closed": 2e-07,
+  "look_far+angry": 2e-07,
+  "grip_full+neutral": 2e-07,
+  "tail_s+viseme_U": 1e-07,
+  "fall_flail+surprised": 3e-07,
+  "app_walk_2+viseme_E": 2e-07,
+  "app_climb_6+viseme_I": 2e-07,
+  "run+viseme_O": 2e-07
+ },
+ "automatic_forearm_twist_off_by_degrees": {
+  "overhead": 0.0,
+  "climb": 0.8,
+  "hang_one_arm": 0.3,
+  "descend": 2.0,
+  "grip": 0.0
+ },
+ "joint_limits": {
+  "upper_arm": "at most 30 degrees above horizontal (measured against the chest) and not further forward than the cheek; raise the shoulder bone by about 1 degree per degree of lift, up to 34",
+  "head_tilt": "at most 5 degrees toward a raised arm, 18 away from it",
+  "head_and_neck": "turn 60, nod forward 34, back 36 (neck takes about a third)",
+  "elbow": "bend up to 125",
+  "knee": "bend up to 130",
+  "fingers": "curl 72 per joint, thumb 15",
+  "eye": "turn 12",
+  "ear": "15 any way",
+  "mouth_bones": "see report: mouth_bones"
+ },
+ "face_on_moving_body": {
+  "face_shapes_tested": 41,
+  "poses_tested": 55,
+  "combinations": 2255,
+  "vertices_moved_by_sliders": 1603,
+  "slider_vertices_not_solid_with_head": 0,
+  "largest_face_distortion_in_any_combination": 4.475662209392993e-16,
+  "open_mouth_touching_chest": {}
+ },
+ "mouth_bones": {
+  "open_8": {
+   "largest_move_percent": 1.98,
+   "folded_faces": 0,
+   "teeth_or_tongue_through_lips": 0,
+   "mouth_width_percent": 8.59,
+   "opening_percent": 1.8
+  },
+  "open_14": {
+   "largest_move_percent": 3.46,
+   "folded_faces": 0,
+   "teeth_or_tongue_through_lips": 0,
+   "mouth_width_percent": 8.59,
+   "opening_percent": 3.14
+  },
+  "smile": {
+   "largest_move_percent": 0.67,
+   "folded_faces": 0,
+   "teeth_or_tongue_through_lips": 0,
+   "mouth_width_percent": 9.34,
+   "opening_percent": -0.06
+  },
+  "corners_down": {
+   "largest_move_percent": 0.48,
+   "folded_faces": 0,
+   "teeth_or_tongue_through_lips": 0,
+   "mouth_width_percent": 8.4,
+   "opening_percent": -0.06
+  },
+  "open_smile": {
+   "largest_move_percent": 2.48,
+   "folded_faces": 0,
+   "teeth_or_tongue_through_lips": 0,
+   "mouth_width_percent": 9.34,
+   "opening_percent": 2.26
+  }
+ },
+ "arm_raise_limit": {
+  "arm 20 up, head tilted 0 toward it": {
+   "contacts": 0,
+   "gap_percent": 1.55
+  },
+  "arm 25 up, head tilted 0 toward it": {
+   "contacts": 0,
+   "gap_percent": 1.34
+  },
+  "arm 30 up, head tilted 0 toward it": {
+   "contacts": 0,
+   "gap_percent": 1.12
+  },
+  "arm 35 up, head tilted 0 toward it": {
+   "contacts": 0,
+   "gap_percent": 0.83
+  },
+  "arm 40 up, head tilted 0 toward it": {
+   "contacts": 16,
+   "gap_percent": 0.24
+  },
+  "arm 20 up, head tilted 5 toward it": {
+   "contacts": 0,
+   "gap_percent": 1.41
+  },
+  "arm 25 up, head tilted 5 toward it": {
+   "contacts": 0,
+   "gap_percent": 1.21
+  },
+  "arm 30 up, head tilted 5 toward it": {
+   "contacts": 0,
+   "gap_percent": 0.72
+  },
+  "arm 35 up, head tilted 5 toward it": {
+   "contacts": 26,
+   "gap_percent": 0.03
+  },
+  "arm 40 up, head tilted 5 toward it": {
+   "contacts": 46,
+   "gap_percent": 0.17
+  },
+  "arm 20 up, head tilted 10 toward it": {
+   "contacts": 0,
+   "gap_percent": 1.34
+  },
+  "arm 25 up, head tilted 10 toward it": {
+   "contacts": 0,
+   "gap_percent": 0.72
+  },
+  "arm 30 up, head tilted 10 toward it": {
+   "contacts": 30,
+   "gap_percent": 0.13
+  },
+  "arm 35 up, head tilted 10 toward it": {
+   "contacts": 52,
+   "gap_percent": 0.08
+  },
+  "arm 40 up, head tilted 10 toward it": {
+   "contacts": 100,
+   "gap_percent": 0.07
+  }
+ },
+ "poses": {
+  "neutral": {
+   "before": {
+    "max_stretch": 1.0,
+    "edges_stretched_over_1_8": 0,
+    "neck_max_stretch": 1.0,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 100.0,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 3.34
+   },
+   "after": {
+    "max_stretch": 1.0,
+    "edges_stretched_over_1_8": 0,
+    "neck_max_stretch": 1.0,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 100.0,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 3.34
+   }
+  },
+  "overhead": {
+   "before": {
+    "max_stretch": 2.99,
+    "edges_stretched_over_1_8": 174,
+    "neck_max_stretch": 1.98,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 97.6,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 0.14
+   },
+   "after": {
+    "max_stretch": 1.91,
+    "edges_stretched_over_1_8": 58,
+    "neck_max_stretch": 1.61,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 97.4,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 1.14
+   }
+  },
+  "elbows": {
+   "before": {
+    "max_stretch": 2.25,
+    "edges_stretched_over_1_8": 32,
+    "neck_max_stretch": 1.42,
+    "folded_faces": 47,
+    "folded_where": {
+     "upper_arm": 24,
+     "forearm": 23
+    },
+    "volume_percent": 99.2,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {
+     "forearm/upper_arm": 63
+    },
+    "cheek_gap_percent": 3.38
+   },
+   "after": {
+    "max_stretch": 1.35,
+    "edges_stretched_over_1_8": 0,
+    "neck_max_stretch": 1.34,
+    "folded_faces": 36,
+    "folded_where": {
+     "upper_arm": 18,
+     "forearm": 18
+    },
+    "volume_percent": 98.9,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {
+     "forearm/upper_arm": 43
+    },
+    "cheek_gap_percent": 3.37
+   }
+  },
+  "knees": {
+   "before": {
+    "max_stretch": 2.41,
+    "edges_stretched_over_1_8": 33,
+    "neck_max_stretch": 1.21,
+    "folded_faces": 22,
+    "folded_where": {
+     "thigh": 12,
+     "shin": 6,
+     "hips": 4
+    },
+    "volume_percent": 99.5,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {
+     "shin/thigh": 10,
+     "hips/thigh": 2
+    },
+    "cheek_gap_percent": 3.31
+   },
+   "after": {
+    "max_stretch": 1.76,
+    "edges_stretched_over_1_8": 0,
+    "neck_max_stretch": 1.09,
+    "folded_faces": 27,
+    "folded_where": {
+     "thigh": 14,
+     "shin": 10,
+     "hips": 3
+    },
+    "volume_percent": 99.1,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 3.31
+   }
+  },
+  "crouch": {
+   "before": {
+    "max_stretch": 2.84,
+    "edges_stretched_over_1_8": 132,
+    "neck_max_stretch": 1.9,
+    "folded_faces": 122,
+    "folded_where": {
+     "thigh": 49,
+     "shin": 37,
+     "hips": 28
+    },
+    "volume_percent": 96.9,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {
+     "shin/thigh": 74,
+     "hips/thigh": 30,
+     "hips/hips": 4
+    },
+    "cheek_gap_percent": 2.94
+   },
+   "after": {
+    "max_stretch": 1.96,
+    "edges_stretched_over_1_8": 7,
+    "neck_max_stretch": 1.37,
+    "folded_faces": 120,
+    "folded_where": {
+     "thigh": 46,
+     "shin": 39,
+     "hips": 35
+    },
+    "volume_percent": 96.7,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {
+     "shin/thigh": 66,
+     "hips/hips": 15,
+     "hips/thigh": 27
+    },
+    "cheek_gap_percent": 3.02
+   }
+  },
+  "climb": {
+   "before": {
+    "max_stretch": 3.07,
+    "edges_stretched_over_1_8": 183,
+    "neck_max_stretch": 1.96,
+    "folded_faces": 65,
+    "folded_where": {
+     "thigh": 17,
+     "shin": 15,
+     "hips": 13
+    },
+    "volume_percent": 95.2,
+    "head_through_arm": 4,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {
+     "forearm/upper_arm": 10,
+     "hips/thigh": 17,
+     "hips/hips": 1,
+     "shin/thigh": 18,
+     "head/upper_arm": 4
+    },
+    "cheek_gap_percent": 0.13
+   },
+   "after": {
+    "max_stretch": 1.9,
+    "edges_stretched_over_1_8": 15,
+    "neck_max_stretch": 1.6,
+    "folded_faces": 42,
+    "folded_where": {
+     "shin": 17,
+     "thigh": 14,
+     "hips": 11
+    },
+    "volume_percent": 94.7,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {
+     "hips/thigh": 7,
+     "hips/hips": 3,
+     "shin/thigh": 8
+    },
+    "cheek_gap_percent": 1.19
+   }
+  },
+  "descend": {
+   "before": {
+    "max_stretch": 2.84,
+    "edges_stretched_over_1_8": 169,
+    "neck_max_stretch": 2.44,
+    "folded_faces": 14,
+    "folded_where": {
+     "upper_arm": 4,
+     "forearm": 4,
+     "paw_hand": 3
+    },
+    "volume_percent": 99.6,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 1.35
+   },
+   "after": {
+    "max_stretch": 1.88,
+    "edges_stretched_over_1_8": 16,
+    "neck_max_stretch": 1.61,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 99.2,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 1.63
+   }
+  },
+  "fall": {
+   "before": {
+    "max_stretch": 2.43,
+    "edges_stretched_over_1_8": 110,
+    "neck_max_stretch": 1.94,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 100.9,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 1.31
+   },
+   "after": {
+    "max_stretch": 1.73,
+    "edges_stretched_over_1_8": 0,
+    "neck_max_stretch": 1.44,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 100.9,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 1.43
+   }
+  },
+  "land": {
+   "before": {
+    "max_stretch": 3.3,
+    "edges_stretched_over_1_8": 167,
+    "neck_max_stretch": 2.36,
+    "folded_faces": 152,
+    "folded_where": {
+     "thigh": 57,
+     "shin": 45,
+     "hips": 40
+    },
+    "volume_percent": 96.2,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 6,
+    "body_parts_pressed_together": {
+     "shin/thigh": 106,
+     "hips/thigh": 50,
+     "hips/hips": 3,
+     "spine/thigh": 29
+    },
+    "cheek_gap_percent": 2.25
+   },
+   "after": {
+    "max_stretch": 2.1,
+    "edges_stretched_over_1_8": 19,
+    "neck_max_stretch": 1.54,
+    "folded_faces": 140,
+    "folded_where": {
+     "thigh": 50,
+     "hips": 49,
+     "shin": 41
+    },
+    "volume_percent": 95.8,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {
+     "shin/thigh": 98,
+     "hips/thigh": 54,
+     "hips/hips": 13,
+     "spine/thigh": 7
+    },
+    "cheek_gap_percent": 2.39
+   }
+  },
+  "tail_up": {
+   "before": {
+    "max_stretch": 1.57,
+    "edges_stretched_over_1_8": 0,
+    "neck_max_stretch": 1.0,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 99.9,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 3.34
+   },
+   "after": {
+    "max_stretch": 1.32,
+    "edges_stretched_over_1_8": 0,
+    "neck_max_stretch": 1.0,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 99.9,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 3.34
+   }
+  },
+  "tail_side": {
+   "before": {
+    "max_stretch": 1.99,
+    "edges_stretched_over_1_8": 4,
+    "neck_max_stretch": 1.0,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 99.9,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 3.34
+   },
+   "after": {
+    "max_stretch": 1.36,
+    "edges_stretched_over_1_8": 0,
+    "neck_max_stretch": 1.0,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 99.8,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 3.34
+   }
+  },
+  "tail_s": {
+   "before": {
+    "max_stretch": 2.18,
+    "edges_stretched_over_1_8": 9,
+    "neck_max_stretch": 1.0,
+    "folded_faces": 2,
+    "folded_where": {
+     "tail": 2
+    },
+    "volume_percent": 99.9,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 3.34
+   },
+   "after": {
+    "max_stretch": 1.34,
+    "edges_stretched_over_1_8": 0,
+    "neck_max_stretch": 1.0,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 99.7,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 3.34
+   }
+  },
+  "grip": {
+   "before": {
+    "max_stretch": 2.28,
+    "edges_stretched_over_1_8": 16,
+    "neck_max_stretch": 1.0,
+    "folded_faces": 30,
+    "folded_where": {
+     "paw_hand": 16,
+     "index": 7,
+     "little": 5
+    },
+    "volume_percent": 100.0,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 3.34
+   },
+   "after": {
+    "max_stretch": 1.93,
+    "edges_stretched_over_1_8": 6,
+    "neck_max_stretch": 1.0,
+    "folded_faces": 4,
+    "folded_where": {
+     "paw_hand": 3,
+     "index": 1
+    },
+    "volume_percent": 99.9,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 3.34
+   }
+  },
+  "foot_down": {
+   "before": {
+    "max_stretch": 1.68,
+    "edges_stretched_over_1_8": 0,
+    "neck_max_stretch": 1.0,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 100.0,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 3.34
+   },
+   "after": {
+    "max_stretch": 1.34,
+    "edges_stretched_over_1_8": 0,
+    "neck_max_stretch": 1.0,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 99.9,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 3.34
+   }
+  },
+  "concept": {
+   "before": {
+    "max_stretch": 1.47,
+    "edges_stretched_over_1_8": 0,
+    "neck_max_stretch": 1.18,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 99.6,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 3.61
+   },
+   "after": {
+    "max_stretch": 1.29,
+    "edges_stretched_over_1_8": 0,
+    "neck_max_stretch": 1.14,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 99.5,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 3.61
+   }
+  },
+  "stand": {
+   "before": {
+    "max_stretch": 1.34,
+    "edges_stretched_over_1_8": 0,
+    "neck_max_stretch": 1.0,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 100.0,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 3.34
+   },
+   "after": {
+    "max_stretch": 1.17,
+    "edges_stretched_over_1_8": 0,
+    "neck_max_stretch": 1.0,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 100.0,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 3.34
+   }
+  },
+  "turn_left": {
+   "before": {
+    "max_stretch": 2.59,
+    "edges_stretched_over_1_8": 23,
+    "neck_max_stretch": 2.59,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 99.9,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 3.04
+   },
+   "after": {
+    "max_stretch": 1.71,
+    "edges_stretched_over_1_8": 0,
+    "neck_max_stretch": 1.71,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 99.7,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 2.92
+   }
+  },
+  "turn_right": {
+   "before": {
+    "max_stretch": 2.59,
+    "edges_stretched_over_1_8": 23,
+    "neck_max_stretch": 2.59,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 99.9,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 3.04
+   },
+   "after": {
+    "max_stretch": 1.71,
+    "edges_stretched_over_1_8": 0,
+    "neck_max_stretch": 1.71,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 99.7,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 2.92
+   }
+  },
+  "nod_down": {
+   "before": {
+    "max_stretch": 2.1,
+    "edges_stretched_over_1_8": 9,
+    "neck_max_stretch": 2.1,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 104.7,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 2.8
+   },
+   "after": {
+    "max_stretch": 1.18,
+    "edges_stretched_over_1_8": 0,
+    "neck_max_stretch": 1.18,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 104.6,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 2.63
+   }
+  },
+  "nod_up": {
+   "before": {
+    "max_stretch": 1.85,
+    "edges_stretched_over_1_8": 5,
+    "neck_max_stretch": 1.85,
+    "folded_faces": 8,
+    "folded_where": {
+     "neck": 6,
+     "head": 2
+    },
+    "volume_percent": 95.3,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 3.56
+   },
+   "after": {
+    "max_stretch": 1.31,
+    "edges_stretched_over_1_8": 0,
+    "neck_max_stretch": 1.31,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 95.2,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 3.58
+   }
+  },
+  "tilt": {
+   "before": {
+    "max_stretch": 1.58,
+    "edges_stretched_over_1_8": 0,
+    "neck_max_stretch": 1.58,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 100.0,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 2.1
+   },
+   "after": {
+    "max_stretch": 1.36,
+    "edges_stretched_over_1_8": 0,
+    "neck_max_stretch": 1.36,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 100.0,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 2.23
+   }
+  },
+  "look_far": {
+   "before": {
+    "max_stretch": 3.34,
+    "edges_stretched_over_1_8": 50,
+    "neck_max_stretch": 3.34,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 99.1,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 3.39
+   },
+   "after": {
+    "max_stretch": 2.05,
+    "edges_stretched_over_1_8": 13,
+    "neck_max_stretch": 2.05,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 98.8,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 3.05
+   }
+  },
+  "chin_up": {
+   "before": {
+    "max_stretch": 2.29,
+    "edges_stretched_over_1_8": 11,
+    "neck_max_stretch": 2.29,
+    "folded_faces": 10,
+    "folded_where": {
+     "neck": 8,
+     "head": 2
+    },
+    "volume_percent": 93.1,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 3.22
+   },
+   "after": {
+    "max_stretch": 1.46,
+    "edges_stretched_over_1_8": 0,
+    "neck_max_stretch": 1.46,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 93.1,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 3.61
+   }
+  },
+  "chin_down": {
+   "before": {
+    "max_stretch": 2.56,
+    "edges_stretched_over_1_8": 9,
+    "neck_max_stretch": 2.56,
+    "folded_faces": 6,
+    "folded_where": {
+     "neck": 4,
+     "head": 2
+    },
+    "volume_percent": 106.5,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 2.49
+   },
+   "after": {
+    "max_stretch": 1.26,
+    "edges_stretched_over_1_8": 0,
+    "neck_max_stretch": 1.26,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 106.4,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 2.26
+   }
+  },
+  "walk_contact": {
+   "before": {
+    "max_stretch": 1.66,
+    "edges_stretched_over_1_8": 0,
+    "neck_max_stretch": 1.66,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 98.9,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 3.7
+   },
+   "after": {
+    "max_stretch": 1.53,
+    "edges_stretched_over_1_8": 0,
+    "neck_max_stretch": 1.34,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 98.6,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 3.75
+   }
+  },
+  "walk_passing": {
+   "before": {
+    "max_stretch": 1.57,
+    "edges_stretched_over_1_8": 0,
+    "neck_max_stretch": 1.21,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 99.3,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 3.59
+   },
+   "after": {
+    "max_stretch": 1.57,
+    "edges_stretched_over_1_8": 0,
+    "neck_max_stretch": 1.12,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 99.2,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 3.63
+   }
+  },
+  "run": {
+   "before": {
+    "max_stretch": 2.16,
+    "edges_stretched_over_1_8": 43,
+    "neck_max_stretch": 2.0,
+    "folded_faces": 35,
+    "folded_where": {
+     "upper_arm": 19,
+     "forearm": 12,
+     "hips": 4
+    },
+    "volume_percent": 96.8,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {
+     "hips/thigh": 3,
+     "forearm/upper_arm": 21
+    },
+    "cheek_gap_percent": 3.13
+   },
+   "after": {
+    "max_stretch": 1.66,
+    "edges_stretched_over_1_8": 0,
+    "neck_max_stretch": 1.66,
+    "folded_faces": 15,
+    "folded_where": {
+     "upper_arm": 8,
+     "forearm": 4,
+     "hips": 3
+    },
+    "volume_percent": 96.0,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {
+     "forearm/upper_arm": 8
+    },
+    "cheek_gap_percent": 3.29
+   }
+  },
+  "kick": {
+   "before": {
+    "max_stretch": 2.88,
+    "edges_stretched_over_1_8": 50,
+    "neck_max_stretch": 1.45,
+    "folded_faces": 14,
+    "folded_where": {
+     "hips": 14
+    },
+    "volume_percent": 99.4,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {
+     "hips/thigh": 21,
+     "hips/hips": 2
+    },
+    "cheek_gap_percent": 3.17
+   },
+   "after": {
+    "max_stretch": 1.74,
+    "edges_stretched_over_1_8": 0,
+    "neck_max_stretch": 1.18,
+    "folded_faces": 12,
+    "folded_where": {
+     "hips": 12
+    },
+    "volume_percent": 98.8,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {
+     "hips/thigh": 20
+    },
+    "cheek_gap_percent": 3.26
+   }
+  },
+  "hang_one_arm": {
+   "before": {
+    "max_stretch": 3.11,
+    "edges_stretched_over_1_8": 110,
+    "neck_max_stretch": 1.91,
+    "folded_faces": 9,
+    "folded_where": {
+     "paw_hand": 5,
+     "paw_foot": 2,
+     "shin": 2
+    },
+    "volume_percent": 99.2,
+    "head_through_arm": 34,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {
+     "head/upper_arm": 34,
+     "index/thumb": 7
+    },
+    "cheek_gap_percent": 0.25
+   },
+   "after": {
+    "max_stretch": 1.97,
+    "edges_stretched_over_1_8": 25,
+    "neck_max_stretch": 1.57,
+    "folded_faces": 1,
+    "folded_where": {
+     "paw_hand": 1
+    },
+    "volume_percent": 99.0,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 0.26
+   }
+  },
+  "climb_high_reach": {
+   "before": {
+    "max_stretch": 3.08,
+    "edges_stretched_over_1_8": 181,
+    "neck_max_stretch": 2.06,
+    "folded_faces": 88,
+    "folded_where": {
+     "shin": 23,
+     "thigh": 20,
+     "hips": 15
+    },
+    "volume_percent": 94.4,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {
+     "hips/thigh": 21,
+     "hips/hips": 1,
+     "forearm/upper_arm": 8,
+     "shin/thigh": 27
+    },
+    "cheek_gap_percent": 0.91
+   },
+   "after": {
+    "max_stretch": 1.92,
+    "edges_stretched_over_1_8": 20,
+    "neck_max_stretch": 1.55,
+    "folded_faces": 50,
+    "folded_where": {
+     "shin": 19,
+     "thigh": 17,
+     "hips": 14
+    },
+    "volume_percent": 93.8,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {
+     "hips/thigh": 18,
+     "hips/hips": 1,
+     "shin/thigh": 20
+    },
+    "cheek_gap_percent": 0.96
+   }
+  },
+  "fall_flail": {
+   "before": {
+    "max_stretch": 2.66,
+    "edges_stretched_over_1_8": 196,
+    "neck_max_stretch": 2.13,
+    "folded_faces": 14,
+    "folded_where": {
+     "shin": 10,
+     "tail": 4
+    },
+    "volume_percent": 101.0,
+    "head_through_arm": 16,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {
+     "head/upper_arm": 16
+    },
+    "cheek_gap_percent": 0.35
+   },
+   "after": {
+    "max_stretch": 2.16,
+    "edges_stretched_over_1_8": 17,
+    "neck_max_stretch": 1.49,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 100.6,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 0.79
+   }
+  },
+  "curl_up": {
+   "before": {
+    "max_stretch": 3.17,
+    "edges_stretched_over_1_8": 176,
+    "neck_max_stretch": 2.18,
+    "folded_faces": 144,
+    "folded_where": {
+     "thigh": 55,
+     "shin": 45,
+     "hips": 44
+    },
+    "volume_percent": 106.7,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {
+     "shin/thigh": 102,
+     "spine/thigh": 55,
+     "hips/thigh": 46,
+     "hips/hips": 3
+    },
+    "cheek_gap_percent": 0.87
+   },
+   "after": {
+    "max_stretch": 2.1,
+    "edges_stretched_over_1_8": 13,
+    "neck_max_stretch": 1.45,
+    "folded_faces": 142,
+    "folded_where": {
+     "hips": 52,
+     "thigh": 51,
+     "shin": 39
+    },
+    "volume_percent": 105.7,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {
+     "shin/thigh": 84,
+     "spine/thigh": 28,
+     "hips/thigh": 54,
+     "hips/hips": 6
+    },
+    "cheek_gap_percent": 1.15
+   }
+  },
+  "stretch_back": {
+   "before": {
+    "max_stretch": 2.47,
+    "edges_stretched_over_1_8": 111,
+    "neck_max_stretch": 1.88,
+    "folded_faces": 8,
+    "folded_where": {
+     "neck": 6,
+     "head": 2
+    },
+    "volume_percent": 91.7,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 1.53
+   },
+   "after": {
+    "max_stretch": 1.79,
+    "edges_stretched_over_1_8": 0,
+    "neck_max_stretch": 1.41,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 91.6,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 1.59
+   }
+  },
+  "twist": {
+   "before": {
+    "max_stretch": 2.23,
+    "edges_stretched_over_1_8": 17,
+    "neck_max_stretch": 2.23,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 99.2,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 3.11
+   },
+   "after": {
+    "max_stretch": 1.62,
+    "edges_stretched_over_1_8": 0,
+    "neck_max_stretch": 1.62,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 98.9,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 3.15
+   }
+  },
+  "side_bend": {
+   "before": {
+    "max_stretch": 3.08,
+    "edges_stretched_over_1_8": 72,
+    "neck_max_stretch": 1.84,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 99.0,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 1.73
+   },
+   "after": {
+    "max_stretch": 1.97,
+    "edges_stretched_over_1_8": 29,
+    "neck_max_stretch": 1.52,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 98.9,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 2.23
+   }
+  },
+  "sit": {
+   "before": {
+    "max_stretch": 2.65,
+    "edges_stretched_over_1_8": 69,
+    "neck_max_stretch": 1.29,
+    "folded_faces": 4,
+    "folded_where": {
+     "hips": 4
+    },
+    "volume_percent": 99.5,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 3.37
+   },
+   "after": {
+    "max_stretch": 1.74,
+    "edges_stretched_over_1_8": 0,
+    "neck_max_stretch": 1.18,
+    "folded_faces": 24,
+    "folded_where": {
+     "hips": 23,
+     "thigh": 1
+    },
+    "volume_percent": 99.4,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {
+     "hips/thigh": 7,
+     "hips/hips": 13
+    },
+    "cheek_gap_percent": 3.37
+   }
+  },
+  "hands_to_cheeks": {
+   "before": {
+    "max_stretch": 2.27,
+    "edges_stretched_over_1_8": 70,
+    "neck_max_stretch": 1.63,
+    "folded_faces": 50,
+    "folded_where": {
+     "upper_arm": 27,
+     "forearm": 23
+    },
+    "volume_percent": 98.2,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {
+     "forearm/upper_arm": 70
+    },
+    "cheek_gap_percent": 0.68
+   },
+   "after": {
+    "max_stretch": 1.39,
+    "edges_stretched_over_1_8": 0,
+    "neck_max_stretch": 1.38,
+    "folded_faces": 38,
+    "folded_where": {
+     "upper_arm": 19,
+     "forearm": 19
+    },
+    "volume_percent": 97.8,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {
+     "forearm/upper_arm": 56
+    },
+    "cheek_gap_percent": 0.69
+   }
+  },
+  "wave": {
+   "before": {
+    "max_stretch": 2.77,
+    "edges_stretched_over_1_8": 75,
+    "neck_max_stretch": 1.92,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 99.2,
+    "head_through_arm": 40,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {
+     "head/upper_arm": 40
+    },
+    "cheek_gap_percent": 0.46
+   },
+   "after": {
+    "max_stretch": 1.84,
+    "edges_stretched_over_1_8": 11,
+    "neck_max_stretch": 1.58,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 99.1,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 1.01
+   }
+  },
+  "grip_full": {
+   "before": {
+    "max_stretch": 2.72,
+    "edges_stretched_over_1_8": 58,
+    "neck_max_stretch": 1.0,
+    "folded_faces": 74,
+    "folded_where": {
+     "paw_hand": 22,
+     "middle": 19,
+     "index": 17
+    },
+    "volume_percent": 100.0,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {
+     "index/paw_hand": 19,
+     "index/thumb": 45,
+     "middle/paw_hand": 38
+    },
+    "cheek_gap_percent": 3.34
+   },
+   "after": {
+    "max_stretch": 2.23,
+    "edges_stretched_over_1_8": 18,
+    "neck_max_stretch": 1.0,
+    "folded_faces": 22,
+    "folded_where": {
+     "paw_hand": 16,
+     "index": 3,
+     "middle": 2
+    },
+    "volume_percent": 99.9,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {
+     "middle/paw_hand": 24,
+     "index/paw_hand": 6,
+     "index/thumb": 48
+    },
+    "cheek_gap_percent": 3.34
+   }
+  },
+  "app_walk_0": {
+   "after": {
+    "max_stretch": 1.02,
+    "edges_stretched_over_1_8": 0,
+    "neck_max_stretch": 1.0,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 100.3,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 3.34
+   }
+  },
+  "app_walk_1": {
+   "after": {
+    "max_stretch": 1.29,
+    "edges_stretched_over_1_8": 0,
+    "neck_max_stretch": 1.09,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 100.1,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 3.26
+   }
+  },
+  "app_walk_2": {
+   "after": {
+    "max_stretch": 1.4,
+    "edges_stretched_over_1_8": 0,
+    "neck_max_stretch": 1.13,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 99.9,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 3.15
+   }
+  },
+  "app_walk_3": {
+   "after": {
+    "max_stretch": 1.29,
+    "edges_stretched_over_1_8": 0,
+    "neck_max_stretch": 1.09,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 100.1,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 3.26
+   }
+  },
+  "app_walk_4": {
+   "after": {
+    "max_stretch": 1.02,
+    "edges_stretched_over_1_8": 0,
+    "neck_max_stretch": 1.0,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 100.3,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 3.34
+   }
+  },
+  "app_walk_5": {
+   "after": {
+    "max_stretch": 1.29,
+    "edges_stretched_over_1_8": 0,
+    "neck_max_stretch": 1.09,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 100.1,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 3.23
+   }
+  },
+  "app_walk_6": {
+   "after": {
+    "max_stretch": 1.4,
+    "edges_stretched_over_1_8": 0,
+    "neck_max_stretch": 1.13,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 99.9,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 3.22
+   }
+  },
+  "app_walk_7": {
+   "after": {
+    "max_stretch": 1.29,
+    "edges_stretched_over_1_8": 0,
+    "neck_max_stretch": 1.09,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 100.1,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 3.23
+   }
+  },
+  "app_climb_0": {
+   "after": {
+    "max_stretch": 1.26,
+    "edges_stretched_over_1_8": 0,
+    "neck_max_stretch": 1.16,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 102.0,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 3.05
+   }
+  },
+  "app_climb_1": {
+   "after": {
+    "max_stretch": 1.58,
+    "edges_stretched_over_1_8": 0,
+    "neck_max_stretch": 1.29,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 101.5,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 2.73
+   }
+  },
+  "app_climb_2": {
+   "after": {
+    "max_stretch": 1.7,
+    "edges_stretched_over_1_8": 0,
+    "neck_max_stretch": 1.34,
+    "folded_faces": 18,
+    "folded_where": {
+     "thigh": 9,
+     "shin": 9
+    },
+    "volume_percent": 101.1,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 2.66
+   }
+  },
+  "app_climb_3": {
+   "after": {
+    "max_stretch": 1.58,
+    "edges_stretched_over_1_8": 0,
+    "neck_max_stretch": 1.29,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 101.5,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 2.73
+   }
+  },
+  "app_climb_4": {
+   "after": {
+    "max_stretch": 1.26,
+    "edges_stretched_over_1_8": 0,
+    "neck_max_stretch": 1.16,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 102.0,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 3.05
+   }
+  },
+  "app_climb_5": {
+   "after": {
+    "max_stretch": 1.58,
+    "edges_stretched_over_1_8": 0,
+    "neck_max_stretch": 1.29,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 101.5,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 3.28
+   }
+  },
+  "app_climb_6": {
+   "after": {
+    "max_stretch": 1.7,
+    "edges_stretched_over_1_8": 0,
+    "neck_max_stretch": 1.34,
+    "folded_faces": 18,
+    "folded_where": {
+     "thigh": 12,
+     "shin": 6
+    },
+    "volume_percent": 101.1,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 3.25
+   }
+  },
+  "app_climb_7": {
+   "after": {
+    "max_stretch": 1.58,
+    "edges_stretched_over_1_8": 0,
+    "neck_max_stretch": 1.29,
+    "folded_faces": 0,
+    "folded_where": {},
+    "volume_percent": 101.5,
+    "head_through_arm": 0,
+    "cheek_tufts_through_arm": 0,
+    "head_or_tufts_through_chest": 0,
+    "body_parts_pressed_together": {},
+    "cheek_gap_percent": 3.28
+   }
+  }
+ },
+ "summary": {
+  "poses_compared": 39,
+  "poses_total": 55,
+  "before": {
+   "worst_stretch": 3.34,
+   "worst_neck_stretch": 3.34,
+   "edges_stretched_over_1_8": 2387,
+   "folded_faces": 918,
+   "poses_with_folds": 21,
+   "head_or_cheek_contacts": 100
+  },
+  "after": {
+   "worst_stretch": 2.23,
+   "worst_neck_stretch": 2.05,
+   "edges_stretched_over_1_8": 267,
+   "folded_faces": 673,
+   "poses_with_folds": 14,
+   "head_or_cheek_contacts": 0
+  },
+  "app_poses": {
+   "worst_stretch": 1.7,
+   "folded_faces": {
+    "app_climb_2": 18,
+    "app_climb_6": 18
+   },
+   "head_or_cheek_contacts": 0
+  }
+ },
+ "app_compatibility": {
+  "all_v12_bones_found": true,
+  "v12_parent_chain_kept": true,
+  "morph_mesh_node": "Character",
+  "bones": 54,
+  "sliders": 26,
+  "slider_order_unchanged": true,
+  "first_13_match_v12": true,
+  "max_bones_per_vertex": 4,
+  "triangles": 29588,
+  "draw_calls": 10,
+  "size_mb": {
+   "full": 9.65,
+   "sparse": 2.28
+  },
+  "export_scale": 1.8709,
+  "rest_pose_error": 4.608247804648098e-07,
+  "skin_vertices_compared": 12268,
+  "app_code_on_glb_vs_checks": {
+   "largest_error": 3.8197698449675936e-07,
+   "combinations": [
+    "walk_0+viseme_A",
+    "walk_1+viseme_E",
+    "walk_2+viseme_I",
+    "walk_3+viseme_O",
+    "walk_5+viseme_U",
+    "walk_6+angry",
+    "climb_0+happy",
+    "climb_1+sad",
+    "climb_2+eyes_closed",
+    "climb_3+surprised",
+    "climb_5+viseme_A",
+    "climb_6+neutral"
+   ]
+  },
+  "joint_directions_vs_v12": {
+   "spine X": {
+    "v12": [
+     0.0,
+     -0.029,
+     0.164
+    ],
+    "new": [
+     0.0,
+     -0.024,
+     0.136
+    ],
+    "same_direction": 1.0
+   },
+   "hips X": {
+    "v12": [
+     0.0,
+     -0.045,
+     0.257
+    ],
+    "new": [
+     0.0,
+     -0.033,
+     0.18
+    ],
+    "same_direction": 1.0
+   },
+   "hips Z": {
+    "v12": [
+     -0.257,
+     -0.045,
+     0.0
+    ],
+    "new": [
+     -0.18,
+     -0.032,
+     0.0
+    ],
+    "same_direction": 1.0
+   },
+   "thigh.L X": {
+    "v12": [
+     0.022,
+     0.005,
+     -0.079
+    ],
+    "new": [
+     -0.009,
+     0.042,
+     -0.2
+    ],
+    "same_direction": 0.94
+   },
+   "thigh.R X": {
+    "v12": [
+     -0.022,
+     0.005,
+     -0.079
+    ],
+    "new": [
+     0.009,
+     0.042,
+     -0.2
+    ],
+    "same_direction": 0.94
+   },
+   "shin.L X": {
+    "v12": [
+     0.0,
+     -0.003,
+     -0.032
+    ],
+    "new": [
+     0.011,
+     -0.022,
+     0.106
+    ],
+    "same_direction": -0.95
+   },
+   "shin.R X": {
+    "v12": [
+     -0.0,
+     -0.003,
+     -0.032
+    ],
+    "new": [
+     -0.011,
+     -0.022,
+     0.106
+    ],
+    "same_direction": -0.95
+   },
+   "upper_arm.L Z": {
+    "v12": [
+     -0.033,
+     -0.047,
+     -0.135
+    ],
+    "new": [
+     -0.078,
+     -0.035,
+     -0.223
+    ],
+    "same_direction": 0.98
+   },
+   "upper_arm.R Z": {
+    "v12": [
+     0.014,
+     0.066,
+     0.13
+    ],
+    "new": [
+     -0.017,
+     0.091,
+     0.221
+    ],
+    "same_direction": 0.98
+   },
+   "forearm.L Z": {
+    "v12": [
+     -0.017,
+     -0.022,
+     -0.049
+    ],
+    "new": [
+     -0.052,
+     0.0,
+     0.101
+    ],
+    "same_direction": -0.63
+   },
+   "forearm.R Z": {
+    "v12": [
+     -0.0,
+     0.032,
+     0.047
+    ],
+    "new": [
+     -0.026,
+     0.029,
+     -0.107
+    ],
+    "same_direction": -0.64
+   }
+  },
+  "app_cycles": {
+   "walk v12": {
+    "knee_bend_range": [
+     -40.2,
+     -18.4
+    ],
+    "elbow_bend_range": [
+     -20.1,
+     -7.1
+    ],
+    "at_rest": [
+     -18.4,
+     -7.1
+    ],
+    "left_arm_with_right_leg": 1.0,
+    "left_arm_with_left_leg": -1.0
+   },
+   "walk new": {
+    "knee_bend_range": [
+     40.3,
+     68.3
+    ],
+    "elbow_bend_range": [
+     11.3,
+     27.3
+    ],
+    "at_rest": [
+     40.3,
+     11.3
+    ],
+    "left_arm_with_right_leg": 0.97,
+    "left_arm_with_left_leg": -1.0
+   },
+   "climb v12": {
+    "knee_bend_range": [
+     -60.7,
+     -18.4
+    ],
+    "elbow_bend_range": [
+     -39.6,
+     -7.1
+    ],
+    "at_rest": [
+     -18.4,
+     -7.1
+    ],
+    "left_arm_with_right_leg": -0.87,
+    "left_arm_with_left_leg": 0.98
+   },
+   "climb new": {
+    "knee_bend_range": [
+     40.3,
+     90.3
+    ],
+    "elbow_bend_range": [
+     11.3,
+     47.3
+    ],
+    "at_rest": [
+     40.3,
+     11.3
+    ],
+    "left_arm_with_right_leg": -0.95,
+    "left_arm_with_left_leg": 0.89
+   }
+  },
+  "turning_centre": {
+   "note": "the app turns the character around the centre of its box; x, y, z in v12 units, z + is forward; body = hips",
+   "v12_box_centre": [
+    -0.001,
+    0.001,
+    -0.004
+   ],
+   "v12_hips": [
+    0.0,
+    -0.73,
+    -0.0
+   ],
+   "new_box_centre": [
+    0.0,
+    0.954,
+    -0.308
+   ],
+   "new_hips": [
+    0.0,
+    0.677,
+    -0.022
+   ]
+  }
+ }
+}
