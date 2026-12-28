@@ -43,7 +43,7 @@ data class MovementBounds(
  * Manages the fixed screen-edge movement state machine:
  * Bottom-left -> Bottom-right -> Top-right -> Bottom-right -> Bottom-left -> Top-left -> Bottom-left -> Idle -> Repeat.
  */
-class MovementController(
+open class MovementController(
     private val config: MovementConfig = MovementConfig(),
     private val onOrientationChanged: (yawDegrees: Float, pitchDegrees: Float) -> Unit
 ) {
@@ -67,7 +67,7 @@ class MovementController(
     private var resumeAfterDrag: Boolean = false
     private var lastKnownBounds: MovementBounds? = null
 
-    fun initialize(startX: Float, startY: Float) {
+    open fun initialize(startX: Float, startY: Float) {
         posX = startX
         posY = startY
         resumeAfterDrag = false
@@ -91,7 +91,7 @@ class MovementController(
      * - Middle of screen: enters ReturnToBottom immediately without idle delay (BUG-02).
      * - Side edge or bottom edge: enters Idle and resumes via chooseNextStateAfterDragIdle (BUG-04).
      */
-    fun resetToIdleAfterDrag(newX: Float, newY: Float) {
+    open fun resetToIdleAfterDrag(newX: Float, newY: Float) {
         posX = newX
         posY = newY
 
@@ -135,7 +135,7 @@ class MovementController(
      * Advances position and checks boundaries/idle timers.
      * Returns true if the position changed and WindowManager needs updating.
      */
-    fun update(dtMs: Long, density: Float, bounds: MovementBounds): Boolean {
+    open fun update(dtMs: Long, density: Float, bounds: MovementBounds): Boolean {
         lastKnownBounds = bounds
         if (dtMs <= 0L) return false
 

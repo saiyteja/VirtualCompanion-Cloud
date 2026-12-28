@@ -1,0 +1,41 @@
+package com.example.virtualcompanion.service
+
+import android.content.Context
+import android.media.AudioAttributes
+import android.media.AudioManager
+import android.media.SoundPool
+
+/** Sounds of the blue monkey: file in assets/monkey_sounds and volume. */
+enum class MonkeySound(val file: String, val volume: Float) {
+    STEP("step", 0.18f),
+    GRAB("grab", 0.10f),
+    JUMP("jump", 0.22f),
+    GIGGLE("giggle", 0.25f),
+    BONK("bonk", 0.45f),
+    WHISTLE("whistle", 0.20f),
+    THUD("thud", 0.70f)
+}
+
+/** Plays the sounds. Stays quiet while the phone is on silent or vibrate and while music or a video plays. */
+class MonkeySounds(context: Context) {
+    private val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+    private val pool = SoundPool.Builder()
+        .setMaxStreams(4)
+        .setAudioAttributes(
+            AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build()
+        )
+        .build()
+    private val ids = MonkeySound.entries.associateWith { sound ->
+        context.assets.openFd("monkey_sounds/${sound.file}.ogg").use { pool.load(it, 1) }
+    }
+
+    fun play(sound: MonkeySound) {
+        if (audio.ringerMode != AudioManager.RINGER_MODE_NORMAL || audio.isMusicActive) return
+        ids[sound]?.let { pool.play(it, sound.volume, sound.volume, 1, 0, 1f) }
+    }
+
+    fun release() = pool.release()
+}

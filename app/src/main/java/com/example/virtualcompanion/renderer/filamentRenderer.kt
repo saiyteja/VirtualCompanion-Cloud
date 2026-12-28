@@ -38,7 +38,8 @@ class FilamentRenderer(
     private val modelFileName: String = "character.glb",
     private val defaultAnimationName: String = "idle",
     private val normalViewportHeightRatio: Float = 1.0f,
-    private val keepMouthClosedByDefault: Boolean = false
+    private val keepMouthClosedByDefault: Boolean = false,
+    private val clipBlendSec: Float = 0f
 ) {
     private val choreographer = Choreographer.getInstance()
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -65,6 +66,16 @@ class FilamentRenderer(
     private var activeAnimDurationSec: Float = 0f
     private var activeAnimLoop: Boolean = true
     private var animStartTimeNanos: Long = 0L
+
+    // Previous body clip, faded out over clipBlendSec after a change of clip
+    private var previousAnimIndex: Int = -1
+    private var previousAnimTimeSec: Float = 0f
+    private var activeAnimTimeSec: Float = 0f
+    private var activeBlendSec: Float = clipBlendSec
+
+    /** Name of the body clip that is playing now. */
+    val currentClipName: String
+        get() = activeAnimName
 
     // Secondary layered mouth/viseme clip (only animates mouth bones + weights)
     private var activeMouthClipIndex: Int = -1
@@ -300,7 +311,7 @@ class FilamentRenderer(
         }
     }
 
-    fun playAnimation(name: String, loop: Boolean = true): Boolean {
+    fun playAnimation(name: String, loop: Boolean = true, blendSec: Float = clipBlendSec): Boolean {
         val anim = animator ?: return false
         val foundIndex = (0 until anim.animationCount).firstOrNull { anim.getAnimationName(it) == name } ?: -1
         if (foundIndex == -1) {
@@ -309,6 +320,9 @@ class FilamentRenderer(
         }
         if (foundIndex == activeAnimIndex && loop && activeAnimLoop) return true
 
+        activeBlendSec = blendSec
+        previousAnimIndex = if (blendSec > 0f) activeAnimIndex else -1
+        previousAnimTimeSec = activeAnimTimeSec
         activeAnimIndex = foundIndex
         activeAnimName = name
         activeAnimDurationSec = anim.getAnimationDuration(foundIndex).coerceAtLeast(0f)
@@ -642,9 +656,16 @@ class FilamentRenderer(
                         updateTargetCameraDistance()
                     }
                 }
-                elapsedSec.coerceAtMost(activeAnimDurationSec)
+                // Filament wraps the time, so exactly the full length would show the first pose again
+                elapsedSec.coerceAtMost((activeAnimDurationSec - 0.001f).coerceAtLeast(0f))
             }
             anim.applyAnimation(activeAnimIndex, timeSec)
+            activeAnimTimeSec = timeSec
+            if (previousAnimIndex >= 0) {
+                val blend = elapsedSec / activeBlendSec
+                if (blend < 1f) anim.applyCrossFade(previousAnimIndex, previousAnimTimeSec, blend)
+                else previousAnimIndex = -1
+            }
         }
 
         // 2. Layered mouth / viseme clip
