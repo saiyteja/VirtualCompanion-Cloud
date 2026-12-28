@@ -1,0 +1,123 @@
+{
+ "every_slider_alone_largest_difference": 5.003709047722025e-06,
+ "walk_and_climb_with_a_slider_largest_difference": 5.0037090477609206e-06,
+ "unit": "part of the body height",
+ "triangles_shown_same": true,
+ "bones_same_order_and_rest": true,
+ "bones": 54,
+ "sliders_same_order": true,
+ "sliders": 26,
+ "sparse_tables": 0,
+ "turning_centre": [
+  0.0,
+  0.975,
+  0.0
+ ],
+ "box_half_size": 1.08,
+ "pixels_to_window_edge": {
+  "standing": {
+   "top": 56.2,
+   "bottom": 38.2,
+   "left": 118.9,
+   "right": 118.9
+  },
+  "tap_left": {
+   "top": 61.3,
+   "bottom": 25.3,
+   "left": 128.7,
+   "right": 117.5
+  },
+  "tap_right": {
+   "top": 61.3,
+   "bottom": 25.3,
+   "left": 117.5,
+   "right": 128.7
+  },
+  "double_tap_left": {
+   "top": 57.9,
+   "bottom": 23.7,
+   "left": 166.4,
+   "right": 166.5
+  },
+  "double_tap_right": {
+   "top": 57.9,
+   "bottom": 23.7,
+   "left": 166.5,
+   "right": 166.4
+  },
+  "walk_right": {
+   "top": 16.9,
+   "bottom": 26.7,
+   "left": 123.5,
+   "right": 174.3
+  },
+  "walk_left": {
+   "top": 16.9,
+   "bottom": 26.7,
+   "left": 174.3,
+   "right": 123.5
+  },
+  "climb_up_right": {
+   "top": 18.7,
+   "bottom": 31.1,
+   "left": 95.5,
+   "right": 68.7
+  },
+  "climb_up_left": {
+   "top": 18.7,
+   "bottom": 31.1,
+   "left": 68.7,
+   "right": 95.5
+  },
+  "climb_down_right": {
+   "top": 66.2,
+   "bottom": 52.2,
+   "left": 74.7,
+   "right": 89.6
+  },
+  "climb_down_left": {
+   "top": 66.2,
+   "bottom": 52.2,
+   "left": 89.6,
+   "right": 74.7
+  },
+  "asleep": {
+   "top": 44.8,
+   "bottom": 57.0,
+   "left": 127.4,
+   "right": 127.4
+  },
+  "falling": {
+   "top": 43.6,
+   "bottom": 62.9,
+   "left": 129.5,
+   "right": 129.5
+  }
+ },
+ "smallest_margin_px": 16.9,
+ "before_M5_smallest_margin_px": -50.3,
+ "feet_height_walking_px": {
+  "M6": 26.7,
+  "v12": 25.8
+ },
+ "size": {
+  "glb_mb": 4.8,
+  "vertices": 21283,
+  "draw_calls": 7,
+  "geometry_memory_mb_estimate": 3.4,
+  "textures": [
+   [
+    1024,
+    1024
+   ],
+   [
+    512,
+    512
+   ],
+   [
+    1024,
+    1024
+   ]
+  ]
+ }
+}

@@ -1,11 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Only to read the v12 model from the normal app, if it is installed, for the comparison -->
-    <queries>
-        <package android:name="com.example.virtualcompanion" />
-    </queries>
-
     <application>
         <activity
             android:name=".m5test.M5LabActivity"
