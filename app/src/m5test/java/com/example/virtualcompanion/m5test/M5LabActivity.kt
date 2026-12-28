@@ -1,6 +1,5 @@
 package com.example.virtualcompanion.m5test
 
-import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Color
@@ -35,15 +34,16 @@ import kotlin.math.abs
  *
  * Can also be driven over adb, for example:
  *   adb shell am start -n com.example.virtualcompanion.m5test/com.example.virtualcompanion.m5test.M5LabActivity --es do "yaw:65,walk:1"
- *   commands: model:m5|v12  slider:N  clip:NAME  yaw:D  walk:0|1  climb:0|1  check:1  measure:1  panel:0|1
+ *   commands: model:m6|m5|v12  slider:N  clip:NAME  yaw:D  walk:0|1  climb:0|1  check:1  measure:1  panel:0|1
  */
 class M5LabActivity : ComponentActivity() {
 
     private companion object {
         const val TAG = "M5Lab"
-        const val MODEL = "orange-creature-mobile-preview-v12.glb" // this name holds M5 in this build and v12 in the normal app
-        const val NORMAL_APP = "com.example.virtualcompanion"
+        val MODELS = mapOf("M6" to "orange-creature-m6.glb", "M5" to "orange-creature-m5.glb", "v12" to "orange-creature-mobile-preview-v12.glb")
         const val HOLD_MS = 600_000L
+        const val GRAB_W = 660 // size of the pictures compared in the slider check
+        const val GRAB_H = 607
         const val WARM_UP_MS = 1_500L
         const val MEASURE_MS = 10_000L
         const val SETTLE_PICTURES = 45 // the renderer turns smoothly, so give it time to face the front
@@ -64,7 +64,7 @@ class M5LabActivity : ComponentActivity() {
     private lateinit var panel: LinearLayout
     private var view: TextureView? = null
     private var renderer: FilamentRenderer? = null
-    private var isV12 = false
+    private var shown = "M6"
     private var slider = -1
     private var loadMs = 0L
     private var framesShown = 0
@@ -95,7 +95,7 @@ class M5LabActivity : ComponentActivity() {
         panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.argb(225, 25, 28, 36))
-            addView(row("M5" to { load(false) }, "v12 (needs normal app)" to { load(true) }, "Check bones + sliders" to { check() }, "Measure 10 s" to { measure() }))
+            addView(row("M6" to { load("M6") }, "M5" to { load("M5") }, "v12" to { load("v12") }, "Check bones + sliders" to { check() }, "Measure 10 s" to { measure() }))
             addView(row("Slider ◀" to { stepSlider(-1) }, "Slider ▶" to { stepSlider(1) }, "Neutral" to { showSlider(-1) }, "Say A E I O U" to { speak() }))
             addView(row("Front" to { yaw(0f) }, "Right" to { yaw(65f) }, "Left" to { yaw(-65f) }, "Stand" to { move(false, false) }, "Walk" to { move(true, false) }, "Climb (old code)" to { move(false, true) }))
             addView(ScrollView(context).apply { addView(output) }, LinearLayout.LayoutParams(-1, (170 * d).toInt()))
@@ -107,7 +107,7 @@ class M5LabActivity : ComponentActivity() {
             addView(panel, FrameLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
         })
         say("${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}, ${Build.SUPPORTED_ABIS.first()}")
-        load(false)
+        load("M6")
         run(intent)
     }
 
@@ -127,7 +127,7 @@ class M5LabActivity : ComponentActivity() {
         intent.getStringExtra("do")?.split(",")?.forEach { step ->
             val (name, value) = step.split(":", limit = 2).let { it[0] to it.getOrElse(1) { "" } }
             when (name) {
-                "model" -> load(value == "v12")
+                "model" -> MODELS.keys.firstOrNull { it.equals(value, true) }?.let { load(it) }
                 "slider" -> showSlider(value.toInt())
                 "clip" -> renderer?.playMouthClip(value, HOLD_MS)
                 "yaw" -> yaw(value.toFloat())
@@ -148,23 +148,17 @@ class M5LabActivity : ComponentActivity() {
         File(filesDir, "m5_lab_log.txt").appendText(text + "\n")
     }
 
-    private fun load(v12: Boolean) {
-        val source: Context = if (!v12) this else try {
-            createPackageContext(NORMAL_APP, 0)
-        } catch (e: Exception) {
-            say("The normal app is not installed, so v12 cannot be shown here")
-            return
-        }
+    private fun load(model: String) {
         handler.removeCallbacksAndMessages(null)
         renderer?.destroy()
         stage.removeAllViews()
-        isV12 = v12
+        shown = model
         slider = -1
 
         val d = resources.displayMetrics.density
         val texture = TextureView(this)
         val start = SystemClock.elapsedRealtime()
-        val r = FilamentRenderer(source, texture, MODEL, "Gentle_Idle", HEIGHT_RATIO, true)
+        val r = FilamentRenderer(this, texture, MODELS.getValue(model), "Gentle_Idle", HEIGHT_RATIO, true)
         loadMs = SystemClock.elapsedRealtime() - start
         countFrames(texture)
         stage.addView(texture, FrameLayout.LayoutParams((SIZE_DP * d).toInt(), (SIZE_DP * d * HEIGHT_RATIO).toInt(), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = (40 * d).toInt() })
@@ -174,7 +168,7 @@ class M5LabActivity : ComponentActivity() {
         say("${name()}: loaded in $loadMs ms, ${r.getMorphTargetCount()} sliders")
     }
 
-    private fun name() = if (isV12) "v12" else "M5"
+    private fun name() = shown
 
     /** Counts the pictures that really arrive on screen, and passes everything on to Filament's own listener. */
     private fun countFrames(texture: TextureView) {
@@ -250,14 +244,14 @@ class M5LabActivity : ComponentActivity() {
         }
         say("${name()} bones: ${joints.size} found, $reacts can be moved, ${names.toSet().size} different names")
         val missing = BONES.filter { it !in names }
-        if (!isV12) say(if (missing.isEmpty() && joints.size == 54) "PASS all 54 bones" else "FAIL bones, missing: $missing")
+        if (shown != "v12") say(if (missing.isEmpty() && joints.size == 54) "PASS all 54 bones" else "FAIL bones, missing: $missing")
 
         // Sliders: compare the picture with the neutral face, against the normal flicker between two neutral pictures
         val sliders = sliderNames()
         val results = mutableListOf<String>()
         afterPictures(SETTLE_PICTURES) {
             val base = grab() ?: return@afterPictures
-            val cornerAlpha = listOf(0, 329, base.size - 330, base.size - 1).maxOf { Color.alpha(base[it]) }
+            val cornerAlpha = listOf(0, GRAB_W - 1, base.size - GRAB_W, base.size - 1).maxOf { Color.alpha(base[it]) }
             say("Background transparent: ${cornerAlpha <= 4} (corner opacity $cornerAlpha of 255)")
             afterPictures(3) {
                 val noise = changed(base, grab() ?: return@afterPictures)
@@ -265,7 +259,7 @@ class M5LabActivity : ComponentActivity() {
                     if (i >= sliders.size) {
                         r.clearMorphOverrides()
                         say("${name()} sliders: ${results.size} of ${sliders.size} change the picture (flicker $noise px)")
-                        say("No visible change: ${sliders - results.toSet()} (Mouth_Close and Mouth_Seal_Corrective are meant to do nothing on M5)")
+                        say("No visible change: ${sliders - results.toSet()} (Mouth_Close and Mouth_Seal_Corrective are meant to do nothing on M5 and M6)")
                         return
                     }
                     r.triggerMorphExpression(mapOf(i to 1f), HOLD_MS)
@@ -290,7 +284,7 @@ class M5LabActivity : ComponentActivity() {
     }
 
     private fun grab(): IntArray? {
-        val b = view?.getBitmap(330, 304) ?: return null
+        val b = view?.getBitmap(GRAB_W, GRAB_H) ?: return null
         return IntArray(b.width * b.height).also { b.getPixels(it, 0, b.width, 0, 0, b.width, b.height); b.recycle() }
     }
 

@@ -26,8 +26,8 @@ android {
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
             }
         }
-        // Isolated test of the new M5 character. Installs next to the normal app (own application id).
-        // app/src/m5test only adds the M5 Test Lab screen and its own copy of the character to this build.
+        // Test build with the "M5 Test Lab" screen. Installs next to the normal app (own application id).
+        // app/src/m5test only adds that screen; the characters are the ones from app/src/main/assets.
         create("m5test") {
             initWith(getByName("debug"))
             applicationIdSuffix = ".m5test"

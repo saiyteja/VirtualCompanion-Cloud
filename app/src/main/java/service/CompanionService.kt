@@ -55,15 +55,16 @@ class CompanionService : Service() {
         const val CHANNEL_ID = "virtual_companion_channel"
         const val NOTIFICATION_ID = 1001
 
-        enum class ActiveModel { CORGI, ORANGE_V6, ORANGE_V12, ORANGE_M5 }
+        enum class ActiveModel { CORGI, ORANGE_V6, ORANGE_V12, ORANGE_M5, ORANGE_M6 }
 
         // Change this single line to switch between models anytime
-        private val ACTIVE_MODEL = ActiveModel.ORANGE_M5
+        private val ACTIVE_MODEL = ActiveModel.ORANGE_M6
 
         private const val CORGI_MODEL_FILE = "companion_dog.glb"
         private const val ORANGE_V6_MODEL_FILE = "orange-creature-mobile-preview-v6.glb"
         private const val ORANGE_V12_MODEL_FILE = "orange-creature-mobile-preview-v12.glb"
         private const val ORANGE_M5_MODEL_FILE = "orange-creature-m5.glb"
+        private const val ORANGE_M6_MODEL_FILE = "orange-creature-m6.glb"
         private const val ORANGE_DEFAULT_CLIP = "Gentle_Idle"
         private const val CORGI_DEFAULT_CLIP = "idle"
 
@@ -73,6 +74,7 @@ class CompanionService : Service() {
                 ActiveModel.ORANGE_V6 -> ORANGE_V6_MODEL_FILE
                 ActiveModel.ORANGE_V12 -> ORANGE_V12_MODEL_FILE
                 ActiveModel.ORANGE_M5 -> ORANGE_M5_MODEL_FILE
+                ActiveModel.ORANGE_M6 -> ORANGE_M6_MODEL_FILE
             }
 
         private val ACTIVE_DEFAULT_CLIP: String
@@ -81,9 +83,10 @@ class CompanionService : Service() {
         private val IS_ORANGE_CREATURE: Boolean
             get() = ACTIVE_MODEL != ActiveModel.CORGI
 
-        // M5 uses the same clip names and the same first 13 morph targets as v12
+        // M5 and M6 use the same clip names and the same first 13 morph targets as v12
         private val IS_ORANGE_V12: Boolean
-            get() = ACTIVE_MODEL == ActiveModel.ORANGE_V12 || ACTIVE_MODEL == ActiveModel.ORANGE_M5
+            get() = ACTIVE_MODEL == ActiveModel.ORANGE_V12 || ACTIVE_MODEL == ActiveModel.ORANGE_M5 ||
+                    ACTIVE_MODEL == ActiveModel.ORANGE_M6
 
         // v12 Morph target indices (verified from GLB extras.targetNames)
         private const val MORPH_EYE_WIDE = 0
