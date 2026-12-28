@@ -39,7 +39,9 @@ class FilamentRenderer(
     private val defaultAnimationName: String = "idle",
     private val normalViewportHeightRatio: Float = 1.0f,
     private val keepMouthClosedByDefault: Boolean = false,
-    private val clipBlendSec: Float = 0f
+    private val clipBlendSec: Float = 0f,
+    /** Gives a joint its share of the blend time (0 = change at once). Set = changes of clip run out softly, see [InertialPose]. */
+    private val jointBlend: ((String) -> Float)? = null
 ) {
     private val choreographer = Choreographer.getInstance()
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -72,6 +74,26 @@ class FilamentRenderer(
     private var previousAnimTimeSec: Float = 0f
     private var activeAnimTimeSec: Float = 0f
     private var activeBlendSec: Float = clipBlendSec
+
+    /** Called at the start of every drawn frame, before the pose is set, with the time since the last one. */
+    var onFrame: ((dtSec: Float) -> Unit)? = null
+
+    /** Seconds since the start of the body clip, given from outside. NaN = the renderer counts by itself. */
+    var clipTimeSec: Float = Float.NaN
+
+    /** Upper limit for drawn frames per second; 0 = every frame of the screen. */
+    var maxFps: Int = 0
+    private var lastDrawnNanos = 0L
+
+    private var joints = IntArray(0)
+    private var jointShare = FloatArray(0)
+    private var faceShare = FloatArray(0)
+    private var inertia: InertialPose? = null
+    private var pose = FloatArray(0)
+    private var poseSoon = FloatArray(0)
+    private var bodyChanged = false
+    private var faceChanged = false
+    private val jointMatrix = FloatArray(16)
 
     /** Name of the body clip that is playing now. */
     val currentClipName: String
@@ -202,10 +224,15 @@ class FilamentRenderer(
             choreographer.postFrameCallback(this)
 
             try {
-                if (uiHelper.isReadyToRender) {
+                if (uiHelper.isReadyToRender && isFrameDue(frameTimeNanos)) {
                     if (!loggedFirstFrame) {
                         loggedFirstFrame = true
                         Log.d(TAG, "[DIAG] ($modelFileName) First frame ready (swapChain=${swapChain != null})")
+                    }
+                    onFrame?.let {
+                        val dt = if (lastFrameTimeNanos == 0L) 0.016f
+                        else ((frameTimeNanos - lastFrameTimeNanos) / 1_000_000_000.0).toFloat().coerceIn(0f, 0.05f)
+                        it(dt)
                     }
                     updateSkeletalAnimation(frameTimeNanos)
                     updateCharacterOrientation()
@@ -278,8 +305,73 @@ class FilamentRenderer(
         loadGlbFromAssets(modelFileName)
     }
 
+    private fun isFrameDue(now: Long): Boolean {
+        // a quarter of a frame early is fine, so that 60 on a 60 Hz screen never drops one
+        if (maxFps > 0 && now - lastDrawnNanos < 750_000_000L / maxFps) return false
+        lastDrawnNanos = now
+        return true
+    }
+
     fun isAttackAnimationActive(): Boolean = isAttackPlaying
 
+    /** Shows or hides a node that no clip moves. */
+    fun setNodeVisible(name: String, visible: Boolean) {
+        val tm = engine.transformManager
+        val instance = tm.getInstance(asset?.getFirstEntityByName(name) ?: 0)
+        if (instance == 0) return
+        tm.getTransform(instance, jointMatrix)
+        val size = if (visible) 1f else 1e-4f
+        for (column in 0..2) for (row in 0..2) jointMatrix[column * 4 + row] = if (row == column) size else 0f
+        tm.setTransform(instance, jointMatrix)
+    }
+
+    private fun prepareInertia(loadedAsset: FilamentAsset) {
+        val share = jointBlend ?: return
+        val all = loadedAsset.instance?.takeIf { it.skinCount > 0 }?.getJointsAt(0) ?: return
+        joints = all.filter { share(loadedAsset.getName(it) ?: "") > 0f }.toIntArray()
+        jointShare = FloatArray(joints.size) { share(loadedAsset.getName(joints[it]) ?: "") }
+        // joints with a small share are the face; it also changes when a face is laid over the clip
+        faceShare = FloatArray(joints.size) { if (jointShare[it] < 1f) jointShare[it] else -1f }
+        pose = FloatArray(joints.size * InertialPose.STRIDE)
+        poseSoon = FloatArray(joints.size * InertialPose.STRIDE)
+        inertia = InertialPose(joints.size)
+    }
+
+    private fun readPose(into: FloatArray) {
+        val tm = engine.transformManager
+        for (i in joints.indices) {
+            tm.getTransform(tm.getInstance(joints[i]), jointMatrix)
+            PoseMath.read(jointMatrix, into, i * InertialPose.STRIDE)
+        }
+    }
+
+    private fun applyInertia(anim: Animator, bodySec: Float, faceSec: Float, dtSec: Float) {
+        val soft = inertia ?: return
+        if (bodyChanged || faceChanged) {
+            val step = 1f / 60f
+            anim.applyAnimation(activeAnimIndex, (bodySec + step).coerceAtMost((activeAnimDurationSec - 0.001f).coerceAtLeast(0f)))
+            if (activeMouthClipIndex >= 0) anim.applyAnimation(activeMouthClipIndex, faceSec)
+            readPose(poseSoon)
+            anim.applyAnimation(activeAnimIndex, bodySec)
+            if (activeMouthClipIndex >= 0) anim.applyAnimation(activeMouthClipIndex, faceSec)
+            readPose(pose)
+            val whole = bodyChanged
+            soft.change(pose, poseSoon, step) { if (whole) jointShare[it] * activeBlendSec else faceShare[it] * clipBlendSec }
+            bodyChanged = false
+            faceChanged = false
+        } else {
+            readPose(pose)
+        }
+        soft.apply(pose, dtSec)
+        if (!soft.isActive) return
+        val tm = engine.transformManager
+        tm.openLocalTransformTransaction()
+        for (i in joints.indices) {
+            PoseMath.write(pose, i * InertialPose.STRIDE, jointMatrix)
+            tm.setTransform(tm.getInstance(joints[i]), jointMatrix)
+        }
+        tm.commitLocalTransformTransaction()
+    }
     fun getMorphTargetCount(): Int = morphTargetCount
 
     fun hasAnimationClip(name: String): Boolean {
@@ -311,17 +403,17 @@ class FilamentRenderer(
         }
     }
 
-    fun playAnimation(name: String, loop: Boolean = true, blendSec: Float = clipBlendSec): Boolean {
+    fun playAnimation(name: String, loop: Boolean = true, blendSec: Float = clipBlendSec, restart: Boolean = false): Boolean {
         val anim = animator ?: return false
         val foundIndex = (0 until anim.animationCount).firstOrNull { anim.getAnimationName(it) == name } ?: -1
         if (foundIndex == -1) {
             Log.w(TAG, "[DIAG] ($modelFileName) Clip not found: '$name'")
             return false
         }
-        if (foundIndex == activeAnimIndex && loop && activeAnimLoop) return true
-
+        if (!restart && foundIndex == activeAnimIndex && loop && activeAnimLoop) return true
         activeBlendSec = blendSec
-        previousAnimIndex = if (blendSec > 0f) activeAnimIndex else -1
+        bodyChanged = true
+        previousAnimIndex = if (blendSec > 0f && inertia == null) activeAnimIndex else -1
         previousAnimTimeSec = activeAnimTimeSec
         activeAnimIndex = foundIndex
         activeAnimName = name
@@ -350,6 +442,7 @@ class FilamentRenderer(
         activeMouthClipName = name
         activeMouthClipDurationSec = anim.getAnimationDuration(foundIndex).coerceAtLeast(0f)
         mouthClipStartTimeNanos = 0L
+        faceChanged = true
 
         val runnable = Runnable { clearMouthClip() }
         clearMouthClipRunnable = runnable
@@ -362,6 +455,7 @@ class FilamentRenderer(
     fun clearMouthClip() {
         clearMouthClipRunnable?.let { mainHandler.removeCallbacks(it) }
         clearMouthClipRunnable = null
+        if (activeMouthClipIndex >= 0) faceChanged = true
         activeMouthClipIndex = -1
         activeMouthClipName = ""
         activeMouthClipDurationSec = 0f
@@ -645,7 +739,8 @@ class FilamentRenderer(
         // 1. Primary body animation (Gentle_Idle / idle / walk / attack)
         if (activeAnimIndex in 0 until anim.animationCount) {
             if (animStartTimeNanos == 0L) animStartTimeNanos = frameTimeNanos
-            val elapsedSec = ((frameTimeNanos - animStartTimeNanos) / 1_000_000_000.0).toFloat()
+            val elapsedSec = if (!clipTimeSec.isNaN()) clipTimeSec
+            else ((frameTimeNanos - animStartTimeNanos) / 1_000_000_000.0).toFloat()
             val timeSec = if (activeAnimDurationSec <= 0f) 0f
             else if (activeAnimLoop) elapsedSec % activeAnimDurationSec
             else {
@@ -669,13 +764,17 @@ class FilamentRenderer(
         }
 
         // 2. Layered mouth / viseme clip
+        var faceSec = 0f
         if (activeMouthClipIndex in 0 until anim.animationCount) {
             if (mouthClipStartTimeNanos == 0L) mouthClipStartTimeNanos = frameTimeNanos
             val elapsedMouthSec = ((frameTimeNanos - mouthClipStartTimeNanos) / 1_000_000_000.0).toFloat()
             val mouthTimeSec = if (activeMouthClipDurationSec <= 0f) 0f
             else elapsedMouthSec % activeMouthClipDurationSec
             anim.applyAnimation(activeMouthClipIndex, mouthTimeSec)
+            faceSec = mouthTimeSec
         }
+
+        applyInertia(anim, activeAnimTimeSec, faceSec, dtSec)
 
         // 3. Procedural walk & climb offsets (spine is layered on top of live Gentle_Idle transform)
         applyProceduralMotion(dtSec)
@@ -836,6 +935,7 @@ class FilamentRenderer(
             asset = loadedAsset
 
             captureProceduralBoneRestPoses(loadedAsset)
+            prepareInertia(loadedAsset)
             inspectMorphTargets(loadedAsset)
             animator = loadedAsset.instance?.animator
             logAvailableAnimations(animator)

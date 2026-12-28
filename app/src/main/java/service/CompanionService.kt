@@ -11,8 +11,11 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
+import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.Typeface
@@ -95,7 +98,6 @@ class CompanionService : Service() {
         // The blue monkey has its own movement class, its faces are clips, and it always looks at the viewer
         private val IS_BLUE_MONKEY: Boolean
             get() = ACTIVE_MODEL == ActiveModel.BLUE_MONKEY
-        private const val MONKEY_TICK_MS = 16L
 
         // M5, M6 and M7 use the same clip names and the same first 13 morph targets as v12
         private val IS_ORANGE_V12: Boolean
@@ -181,16 +183,13 @@ class CompanionService : Service() {
     private val monkey: MonkeyMovementController?
         get() = movementController as? MonkeyMovementController
     private var monkeySounds: MonkeySounds? = null
+    private var monkeyCompanion: MonkeyCompanion? = null
+
+    // Nothing is drawn while the screen is off
+    private var screenReceiver: BroadcastReceiver? = null
 
     /** Clip for moments in which the character does not move by itself. */
-    private fun restingClip(): String {
-        val m = monkey ?: return ACTIVE_DEFAULT_CLIP
-        return when {
-            isFallingToSleep -> "Drop"
-            isSleeping -> "Sleep"
-            else -> m.restingClip
-        }
-    }
+    private fun restingClip(): String = monkey?.clip ?: ACTIVE_DEFAULT_CLIP
 
     private fun playRestingClip(): Boolean =
         filamentRenderer?.playAnimation(restingClip(), loop = true) ?: false
@@ -276,7 +275,6 @@ class CompanionService : Service() {
                     val density = resources.displayMetrics.density
                     val bounds = getUsableScreenBounds(wm, params.width, params.height)
 
-                    monkey?.windowHeightPx = params.height.toFloat()
                     val moved = movementController.update(dtMs, density, bounds)
                     syncAnimationWithMovementState()
 
@@ -292,14 +290,7 @@ class CompanionService : Service() {
                 }
             }
 
-            if (menuView != null && !isCharacterAnimating) {
-                monkey?.let {
-                    it.pause()
-                    playRestingClip()
-                }
-            }
-
-            mainHandler.postDelayed(this, if (IS_BLUE_MONKEY) MONKEY_TICK_MS else MOVE_TICK_MS)
+            mainHandler.postDelayed(this, MOVE_TICK_MS)
         }
     }
 
@@ -396,13 +387,26 @@ class CompanionService : Service() {
                 defaultAnimationName = ACTIVE_DEFAULT_CLIP,
                 normalViewportHeightRatio = NORMAL_HEIGHT_RATIO,
                 keepMouthClosedByDefault = IS_ORANGE_V12 && !HAS_MOVEMENT_CLIPS,
-                clipBlendSec = if (HAS_MOVEMENT_CLIPS || IS_BLUE_MONKEY) CLIP_BLEND_SEC else 0f
+                clipBlendSec = if (HAS_MOVEMENT_CLIPS || IS_BLUE_MONKEY) CLIP_BLEND_SEC else 0f,
+                jointBlend = if (IS_BLUE_MONKEY) MonkeyCompanion::jointBlend else null
             )
             filamentRenderer = renderer
-            if (IS_BLUE_MONKEY) monkeySounds = MonkeySounds(this)
 
+            monkey?.let { controller ->
+                // walks in from outside the screen
+                params.x = -params.width
+                val sounds = MonkeySounds(this)
+                monkeySounds = sounds
+                val companion = MonkeyCompanion(
+                    this, wm, textureView, params, renderer, controller, sounds,
+                    screen = { monkeyScreen(wm, params) }, isMenuOpen = { menuView != null }
+                )
+                monkeyCompanion = companion
+                companion.attach()
+                renderer.onFrame = companion::onFrame
+            }
             movementController.initialize(params.x.toFloat(), params.y.toFloat())
-            syncAnimationWithMovementState()
+            if (!IS_BLUE_MONKEY) syncAnimationWithMovementState()
 
             val touchSlop = ViewConfiguration.get(this).scaledTouchSlop
             var initialX = 0
@@ -436,7 +440,7 @@ class CompanionService : Service() {
                             params.x = params.x.coerceIn(updatedBounds.minX, updatedBounds.maxX)
                             params.y = params.y.coerceIn(updatedBounds.minY, updatedBounds.maxY)
                             movementController.syncPosition(params.x.toFloat(), params.y.toFloat())
-
+                            monkeyCompanion?.onResized()
                             wm.updateViewLayout(textureView, params)
                         }
                         return true
@@ -451,7 +455,14 @@ class CompanionService : Service() {
             val gestureDetector = GestureDetector(
                 this,
                 object : GestureDetector.SimpleOnGestureListener() {
+                    // the monkey answers at once, without waiting for a possible second tap
+                    override fun onSingleTapUp(e: MotionEvent): Boolean {
+                        monkeyCompanion?.onTap()
+                        return true
+                    }
+
                     override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
+                        if (IS_BLUE_MONKEY) return true
                         if (isSleeping || isFallingToSleep) {
                             wakeUp(resumeMovement = true)
                             Toast.makeText(this@CompanionService, "Yawn! Awake 😊", Toast.LENGTH_SHORT).show()
@@ -464,6 +475,10 @@ class CompanionService : Service() {
                     }
 
                     override fun onDoubleTap(e: MotionEvent): Boolean {
+                        monkeyCompanion?.let {
+                            it.onDoubleTap()
+                            return true
+                        }
                         if (isSleeping || isFallingToSleep) {
                             wakeUp(resumeMovement = true)
                         }
@@ -476,7 +491,7 @@ class CompanionService : Service() {
                     override fun onLongPress(e: MotionEvent) {
                         if (!isCharacterAnimating) {
                             isDragging = false
-                            if (isSleeping || isFallingToSleep) {
+                            if (IS_BLUE_MONKEY || isSleeping || isFallingToSleep) {
                                 showInteractionMenu(wm, params, params.width, params.height)
                             } else {
                                 playLongPressSequence(wm, textureView, params, params.width, params.height)
@@ -513,9 +528,12 @@ class CompanionService : Service() {
 
                             if (!isDragging && (abs(deltaX) > touchSlop || abs(deltaY) > touchSlop)) {
                                 isDragging = true
-                                monkey?.let {
-                                    it.onHeld()
-                                    syncAnimationWithMovementState()
+                                monkeyCompanion?.let {
+                                    dismissInteractionMenu("drag")
+                                    // it may have walked on since the finger came down
+                                    initialX = params.x - deltaX.toInt()
+                                    initialY = params.y - deltaY.toInt()
+                                    it.onDragStart()
                                 }
                             }
 
@@ -548,8 +566,10 @@ class CompanionService : Service() {
                             dismissFeedMode()
                             if (isSleeping || isFallingToSleep) wakeUp(resumeMovement = false)
                             isManualIdleActive = false
-                            movementController.resetToIdleAfterDrag(params.x.toFloat(), params.y.toFloat())
-                            syncAnimationWithMovementState()
+                            monkeyCompanion?.onDragEnd() ?: run {
+                                movementController.resetToIdleAfterDrag(params.x.toFloat(), params.y.toFloat())
+                                syncAnimationWithMovementState()
+                            }
                         }
                     }
                 }
@@ -560,7 +580,7 @@ class CompanionService : Service() {
             overlayView = textureView
 
             renderer.start()
-            startMovementLoop()
+            if (IS_BLUE_MONKEY) pauseWhileScreenIsOff() else startMovementLoop()
         } catch (e: Exception) {
             Log.e(TAG, "Failed to create floating character overlay", e)
             removeFloatingCharacter()
@@ -751,12 +771,7 @@ class CompanionService : Service() {
         val renderer = filamentRenderer ?: return
         if (renderer.isAttackAnimationActive()) return
 
-        monkey?.let {
-            if (renderer.currentClipName != it.clip) {
-                renderer.playAnimation(it.clip, it.stage.loop, it.stage.blendSec)
-            }
-            return
-        }
+        if (IS_BLUE_MONKEY) return
 
         if (HAS_MOVEMENT_CLIPS) {
             val clip = when (val state = movementController.currentState) {
@@ -1559,6 +1574,8 @@ class CompanionService : Service() {
         val container = FrameLayout(this).apply {
             clipChildren = false
             clipToPadding = false
+            // room for the shadow of the card
+            if (IS_BLUE_MONKEY) (14 * density).toInt().let { setPadding(it, it, it, it) }
         }
 
         val menuLayout = LinearLayout(this).apply {
@@ -1567,9 +1584,15 @@ class CompanionService : Service() {
             val padV = (10 * density).toInt()
             setPadding(padH, padV, padH, padV)
             background = GradientDrawable().apply {
-                setColor(Color.parseColor("#F01E1E24"))
-                cornerRadius = 18 * density
-                setStroke((1 * density).toInt(), Color.parseColor("#33FFFFFF"))
+                if (IS_BLUE_MONKEY) {
+                    // the same card as the monkey's bubble
+                    setColor(if (isNightMode) 0xFF2C2C2E.toInt() else Color.WHITE)
+                    cornerRadius = 26 * density
+                } else {
+                    setColor(Color.parseColor("#F01E1E24"))
+                    cornerRadius = 18 * density
+                    setStroke((1 * density).toInt(), Color.parseColor("#33FFFFFF"))
+                }
             }
             elevation = 10 * density
             alpha = 0f
@@ -1600,10 +1623,13 @@ class CompanionService : Service() {
 
         options.forEach { label ->
             val itemView = TextView(this).apply {
-                text = label
+                text = if (IS_BLUE_MONKEY && label == "▶ Idle") "✋ Stay here" else label
                 textSize = 15f
+                if (IS_BLUE_MONKEY) typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
                 setTextColor(
                     when {
+                        IS_BLUE_MONKEY && label == "Hide" -> 0xFFFF453A.toInt()
+                        IS_BLUE_MONKEY -> if (isNightMode) 0xFFF2F2F7.toInt() else 0xFF1C1C1E.toInt()
                         label == "Hide" -> Color.parseColor("#FF8A80")
                         label.startsWith("▶") -> Color.parseColor("#80D8FF")
                         label == "😊 Expressions" -> Color.parseColor("#FFD180")
@@ -1714,6 +1740,7 @@ class CompanionService : Service() {
 
     private fun handleMenuSelection(option: String) {
         Log.d(TAG, "Menu option selected: $option")
+        if (IS_BLUE_MONKEY && handleMonkeyMenu(option)) return
         when (option) {
             "❤️ Love" -> playLoveAnimation()
             "🍎 Feed" -> startFeedMode()
@@ -1756,6 +1783,48 @@ class CompanionService : Service() {
         }
     }
 
+    /** Returns false for the options that work the same for every character. */
+    private fun handleMonkeyMenu(option: String): Boolean {
+        val m = monkey ?: return false
+        when (option) {
+            "❤️ Love" -> m.love()
+            "🍎 Feed" -> monkeyCompanion?.askForFood()
+            "😴 Sleep" -> m.sleep()
+            "🎮 Play" -> m.play()
+            "▶ Idle" -> m.stay()
+            else -> return false
+        }
+        return true
+    }
+
+    private val isNightMode: Boolean
+        get() = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+
+    private fun monkeyScreen(wm: WindowManager, params: WindowManager.LayoutParams): MonkeyCompanion.Screen {
+        val bounds = getUsableScreenBounds(wm, params.width, params.height)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val metrics = wm.currentWindowMetrics
+            val top = metrics.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.systemBars()).top
+            return MonkeyCompanion.Screen(metrics.bounds.width(), metrics.bounds.height(), top, bounds)
+        }
+        @Suppress("DEPRECATION")
+        val dm = DisplayMetrics().also { wm.defaultDisplay.getMetrics(it) }
+        return MonkeyCompanion.Screen(dm.widthPixels, dm.heightPixels, 0, bounds)
+    }
+
+    private fun pauseWhileScreenIsOff() {
+        if (screenReceiver != null) return
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                if (intent.action == Intent.ACTION_SCREEN_OFF) filamentRenderer?.stop()
+                else filamentRenderer?.start()
+            }
+        }
+        // both are system messages that no other app can send
+        registerReceiver(receiver, IntentFilter(Intent.ACTION_SCREEN_OFF).apply { addAction(Intent.ACTION_SCREEN_ON) })
+        screenReceiver = receiver
+    }
+
     private fun dismissInteractionMenu(reason: String) {
         menuAnimator?.cancel()
         menuAnimator = null
@@ -1766,7 +1835,10 @@ class CompanionService : Service() {
                 Log.e(TAG, "Failed to remove interaction menu", e)
             }
         }
-        menuView = null
+        if (menuView != null) {
+            menuView = null
+            monkeyCompanion?.onMenuClosed()
+        }
     }
 
     private fun getUsableScreenBounds(
@@ -1847,6 +1919,11 @@ class CompanionService : Service() {
             }
         }
         activeEffectViews.clear()
+
+        screenReceiver?.let { unregisterReceiver(it) }
+        screenReceiver = null
+        monkeyCompanion?.detach()
+        monkeyCompanion = null
 
         filamentRenderer?.destroy()
         filamentRenderer = null

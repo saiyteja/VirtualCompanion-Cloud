@@ -13,7 +13,18 @@ enum class MonkeySound(val file: String, val volume: Float) {
     GIGGLE("giggle", 0.25f),
     BONK("bonk", 0.45f),
     WHISTLE("whistle", 0.20f),
-    THUD("thud", 0.70f)
+    THUD("thud", 0.70f),
+    LAND("land", 0.35f),
+    HELLO("hello", 0.22f),
+    TAP("tap", 0.25f),
+    POP("pop", 0.35f),
+    MUNCH("munch", 0.40f),
+    CHEW("chew", 0.22f),
+    YUM("yum", 0.28f),
+    WHOOSH("whoosh", 0.25f),
+    TADA("tada", 0.32f),
+    YAWN("yawn", 0.25f),
+    SNORE("snore", 0.12f)
 }
 
 /** Plays the sounds. Stays quiet while the phone is on silent or vibrate and while music or a video plays. */
