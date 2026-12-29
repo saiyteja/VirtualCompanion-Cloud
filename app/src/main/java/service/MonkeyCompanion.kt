@@ -21,7 +21,8 @@ class MonkeyCompanion(
     private val monkey: MonkeyMovementController,
     private val sounds: MonkeySounds,
     private val screen: () -> Screen,
-    private val isMenuOpen: () -> Boolean
+    private val isMenuOpen: () -> Boolean,
+    private val isMusicPlaying: () -> Boolean
 ) : MonkeyBubble.Listener {
 
     /** Size of the screen, height of the status bar and the places the monkey window may take. */
@@ -29,10 +30,14 @@ class MonkeyCompanion(
 
     companion object {
         private const val TAG = "MonkeyCompanion"
+
+        /** Part of blue-monkey.glb that carries the headphones; no clip changes it. */
+        private const val PHONES = "phones_on"
         private const val SCREEN_CHECK_SEC = 0.5f
 
         /** The crown is this much lower while the monkey sits, as a share of the window height. */
         private const val SEATED_LOWER = 0.13f
+        private const val LYING_LOWER = 0.27f
 
         /** The picture stays this long after the catch, until the food in the hands has surely reached the screen. */
         private const val HAND_OVER_SEC = 0.05f
@@ -41,7 +46,7 @@ class MonkeyCompanion(
         fun jointBlend(name: String): Float = when {
             name.startsWith("eye") || name.startsWith("brow") || name.startsWith("mouth") -> 0.4f
             name.startsWith("star") || name.startsWith("dust") || name.startsWith("line") ||
-                    name.startsWith("bite") || name.startsWith("crumb") ||
+                    name.startsWith("phones") || name.startsWith("spark") || name.startsWith("bite") || name.startsWith("crumb") ||
                     MonkeyFood.entries.any { name.startsWith(it.file) } -> 0f
             else -> 1f
         }
@@ -60,6 +65,7 @@ class MonkeyCompanion(
     private var stageTime = 0f
     private var wantsFoodList = false
     private var dismissedAt = 0L
+    private var showsPhones: Boolean? = null
 
     /** Must be called before the monkey's own window is added, because the sky belongs behind it. */
     fun attach() = sky.attach(place.width, place.height)
@@ -76,6 +82,9 @@ class MonkeyCompanion(
     fun onShown() {
         refreshScreen()
         flight.setVisible(true)
+        monkey.windowHeightPx = params.height.toFloat()
+        monkey.music.isPlaying = isMusicPlaying()
+        monkey.onSeenAgain(place.bounds)
     }
 
     fun detach() {
@@ -90,6 +99,7 @@ class MonkeyCompanion(
     fun onFrame(dt: Float) {
         screenAge += dt
         if (screenAge > SCREEN_CHECK_SEC) refreshScreen()
+        monkey.music.isPlaying = isMusicPlaying()
         monkey.windowHeightPx = params.height.toFloat()
         if (isMenuOpen() && !monkey.isWaiting && !monkey.isAsleep) monkey.waitForUser()
         if (wantsFoodList && monkey.isCalm) openBubble(foodsAtOnce = true)
@@ -105,9 +115,15 @@ class MonkeyCompanion(
                 MonkeyMovementController.Stage.ASLEEP, MonkeyMovementController.Stage.DOZE -> 30
                 MonkeyMovementController.Stage.IDLE, MonkeyMovementController.Stage.CURIOUS,
                 MonkeyMovementController.Stage.HOPE, MonkeyMovementController.Stage.CLING,
-                MonkeyMovementController.Stage.SIT -> 60
+                MonkeyMovementController.Stage.SIT, MonkeyMovementController.Stage.MUSIC_WAIT,
+                MonkeyMovementController.Stage.CHILL, MonkeyMovementController.Stage.CHILL_PEEK,
+                MonkeyMovementController.Stage.CHILL_WAIT -> 60
                 else -> 0
             }
+        }
+        if (showsPhones != monkey.wearsPhones) {
+            showsPhones = monkey.wearsPhones
+            renderer.setNodeVisible(PHONES, monkey.wearsPhones)
         }
         renderer.clipTimeSec = monkey.clipTime
         if (monkey.stage != MonkeyMovementController.Stage.HELD) moveWindow()
@@ -249,8 +265,9 @@ class MonkeyCompanion(
         if (!monkey.waitForUser(hoping = foodsAtOnce)) return
         refreshScreen()
         val h = params.height
+        val crown = 0.10f + if (monkey.isLying) LYING_LOWER else if (monkey.isSeated) SEATED_LOWER else 0f
         bubble.open(
-            params.x + params.width / 2f, params.y + h * (if (monkey.isSeated) 0.10f + SEATED_LOWER else 0.10f),
+            params.x + params.width / 2f, params.y + h * crown,
             params.y + h * 0.97f,
             place.width, place.topInset, foodsAtOnce
         )

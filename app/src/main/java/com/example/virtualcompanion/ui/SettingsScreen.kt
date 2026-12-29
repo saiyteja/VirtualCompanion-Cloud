@@ -46,6 +46,7 @@ import com.example.virtualcompanion.ui.theme.VirtualCompanionTheme
 data class SettingsState(
     val isRunning: Boolean,
     val sounds: Boolean,
+    val dances: Boolean,
     val place: CompanionPlace,
     val mayDisplayOverApps: Boolean,
     val hasUsageAccess: Boolean
@@ -56,6 +57,7 @@ fun SettingsScreen(
     state: SettingsState,
     onRunningChange: (Boolean) -> Unit,
     onSoundsChange: (Boolean) -> Unit,
+    onDancesChange: (Boolean) -> Unit,
     onPlaceChange: (CompanionPlace) -> Unit,
     onOpenOverlaySettings: () -> Unit,
     onOpenUsageSettings: () -> Unit
@@ -94,9 +96,9 @@ fun SettingsScreen(
 
         Group {
             SwitchRow(R.string.show_companion, R.string.show_companion_hint, state.isRunning, onRunningChange)
-            HorizontalDivider(
-                Modifier.padding(start = 16.dp), color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f)
-            )
+            Line()
+            SwitchRow(R.string.dances, R.string.dances_hint, state.dances, onDancesChange)
+            Line()
             SwitchRow(R.string.sounds, R.string.sounds_hint, state.sounds, onSoundsChange)
         }
 
@@ -121,9 +123,7 @@ fun SettingsScreen(
         )
         Group(Modifier.selectableGroup()) {
             PlaceRow(CompanionPlace.EVERYWHERE, state.place, onPlaceChange)
-            HorizontalDivider(
-                Modifier.padding(start = 16.dp), color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f)
-            )
+            Line()
             PlaceRow(CompanionPlace.HOME_SCREEN, state.place, onPlaceChange)
         }
 
@@ -151,6 +151,12 @@ private fun Group(modifier: Modifier = Modifier, content: @Composable ColumnScop
         Column(modifier, content = content)
     }
 }
+
+/** Between two rows of a [Group]. */
+@Composable
+private fun Line() = HorizontalDivider(
+    Modifier.padding(start = 16.dp), color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f)
+)
 
 @Composable
 private fun Labels(@StringRes title: Int, @StringRes hint: Int, modifier: Modifier = Modifier) {
@@ -223,5 +229,5 @@ private fun PermissionCard(@StringRes title: Int, @StringRes text: Int, @StringR
 @Preview
 @Composable
 private fun SettingsPreview() = VirtualCompanionTheme {
-    SettingsScreen(SettingsState(true, true, CompanionPlace.HOME_SCREEN, true, false), {}, {}, {}, {}, {})
+    SettingsScreen(SettingsState(true, true, true, CompanionPlace.HOME_SCREEN, true, false), {}, {}, {}, {}, {}, {})
 }

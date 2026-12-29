@@ -7,6 +7,8 @@
     <string name="settings_off">Your companion is taking a break</string>
     <string name="show_companion">Show companion</string>
     <string name="show_companion_hint">Only after you unlock your phone, never on the lock screen</string>
+    <string name="dances">Dance to music</string>
+    <string name="dances_hint">Headphones on and dance while music plays. It never uses the microphone</string>
     <string name="sounds">Sounds</string>
     <string name="sounds_hint">Always quiet when your phone is on silent or music plays</string>
     <string name="overlay_title">One permission is needed</string>

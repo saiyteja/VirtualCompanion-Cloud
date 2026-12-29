@@ -34,6 +34,7 @@ class MainActivity : ComponentActivity() {
     private val settings by lazy { CompanionSettings(this) }
     private var place by mutableStateOf(CompanionPlace.EVERYWHERE)
     private var sounds by mutableStateOf(true)
+    private var dances by mutableStateOf(true)
     private var mayDisplayOverApps by mutableStateOf(false)
     private var hasUsageAccess by mutableStateOf(false)
 
@@ -55,12 +56,16 @@ class MainActivity : ComponentActivity() {
             VirtualCompanionTheme {
                 SettingsScreen(
                     state = SettingsState(
-                        CompanionService.isRunning, sounds, place, mayDisplayOverApps, hasUsageAccess
+                        CompanionService.isRunning, sounds, dances, place, mayDisplayOverApps, hasUsageAccess
                     ),
                     onRunningChange = { if (it) switchOn() else switchOff() },
                     onSoundsChange = {
                         settings.sounds = it
                         sounds = it
+                    },
+                    onDancesChange = {
+                        settings.dancesToMusic = it
+                        dances = it
                     },
                     onPlaceChange = {
                         settings.place = it
@@ -78,6 +83,7 @@ class MainActivity : ComponentActivity() {
         // the user may come back from the Android settings
         place = settings.place
         sounds = settings.sounds
+        dances = settings.dancesToMusic
         mayDisplayOverApps = Settings.canDrawOverlays(this)
         hasUsageAccess = UsageAccess.isAllowed(this)
         if (startsAfterPermission) {
