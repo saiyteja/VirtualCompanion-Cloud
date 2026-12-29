@@ -47,6 +47,7 @@ data class SettingsState(
     val isRunning: Boolean,
     val sounds: Boolean,
     val dances: Boolean,
+    val greets: Boolean,
     val place: CompanionPlace,
     val mayDisplayOverApps: Boolean,
     val hasUsageAccess: Boolean
@@ -58,6 +59,7 @@ fun SettingsScreen(
     onRunningChange: (Boolean) -> Unit,
     onSoundsChange: (Boolean) -> Unit,
     onDancesChange: (Boolean) -> Unit,
+    onGreetsChange: (Boolean) -> Unit,
     onPlaceChange: (CompanionPlace) -> Unit,
     onOpenOverlaySettings: () -> Unit,
     onOpenUsageSettings: () -> Unit
@@ -96,6 +98,8 @@ fun SettingsScreen(
 
         Group {
             SwitchRow(R.string.show_companion, R.string.show_companion_hint, state.isRunning, onRunningChange)
+            Line()
+            SwitchRow(R.string.greets, R.string.greets_hint, state.greets, onGreetsChange)
             Line()
             SwitchRow(R.string.dances, R.string.dances_hint, state.dances, onDancesChange)
             Line()
@@ -229,5 +233,5 @@ private fun PermissionCard(@StringRes title: Int, @StringRes text: Int, @StringR
 @Preview
 @Composable
 private fun SettingsPreview() = VirtualCompanionTheme {
-    SettingsScreen(SettingsState(true, true, true, CompanionPlace.HOME_SCREEN, true, false), {}, {}, {}, {}, {}, {})
+    SettingsScreen(SettingsState(true, true, true, true, CompanionPlace.HOME_SCREEN, true, false), {}, {}, {}, {}, {}, {}, {})
 }

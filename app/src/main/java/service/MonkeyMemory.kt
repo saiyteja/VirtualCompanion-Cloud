@@ -8,6 +8,7 @@ internal class MonkeyMemory(context: Context) {
         const val KEY_ENERGY = "monkey_energy"
         const val KEY_MOOD = "monkey_mood"
         const val KEY_SAVED_AT = "monkey_saved_at"
+        const val KEY_MORNING = "monkey_morning"
     }
 
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -18,6 +19,11 @@ internal class MonkeyMemory(context: Context) {
         val awaySec = ((System.currentTimeMillis() - prefs.getLong(KEY_SAVED_AT, 0L)) / 1000f).coerceAtLeast(0f)
         brain.restore(prefs.getFloat(KEY_ENERGY, brain.energy), prefs.getFloat(KEY_MOOD, brain.mood), awaySec)
     }
+
+    /** The last day on which it woke up in front of the user, counted since 1970. */
+    var lastMorning: Long
+        get() = prefs.getLong(KEY_MORNING, 0L)
+        set(value) = prefs.edit().putLong(KEY_MORNING, value).apply()
 
     fun save(brain: MonkeyBrain) = prefs.edit()
         .putFloat(KEY_ENERGY, brain.energy)

@@ -2,6 +2,7 @@ package com.example.virtualcompanion.service
 
 import android.os.SystemClock
 import android.widget.Toast
+import java.time.LocalDate
 
 /** The blue monkey: connects touch and menu with [MonkeyMovementController] and [MonkeyCompanion]. */
 internal class MonkeyCharacter(
@@ -53,11 +54,14 @@ internal class MonkeyCharacter(
         movement.initialize(params.x.toFloat(), params.y.toFloat())
     }
 
-    override fun onShown() {
+    override fun onShown(awayMs: Long?) {
         if (hiddenAtMs > 0L) movement.brain.rest((SystemClock.elapsedRealtime() - hiddenAtMs) / 1000f)
         hiddenAtMs = 0L
         musicWatcher.start()
-        companion.onShown()
+        val today = LocalDate.now().toEpochDay()
+        val greeting = if (awayMs == null || !settings.greets) MonkeyGreeting.NONE
+        else MonkeyGreeting.after(awayMs, movement.brain.dayTime, hadMorning = memory.lastMorning == today)
+        if (companion.onShown(greeting) && greeting == MonkeyGreeting.MORNING) memory.lastMorning = today
     }
 
     override fun onHidden() {

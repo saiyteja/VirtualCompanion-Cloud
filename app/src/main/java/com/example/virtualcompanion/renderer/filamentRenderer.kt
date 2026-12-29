@@ -315,12 +315,15 @@ class FilamentRenderer(
     fun isAttackAnimationActive(): Boolean = isAttackPlaying
 
     /** Shows or hides a node that no clip moves. */
-    fun setNodeVisible(name: String, visible: Boolean) {
+    fun setNodeVisible(name: String, visible: Boolean) = setNodeSize(name, if (visible) 1f else 0f)
+
+    /** Changes the size of a node that no clip moves; 1 is its own size, 0 hides it. */
+    fun setNodeSize(name: String, share: Float) {
         val tm = engine.transformManager
         val instance = tm.getInstance(asset?.getFirstEntityByName(name) ?: 0)
         if (instance == 0) return
         tm.getTransform(instance, jointMatrix)
-        val size = if (visible) 1f else 1e-4f
+        val size = share.coerceAtLeast(1e-4f)
         for (column in 0..2) for (row in 0..2) jointMatrix[column * 4 + row] = if (row == column) size else 0f
         tm.setTransform(instance, jointMatrix)
     }

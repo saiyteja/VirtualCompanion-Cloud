@@ -33,6 +33,14 @@ class MonkeyCompanion(
 
         /** Part of blue-monkey.glb that carries the headphones; no clip changes it. */
         private const val PHONES = "phones_on"
+
+        /** The parts for the night, and the tuft of hair that has no room under the cap. */
+        private const val CAP = "cap_on"
+        private const val BLANKET = "blanket_on"
+        private const val HAIR = "hair_on"
+
+        /** If its sleep ends in the middle, cap and blanket shrink within this time. */
+        private const val UNDRESS_SEC = 0.28f
         private const val SCREEN_CHECK_SEC = 0.5f
 
         /** The crown is this much lower while the monkey sits, as a share of the window height. */
@@ -45,6 +53,7 @@ class MonkeyCompanion(
         /** Share of the change time for each joint: body 1, face a short moment, effects none. */
         fun jointBlend(name: String): Float = when {
             name.startsWith("eye") || name.startsWith("brow") || name.startsWith("mouth") -> 0.4f
+            name == "cap" || name == CAP || name == HAIR || name.startsWith("blanket") -> 0f
             name.startsWith("star") || name.startsWith("dust") || name.startsWith("line") ||
                     name.startsWith("phones") || name.startsWith("spark") || name.startsWith("bite") || name.startsWith("crumb") ||
                     MonkeyFood.entries.any { name.startsWith(it.file) } -> 0f
@@ -66,6 +75,9 @@ class MonkeyCompanion(
     private var wantsFoodList = false
     private var dismissedAt = 0L
     private var showsPhones: Boolean? = null
+    private var nightSize = -1f
+    private var showsHair: Boolean? = null
+    private var isFresh = false
 
     /** Must be called before the monkey's own window is added, because the sky belongs behind it. */
     fun attach() = sky.attach(place.width, place.height)
@@ -79,12 +91,14 @@ class MonkeyCompanion(
         sky.hide()
     }
 
-    fun onShown() {
+    /** Returns true if it gives the [greeting]. */
+    fun onShown(greeting: MonkeyGreeting): Boolean {
         refreshScreen()
         flight.setVisible(true)
         monkey.windowHeightPx = params.height.toFloat()
         monkey.music.isPlaying = isMusicPlaying()
-        monkey.onSeenAgain(place.bounds)
+        isFresh = true
+        return monkey.onSeenAgain(place.bounds, greeting)
     }
 
     fun detach() {
@@ -109,10 +123,12 @@ class MonkeyCompanion(
         if (started) {
             shownStage = monkey.stageCount
             stageTime = 0f
-            renderer.playAnimation(monkey.clip, monkey.stage.loop, monkey.stage.blendSec, restart = true)
+            // at the first sight after a while nothing has to change softly
+            renderer.playAnimation(monkey.clip, monkey.stage.loop, if (isFresh) 0f else monkey.stage.blendSec, restart = true)
             if (!monkey.isWaiting) bubble.close()
             renderer.maxFps = when (monkey.stage) {
                 MonkeyMovementController.Stage.ASLEEP, MonkeyMovementController.Stage.DOZE -> 30
+                MonkeyMovementController.Stage.SLEEP_EYE, MonkeyMovementController.Stage.SLEEP_TURN,
                 MonkeyMovementController.Stage.IDLE, MonkeyMovementController.Stage.CURIOUS,
                 MonkeyMovementController.Stage.HOPE, MonkeyMovementController.Stage.CLING,
                 MonkeyMovementController.Stage.SIT, MonkeyMovementController.Stage.MUSIC_WAIT,
@@ -121,6 +137,8 @@ class MonkeyCompanion(
                 else -> 0
             }
         }
+        isFresh = false
+        dressForNight(dt)
         if (showsPhones != monkey.wearsPhones) {
             showsPhones = monkey.wearsPhones
             renderer.setNodeVisible(PHONES, monkey.wearsPhones)
@@ -131,6 +149,21 @@ class MonkeyCompanion(
         stageTime = monkey.clipTime
         fly(dt)
         sky.step(dt)
+    }
+
+    private fun dressForNight(dt: Float) {
+        val size = if (monkey.isTucked) 1f else (nightSize - dt / UNDRESS_SEC).coerceAtLeast(0f)
+        if (size != nightSize) {
+            // the clip has already put them away when it ends by itself, so then this cannot be seen
+            nightSize = size
+            renderer.setNodeSize(CAP, size)
+            renderer.setNodeSize(BLANKET, size)
+        }
+        val hair = !monkey.hidesHair && (monkey.isTucked || size < 0.5f)
+        if (showsHair != hair) {
+            showsHair = hair
+            renderer.setNodeVisible(HAIR, hair)
+        }
     }
 
     private fun moveWindow() {
@@ -181,6 +214,8 @@ class MonkeyCompanion(
         when (stage) {
             MonkeyMovementController.Stage.LOVE ->
                 if (every(0.24f, 0.2f, 2.0f)) heart(middle, h)
+            MonkeyMovementController.Stage.JOY ->
+                if (every(0.24f, 0.9f, 3.4f)) heart(middle, h)
             MonkeyMovementController.Stage.EAT ->
                 if (every(0.17f, 3.6f, 4.6f)) heart(middle, h)
             MonkeyMovementController.Stage.CHEER ->
@@ -191,8 +226,12 @@ class MonkeyCompanion(
         }
         // a nap is the monkey's own idea, so the screen stays as bright as it is
         sky.setNight(
-            !monkey.isNapping && (stage == MonkeyMovementController.Stage.ASLEEP ||
-                    (stage == MonkeyMovementController.Stage.BEDTIME && now > 1.6f))
+            !monkey.isNapping && when (stage) {
+                MonkeyMovementController.Stage.ASLEEP, MonkeyMovementController.Stage.SLEEP_EYE,
+                MonkeyMovementController.Stage.SLEEP_TURN -> true
+                MonkeyMovementController.Stage.BEDTIME, MonkeyMovementController.Stage.NIGHT_DOWN -> now > 1.6f
+                else -> false
+            }
         )
     }
 
@@ -214,7 +253,7 @@ class MonkeyCompanion(
                 bubble.close()
                 monkey.goOn()
             }
-            monkey.isAsleep -> monkey.wakeUp()
+            monkey.isAsleep -> monkey.tapAsleep()
             monkey.isCalm -> openBubble()
             else -> {
                 renderer.playMouthClip("Face_Happy", 1200L)
