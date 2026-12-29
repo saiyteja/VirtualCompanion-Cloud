@@ -10,7 +10,7 @@ import android.os.HandlerThread
 import android.os.Looper
 import android.util.Log
 
-/** Finds out from the list of opened screens whether the home screen is in front. */
+/** Finds out from the list of opened screens whether the home screen, or a page that counts as one, is in front. */
 class FrontApp(private val homePackages: Set<String>) {
     private var latestMs = Long.MIN_VALUE
 
@@ -29,7 +29,7 @@ class FrontApp(private val homePackages: Set<String>) {
 /**
  * Tells whether the home screen is in front. Android has no message for that, so while it runs it reads the newest
  * entries of the usage list twice a second, away from the main thread. It looks for nothing but the home screen, and
- * nothing is saved.
+ * nothing is saved. The settings page of this app counts as home screen, so that the user sees the companion there.
  */
 internal class HomeScreenWatcher(private val context: Context, private val onChange: (isHome: Boolean) -> Unit) {
     private companion object {
@@ -58,7 +58,7 @@ internal class HomeScreenWatcher(private val context: Context, private val onCha
     private inner class Run : Runnable {
         private val thread = HandlerThread("HomeScreenWatcher")
         private lateinit var handler: Handler
-        private var front = FrontApp(findHomePackages())
+        private var front = createFrontApp()
         private val event = UsageEvents.Event()
         private var readUntilMs = 0L
         private var told: Boolean? = null
@@ -86,7 +86,7 @@ internal class HomeScreenWatcher(private val context: Context, private val onCha
             val now = System.currentTimeMillis()
             if (now < readUntilMs) {
                 // the clock of the phone was set back
-                front = FrontApp(findHomePackages())
+                front = createFrontApp()
                 readUntilMs = 0L
             }
             if (readUntilMs == 0L) {
@@ -113,6 +113,8 @@ internal class HomeScreenWatcher(private val context: Context, private val onCha
             }
         }
     }
+
+    private fun createFrontApp() = FrontApp(findHomePackages() + context.packageName)
 
     private fun findHomePackages(): Set<String> {
         val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
