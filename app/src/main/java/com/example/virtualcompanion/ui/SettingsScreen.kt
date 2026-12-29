@@ -45,6 +45,8 @@ import com.example.virtualcompanion.ui.theme.VirtualCompanionTheme
 /** What the settings page shows. */
 data class SettingsState(
     val isRunning: Boolean,
+    val sounds: Boolean,
+    val dances: Boolean,
     val place: CompanionPlace,
     val mayDisplayOverApps: Boolean,
     val hasUsageAccess: Boolean
@@ -54,6 +56,8 @@ data class SettingsState(
 fun SettingsScreen(
     state: SettingsState,
     onRunningChange: (Boolean) -> Unit,
+    onSoundsChange: (Boolean) -> Unit,
+    onDancesChange: (Boolean) -> Unit,
     onPlaceChange: (CompanionPlace) -> Unit,
     onOpenOverlaySettings: () -> Unit,
     onOpenUsageSettings: () -> Unit
@@ -91,16 +95,11 @@ fun SettingsScreen(
         )
 
         Group {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .toggleable(state.isRunning, role = Role.Switch, onValueChange = onRunningChange)
-                    .padding(horizontal = 16.dp, vertical = 14.dp)
-            ) {
-                Labels(R.string.show_companion, R.string.show_companion_hint, Modifier.weight(1f))
-                Switch(checked = state.isRunning, onCheckedChange = null, modifier = Modifier.padding(start = 12.dp))
-            }
+            SwitchRow(R.string.show_companion, R.string.show_companion_hint, state.isRunning, onRunningChange)
+            Line()
+            SwitchRow(R.string.dances, R.string.dances_hint, state.dances, onDancesChange)
+            Line()
+            SwitchRow(R.string.sounds, R.string.sounds_hint, state.sounds, onSoundsChange)
         }
 
         AnimatedVisibility(!state.mayDisplayOverApps) {
@@ -124,9 +123,7 @@ fun SettingsScreen(
         )
         Group(Modifier.selectableGroup()) {
             PlaceRow(CompanionPlace.EVERYWHERE, state.place, onPlaceChange)
-            HorizontalDivider(
-                Modifier.padding(start = 16.dp), color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f)
-            )
+            Line()
             PlaceRow(CompanionPlace.HOME_SCREEN, state.place, onPlaceChange)
         }
 
@@ -155,6 +152,12 @@ private fun Group(modifier: Modifier = Modifier, content: @Composable ColumnScop
     }
 }
 
+/** Between two rows of a [Group]. */
+@Composable
+private fun Line() = HorizontalDivider(
+    Modifier.padding(start = 16.dp), color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f)
+)
+
 @Composable
 private fun Labels(@StringRes title: Int, @StringRes hint: Int, modifier: Modifier = Modifier) {
     Column(modifier) {
@@ -170,6 +173,20 @@ private fun Labels(@StringRes title: Int, @StringRes hint: Int, modifier: Modifi
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 2.dp)
         )
+    }
+}
+
+@Composable
+private fun SwitchRow(@StringRes title: Int, @StringRes hint: Int, isOn: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .toggleable(isOn, role = Role.Switch, onValueChange = onChange)
+            .padding(horizontal = 16.dp, vertical = 14.dp)
+    ) {
+        Labels(title, hint, Modifier.weight(1f))
+        Switch(checked = isOn, onCheckedChange = null, modifier = Modifier.padding(start = 12.dp))
     }
 }
 
@@ -212,5 +229,5 @@ private fun PermissionCard(@StringRes title: Int, @StringRes text: Int, @StringR
 @Preview
 @Composable
 private fun SettingsPreview() = VirtualCompanionTheme {
-    SettingsScreen(SettingsState(true, CompanionPlace.HOME_SCREEN, true, false), {}, {}, {}, {})
+    SettingsScreen(SettingsState(true, true, true, CompanionPlace.HOME_SCREEN, true, false), {}, {}, {}, {}, {}, {})
 }

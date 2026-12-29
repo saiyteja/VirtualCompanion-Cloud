@@ -88,6 +88,9 @@ class MonkeyMovementControllerTest {
                 ms += tick
                 // the last half hour nobody plays with it
                 if (ms in 3_600_000 until 3_600_000 + tick) { m.wakeUp(); m.goOn() }
+                // music now and then, with short pauses, also while it walks, climbs, eats or sleeps
+                val minute = ms % 420_000
+                m.music.isPlaying = minute in 60_000..330_000 && ms % 47_000 > 2_000 && ms % 131_000 > 6_000
                 if (ms < 3_600_000 && wishes.nextInt(10_000 / tick.toInt()) == 0) when (wishes.nextInt(7)) {
                     0 -> m.eat()
                     1 -> m.play()

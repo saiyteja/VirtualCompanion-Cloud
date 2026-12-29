@@ -7,12 +7,13 @@ import kotlin.random.Random
 /**
  * How the blue monkey moves on the screen: walk to an edge, look up, jump on, climb, take a break, bump its head at the
  * top, slip, fall, land on its bottom, shake it off and wave; sit, stretch, scratch and play with its tail. What it does
- * next by itself is decided by [MonkeyBrain]. On request it eats, shows its tricks, or goes to sleep.
+ * next by itself is decided by [MonkeyBrain]. On request it eats, shows its tricks, or goes to sleep. While music plays
+ * ([music]) it wears headphones and takes turns between a dance and a rest on its back.
  *
  * Each stage names one clip of blue-monkey.glb. The clips stand still inside the window; this class moves the window.
  * [step] is called once per drawn picture, and [clipTime] is the only clock, so clip and window always belong together.
  * All speeds are in monkey heights, so the feet and hands stay put at every size. The numbers come from
- * glb-workspace/scripts/b2_clips.py (PATHS), b3_paths.py and b4_clips.py and must change together with the clips.
+ * glb-workspace/scripts/b2_clips.py (PATHS), b3_paths.py, b4_clips.py and b5_clips.py and must change together with the clips.
  */
 class MonkeyMovementController(
     config: MovementConfig = MovementConfig(),
@@ -64,7 +65,24 @@ class MonkeyMovementController(
         SIT("Sit", false, true, 0.45f),
         TAIL_PLAY("Tail_Play", false, false, 0.40f, 5.55f),
         DOZE("Doze", false, true, 0.60f),
-        SIT_UP("Sit_Up", false, false, 0.30f, 1.32f)
+        SIT_UP("Sit_Up", false, false, 0.30f, 1.32f),
+        PHONES_ON("Phones_On", false, false, 0.35f, 3.0f),
+        PHONES_OFF("Phones_Off", false, false, 0.30f, 1.72f),
+        MUSIC_GROOVE("Music_Groove", false, false, 0.18f, 4.0f),
+        MUSIC_STEP("Music_Step", false, false, 0.18f, 4.0f),
+        MUSIC_ARMS("Music_Arms", false, false, 0.18f, 4.0f),
+        MUSIC_DISCO("Music_Disco", false, false, 0.18f, 4.0f),
+        MUSIC_HOP("Music_Hop", false, false, 0.18f, 4.0f),
+        MUSIC_TWIST("Music_Twist", false, false, 0.18f, 4.0f),
+        MUSIC_SPIN("Music_Spin", false, false, 0.18f, 4.0f),
+        MUSIC_END("Music_End", false, false, 0.18f, 4.0f),
+        MUSIC_WAIT("Music_Wait", false, true, 0.35f),
+        CHILL_DOWN("Chill_Down", false, false, 0.30f, 2.30f),
+        CHILL("Chill", false, true, 0.35f),
+        CHILL_PEEK("Chill_Peek", false, false, 0.30f, 4.0f),
+        CHILL_WAIT("Chill_Wait", false, true, 0.35f),
+        CHILL_OFF("Chill_Off", false, false, 0.30f, 1.58f),
+        CHILL_UP("Chill_Up", false, false, 0.25f, 1.75f)
     }
 
     companion object {
@@ -99,6 +117,18 @@ class MonkeyMovementController(
 
         /** It runs out softly after a stroll and needs this much room before the edge. */
         private const val RUN_OUT = 0.1f
+
+        /** The rest between two dances. It ends with a whole turn of the clip, so it lasts 90 to 120 seconds. */
+        private const val CHILL_SEC = 90f
+        private const val CHILL_MORE_SEC = 22f
+        private const val CHILL_LOOP_SEC = 8f
+
+        /** Added when the monkey is tired or at night. */
+        private const val CHILL_TIRED_SEC = 40f
+        private const val PEEK_CHANCE = 0.35f
+
+        /** It stands still for this moment before it dances again, for example after a meal. */
+        private const val BREATH_SEC = 0.6f
         private const val GLIDE_RATE = 9f
 
         /** Sounds inside single moves: seconds after the start. */
@@ -124,7 +154,10 @@ class MonkeyMovementController(
             Stage.WAVE to listOf(0.35f to MonkeySound.HELLO),
             Stage.SIT_DOWN to listOf(0.84f to MonkeySound.LAND),
             Stage.TAIL_PLAY to listOf(1.62f to MonkeySound.WHOOSH, 3.05f to MonkeySound.GIGGLE),
-            Stage.SIT_UP to listOf(0.25f to MonkeySound.STEP)
+            Stage.SIT_UP to listOf(0.25f to MonkeySound.STEP),
+            // while music plays the monkey is silent; these are heard when it has just stopped
+            Stage.PHONES_OFF to listOf(0.86f to MonkeySound.POP),
+            Stage.CHILL_OFF to listOf(0.86f to MonkeySound.POP)
         )
 
         /** How far the monkey walks in, in monkey heights, before it does what the user wished for meanwhile. */
@@ -135,7 +168,22 @@ class MonkeyMovementController(
 
         private val ON_WALL = setOf(Stage.CLIMB_UP, Stage.CLIMB_DOWN, Stage.CLING, Stage.REST)
         private val SEATED = setOf(Stage.SIT_DOWN, Stage.SIT, Stage.TAIL_PLAY, Stage.DOZE)
-        private val CALM = setOf(
+        private val DANCING = setOf(
+            Stage.MUSIC_GROOVE, Stage.MUSIC_STEP, Stage.MUSIC_ARMS, Stage.MUSIC_DISCO, Stage.MUSIC_HOP,
+            Stage.MUSIC_TWIST, Stage.MUSIC_SPIN, Stage.MUSIC_END
+        )
+        private val LYING = setOf(Stage.CHILL_DOWN, Stage.CHILL, Stage.CHILL_PEEK, Stage.CHILL_WAIT, Stage.CHILL_OFF)
+        private val MUSICAL = DANCING + LYING +
+                setOf(Stage.PHONES_ON, Stage.PHONES_OFF, Stage.MUSIC_WAIT, Stage.CHILL_UP)
+
+        /** What it does by itself and leaves at once when music starts. */
+        private val FREE = setOf(
+            Stage.IDLE, Stage.WALK, Stage.STRETCH, Stage.YAWN, Stage.SCRATCH_HEAD, Stage.SCRATCH_BELLY,
+            Stage.LOOK_AROUND, Stage.WAVE, Stage.SIT, Stage.TAIL_PLAY, Stage.DOZE,
+            Stage.CLIMB_UP, Stage.CLIMB_DOWN, Stage.REST
+        )
+        private val CALM = DANCING + setOf(
+            Stage.MUSIC_WAIT, Stage.CHILL, Stage.CHILL_PEEK, Stage.CHILL_WAIT,
             Stage.IDLE, Stage.WALK, Stage.CURIOUS, Stage.HOPE, Stage.LOVE, Stage.STRETCH, Stage.YAWN,
             Stage.SCRATCH_HEAD, Stage.SCRATCH_BELLY, Stage.LOOK_AROUND, Stage.WAVE,
             Stage.SIT, Stage.TAIL_PLAY, Stage.DOZE
@@ -185,6 +233,16 @@ class MonkeyMovementController(
     val isSeated: Boolean
         get() = stage in SEATED
 
+    val isLying: Boolean
+        get() = stage in LYING
+
+    /** What the monkey hears. [MusicEar.isPlaying] must be kept up to date. */
+    val music = MusicEar()
+
+    /** The headphones are on its head; [Stage.PHONES_ON] and the two clips that take them off move them. */
+    var wearsPhones: Boolean = false
+        private set
+
     /** True from the choice of a food until the monkey starts to jump for it. */
     val willEat: Boolean
         get() = plan.contains(Stage.EAT)
@@ -207,6 +265,9 @@ class MonkeyMovementController(
     private var idleSec = 0f
     private var sitSec = 0f
     private var napSec = 0f
+    private var chillSec = 0f
+    private var chillLoops = 1
+    private val dance = MonkeyDance(random)
     private var fallSpeed = 0f
     private var fallFrom = 0f
     private var restAtY = Float.NaN
@@ -222,6 +283,7 @@ class MonkeyMovementController(
         side = 1
         climbsDone = 0
         entering = true
+        wearsPhones = false
         enter(Stage.WALK)
     }
 
@@ -230,10 +292,11 @@ class MonkeyMovementController(
     /** A bubble or menu opens: stop and look up at it. Returns false while a move must not be interrupted. */
     fun waitForUser(hoping: Boolean = false): Boolean {
         if (!isCalm) return false
-        if (stage in SEATED) {
+        if (stage in SEATED || stage in LYING) {
             // it stays on the floor and only looks up
             if (waitsSeated) return true
-            if (stage != Stage.SIT) enter(Stage.SIT)
+            val calm = if (stage in LYING) Stage.CHILL_WAIT else Stage.SIT
+            if (stage != calm) enter(calm)
             waitsSeated = true
             onSound(MonkeySound.HELLO)
             return true
@@ -255,7 +318,8 @@ class MonkeyMovementController(
             return
         }
         when (stage) {
-            Stage.CURIOUS, Stage.HOPE -> enter(Stage.IDLE)
+            // it may have been in the middle of a dance
+            Stage.CURIOUS, Stage.HOPE -> next()
             Stage.CLING -> if (!stays) startClimb()
             else -> Unit
         }
@@ -289,6 +353,7 @@ class MonkeyMovementController(
             stage == Stage.ASLEEP || stage == Stage.BEDTIME -> wakeUp()
             stage in ON_WALL -> if (stage != Stage.CLING) enter(Stage.CLING)
             stage in SEATED -> if (isCalm && stage != Stage.SIT) enter(Stage.SIT)
+            stage in LYING -> if (isCalm) enter(Stage.CHILL_UP)
             // still outside the screen: it comes in first
             isCalm && stage != Stage.IDLE -> enter(Stage.IDLE)
         }
@@ -314,6 +379,7 @@ class MonkeyMovementController(
         stays = false
         waitsSeated = false
         if (stages.first() != Stage.BEDTIME) naps = false
+        else if (wearsPhones) plan.addFirst(Stage.PHONES_OFF)
         // a move that has begun is finished first
         if (stage in ON_WALL) enter(Stage.DROP)
         else if (isCalm || (stage == Stage.LAND && clipTime > 1.5f)) next()
@@ -342,6 +408,31 @@ class MonkeyMovementController(
                 startClimb()
             }
             else -> enter(Stage.DROP)
+        }
+    }
+
+    /**
+     * The user sees the monkey again after a while. If music plays, it is already dancing, and the turns of dance and rest
+     * start from the beginning. If the music has ended meanwhile, the headphones are simply gone.
+     */
+    fun onSeenAgain(bounds: MovementBounds) {
+        this.bounds = bounds
+        if (entering) return
+        music.startAfresh()
+        val mayDance = !stays && (naps || !isAsleep)
+        if (music.isOn && mayDance) {
+            val room = roomToLie(bounds)
+            plan.clear()
+            naps = false
+            wearsPhones = true
+            place(posX.coerceIn(bounds.minX + room, bounds.maxX - room), bounds.maxY.toFloat())
+            enter(Stage.IDLE)
+            startDance()
+        } else if (!music.isOn && (wearsPhones || stage in MUSICAL)) {
+            plan.clear()
+            wearsPhones = false
+            place(posX, bounds.maxY.toFloat())
+            enter(Stage.IDLE)
         }
     }
 
@@ -378,7 +469,7 @@ class MonkeyMovementController(
             dt, when (stage) {
                 Stage.ASLEEP -> MonkeyEffort.ASLEEP
                 Stage.DOZE -> MonkeyEffort.DOZING
-                Stage.SIT, Stage.TAIL_PLAY -> MonkeyEffort.SITTING
+                Stage.SIT, Stage.TAIL_PLAY, Stage.CHILL, Stage.CHILL_PEEK, Stage.CHILL_WAIT -> MonkeyEffort.SITTING
                 else -> MonkeyEffort.AWAKE
             }
         )
@@ -389,6 +480,7 @@ class MonkeyMovementController(
         var travelY = 0f
         glide(dt)
         cues(before)
+        followMusic(dt)
         if (plan.isNotEmpty()) {
             if (stage in ON_WALL) enter(Stage.DROP)
             else if (stage == Stage.ASLEEP) enter(Stage.WAKE)
@@ -397,10 +489,16 @@ class MonkeyMovementController(
         when (stage) {
             Stage.IDLE -> {
                 baseY = floor
-                if (clipTime >= idleSec && !stays) afterIdle(bounds)
+                // with headphones on it only waits for the music
+                if (clipTime >= idleSec && !stays && !wearsPhones) afterIdle(bounds)
             }
             Stage.SIT -> if (clipTime >= sitSec && !stays && !waitsSeated) afterSitting()
             Stage.DOZE -> if (clipTime >= sitSec) enter(Stage.SIT)
+            Stage.CHILL -> if (!waitsSeated && clipTime >= CHILL_LOOP_SEC * chillLoops) when {
+                chillSec <= 0f -> enter(Stage.CHILL_UP)
+                random.nextFloat() < PEEK_CHANCE -> enter(Stage.CHILL_PEEK)
+                else -> chillLoops++
+            }
             Stage.ASLEEP -> if (naps && clipTime >= napSec) enter(Stage.WAKE)
             Stage.WALK -> {
                 baseY = floor
@@ -475,7 +573,11 @@ class MonkeyMovementController(
             Stage.HANDSTAND -> travelX = MonkeyPaths.HANDSTAND.x(clipTime)
             Stage.HELD, Stage.CLING, Stage.CURIOUS, Stage.HOPE, Stage.LAND, Stage.LAND_SOFT, Stage.LOVE,
             Stage.DANCE, Stage.BEDTIME, Stage.WAKE, Stage.STRETCH, Stage.YAWN, Stage.SCRATCH_HEAD,
-            Stage.SCRATCH_BELLY, Stage.LOOK_AROUND, Stage.WAVE, Stage.SIT_DOWN, Stage.TAIL_PLAY, Stage.SIT_UP -> Unit
+            Stage.SCRATCH_BELLY, Stage.LOOK_AROUND, Stage.WAVE, Stage.SIT_DOWN, Stage.TAIL_PLAY, Stage.SIT_UP,
+            Stage.PHONES_ON, Stage.PHONES_OFF, Stage.MUSIC_GROOVE, Stage.MUSIC_STEP, Stage.MUSIC_ARMS,
+            Stage.MUSIC_DISCO, Stage.MUSIC_HOP, Stage.MUSIC_TWIST, Stage.MUSIC_SPIN, Stage.MUSIC_END,
+            Stage.MUSIC_WAIT, Stage.CHILL_DOWN, Stage.CHILL_PEEK, Stage.CHILL_WAIT, Stage.CHILL_OFF,
+            Stage.CHILL_UP -> Unit
         }
 
         if (stage == Stage.HELD) return
@@ -487,6 +589,7 @@ class MonkeyMovementController(
             when {
                 stage == Stage.BEDTIME -> enter(Stage.ASLEEP)
                 stage in SEATED && plan.isEmpty() -> enter(Stage.SIT)
+                stage in MUSICAL && plan.isEmpty() -> afterMusical()
                 else -> next()
             }
         }
@@ -551,6 +654,72 @@ class MonkeyMovementController(
         )
     }
 
+    // ------------------------------------------------------------ music
+
+    private fun followMusic(dt: Float) {
+        music.pass(dt)
+        when (stage) {
+            in DANCING -> if (music.isPaused || !music.isOn) {
+                // the piece starts again when the music goes on
+                plan.addFirst(stage)
+                enter(Stage.MUSIC_WAIT)
+            }
+            Stage.MUSIC_WAIT -> if (!music.isOn) {
+                plan.clear()
+                enter(Stage.PHONES_OFF)
+            } else if (!music.isPaused) next()
+            Stage.CHILL, Stage.CHILL_PEEK -> {
+                chillSec -= dt
+                if (!waitsSeated && (music.isPaused || !music.isOn)) enter(Stage.CHILL_WAIT)
+            }
+            Stage.CHILL_WAIT -> if (!waitsSeated) {
+                if (!music.isOn) enter(Stage.CHILL_OFF) else if (!music.isPaused) enter(Stage.CHILL)
+            }
+            in FREE, Stage.ASLEEP -> changeForMusic()
+            else -> Unit
+        }
+    }
+
+    /** Leaves everyday life when music starts, and takes the headphones off if they are still on afterwards. */
+    private fun changeForMusic() {
+        if (entering || waitsSeated || plan.isNotEmpty() || (stage == Stage.ASLEEP && !naps)) return
+        if (stays) {
+            if (wearsPhones && !music.isOn && stage == Stage.IDLE) enter(Stage.PHONES_OFF)
+            return
+        }
+        when {
+            wearsPhones && !music.isOn -> plan.add(Stage.PHONES_OFF)
+            !music.isOn || music.isPaused -> return
+            !wearsPhones -> plan.add(Stage.PHONES_ON)
+            stage == Stage.IDLE && clipTime < BREATH_SEC -> return
+            else -> return startDance()
+        }
+        // from the wall and from its nap it comes by itself, see step()
+        if (stage !in ON_WALL && stage != Stage.ASLEEP) next()
+    }
+
+    private fun startDance() {
+        plan.addAll(dance.pieces())
+        plan.add(Stage.CHILL_DOWN)
+        brain.onMusic()
+        if (stage !in ON_WALL) next()
+    }
+
+    /** One musical move has ended and nothing else is planned. */
+    private fun afterMusical() = when (stage) {
+        Stage.CHILL_DOWN, Stage.CHILL_PEEK -> enter(if (chillSec > 0f) Stage.CHILL else Stage.CHILL_UP)
+        Stage.CHILL_OFF -> enter(Stage.CHILL_UP)
+        Stage.PHONES_ON, Stage.CHILL_UP -> when {
+            !wearsPhones || stays -> enter(Stage.IDLE)
+            !music.isOn -> enter(Stage.PHONES_OFF)
+            else -> startDance()
+        }
+        else -> next()
+    }
+
+    /** Lying down needs some room to both sides. */
+    private fun roomToLie(b: MovementBounds) = (BED_ROOM * monkeyPx).coerceAtMost((b.maxX - b.minX) / 2f)
+
     private fun doNow(move: Stage) {
         plan.add(move)
         next()
@@ -584,6 +753,7 @@ class MonkeyMovementController(
         val b = bounds
         walkTo = Float.NaN
         if (stage in SEATED && plan.isNotEmpty()) return enter(Stage.SIT_UP)
+        if (stage in LYING && plan.isNotEmpty()) return enter(Stage.CHILL_UP)
         while (plan.isNotEmpty() && b != null) {
             val s = plan.first()
             if (s == Stage.CARTWHEEL || s == Stage.HANDSTAND || s == Stage.FLIP || s == Stage.BEDTIME) {
@@ -595,9 +765,9 @@ class MonkeyMovementController(
                     continue
                 }
             }
-            if (s == Stage.BEDTIME) {
-                // lying down needs some room to both sides
-                val need = (BED_ROOM * monkeyPx).coerceAtMost((b.maxX - b.minX) / 2f)
+            // the dance ends lying down, and its big steps should not leave the screen either
+            if (s == Stage.BEDTIME || s in DANCING) {
+                val need = roomToLie(b)
                 val x = baseX.coerceIn(b.minX + need, b.maxX - need)
                 if (abs(x - baseX) > 0.04f * monkeyPx) {
                     side = if (x > baseX) 1 else -1
@@ -624,6 +794,8 @@ class MonkeyMovementController(
         stageCount++
         clipTime = 0f
         waitsSeated = false
+        if (next == Stage.PHONES_ON) wearsPhones = true
+        else if (old == Stage.PHONES_OFF || old == Stage.CHILL_OFF) wearsPhones = false
         // carry the speed of the window over into the new stage; falls, jumps and landings keep their own timing
         if (next == Stage.HELD || old == Stage.HELD) { glideSpeedX = 0f; glideSpeedY = 0f }
         else {
@@ -648,6 +820,9 @@ class MonkeyMovementController(
             Stage.DOZE -> sitSec = DOZE_LOOP_SEC * (1 + random.nextInt(3))
             Stage.ASLEEP -> napSec = brain.napSec()
             Stage.DROP -> fallSpeed = 0f
+            Stage.CHILL_DOWN -> chillSec = CHILL_SEC + CHILL_MORE_SEC * random.nextFloat() +
+                    if (brain.drive < SLEEPY) CHILL_TIRED_SEC else 0f
+            Stage.CHILL -> chillLoops = 1
             Stage.BEDTIME -> wakesSoon = false
             Stage.REST -> onSound(MonkeySound.GIGGLE)
             Stage.BONK -> onSound(MonkeySound.BONK)

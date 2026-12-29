@@ -141,6 +141,12 @@ class MonkeyBrain(
         energy = (energy + 0.25f).coerceAtMost(1f)
     }
 
+    /** Music has started a dance. Dancing makes happy, but it is not company. */
+    fun onMusic() {
+        mood = (mood + 0.04f).coerceAtMost(1f)
+        energy = (energy - 0.04f).coerceAtLeast(0f)
+    }
+
     private fun please(more: Float) {
         aloneSec = 0f
         mood = (mood + more).coerceAtMost(1f)
