@@ -104,6 +104,8 @@ internal class CompanionTouch(
                 isDragging = false
             }
             MotionEvent.ACTION_POINTER_DOWN -> {
+                // two fingers change the size; without this the first one would still count as a long press
+                cancelTap(event)
                 window.isTouched = true
                 isDragging = false
             }
@@ -124,13 +126,23 @@ internal class CompanionTouch(
                     isDragging = false
                 }
             }
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                val wasDragging = isDragging
-                isDragging = false
-                window.isTouched = false
-                if (wasDragging) character.onDragEnd()
-            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> release()
         }
+    }
+
+    /** The finger is gone, or the character disappears under it. */
+    fun release() {
+        val wasDragging = isDragging
+        isDragging = false
+        window.isTouched = false
+        if (wasDragging) character.onDragEnd()
+    }
+
+    private fun cancelTap(event: MotionEvent) {
+        val cancel = MotionEvent.obtain(event)
+        cancel.action = MotionEvent.ACTION_CANCEL
+        gestureDetector.onTouchEvent(cancel)
+        cancel.recycle()
     }
 
     private fun drag(deltaX: Float, deltaY: Float) {

@@ -56,6 +56,7 @@ internal class CompanionMenu(
     @SuppressLint("ClickableViewAccessibility")
     fun show() {
         dismiss()
+        if (!window.isVisible) return
 
         val density = window.density
         val slideOffsetPx = 16f * density

@@ -1,3 +1,21 @@
 <resources>
     <string name="app_name">VirtualCompanion</string>
+
+    <!-- Settings page -->
+    <string name="settings_title">Virtual Companion</string>
+    <string name="settings_on">Your companion is out and about</string>
+    <string name="settings_off">Your companion is taking a break</string>
+    <string name="show_companion">Show companion</string>
+    <string name="show_companion_hint">Only after you unlock your phone, never on the lock screen</string>
+    <string name="overlay_title">One permission is needed</string>
+    <string name="overlay_text">Android asks you to allow \"Display over other apps\". Without it your companion cannot walk on the screen.</string>
+    <string name="overlay_button">Open Android settings</string>
+    <string name="place_title">Where it appears</string>
+    <string name="place_everywhere">Over all apps</string>
+    <string name="place_everywhere_hint">It stays with you whatever you do</string>
+    <string name="place_home">Home screen only</string>
+    <string name="place_home_hint">It hides while you use other apps</string>
+    <string name="usage_title">Allow \"Usage access\"</string>
+    <string name="usage_text">This is how your companion knows that you are on the home screen. It looks for nothing else, and nothing is saved or sent. Until you allow it, it appears over all apps.</string>
+    <string name="usage_button">Open Android settings</string>
 </resources>

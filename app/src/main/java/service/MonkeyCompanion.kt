@@ -61,6 +61,20 @@ class MonkeyCompanion(
     /** Must be called before the monkey's own window is added, because the sky belongs behind it. */
     fun attach() = sky.attach(place.width, place.height)
 
+    /** While the monkey is hidden [onFrame] is not called, so everything waits where it was. */
+    fun onHidden() {
+        wantsFoodList = false
+        if (bubble.isOpen) monkey.goOn()
+        bubble.remove()
+        flight.setVisible(false)
+        sky.hide()
+    }
+
+    fun onShown() {
+        refreshScreen()
+        flight.setVisible(true)
+    }
+
     fun detach() {
         renderer.onFrame = null
         bubble.remove()

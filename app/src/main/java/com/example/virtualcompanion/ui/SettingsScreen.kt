@@ -1,0 +1,215 @@
+package com.example.virtualcompanion.ui
+
+import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.example.virtualcompanion.R
+import com.example.virtualcompanion.service.CompanionPlace
+import com.example.virtualcompanion.ui.theme.VirtualCompanionTheme
+
+/** What the settings page shows. */
+data class SettingsState(
+    val isRunning: Boolean,
+    val place: CompanionPlace,
+    val mayDisplayOverApps: Boolean,
+    val hasUsageAccess: Boolean
+)
+
+@Composable
+fun SettingsScreen(
+    state: SettingsState,
+    onRunningChange: (Boolean) -> Unit,
+    onPlaceChange: (CompanionPlace) -> Unit,
+    onOpenOverlaySettings: () -> Unit,
+    onOpenUsageSettings: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .verticalScroll(rememberScrollState())
+            .safeDrawingPadding()
+            .padding(horizontal = 20.dp, vertical = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Image(
+            painter = painterResource(R.drawable.companion_hello),
+            contentDescription = null,
+            modifier = Modifier.height(170.dp),
+            alpha = if (state.isRunning) 1f else 0.45f
+        )
+        Text(
+            text = stringResource(R.string.settings_title),
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier
+                .padding(top = 8.dp)
+                .semantics { heading() }
+        )
+        Text(
+            text = stringResource(if (state.isRunning) R.string.settings_on else R.string.settings_off),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 2.dp, bottom = 24.dp)
+        )
+
+        Group {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .toggleable(state.isRunning, role = Role.Switch, onValueChange = onRunningChange)
+                    .padding(horizontal = 16.dp, vertical = 14.dp)
+            ) {
+                Labels(R.string.show_companion, R.string.show_companion_hint, Modifier.weight(1f))
+                Switch(checked = state.isRunning, onCheckedChange = null, modifier = Modifier.padding(start = 12.dp))
+            }
+        }
+
+        AnimatedVisibility(!state.mayDisplayOverApps) {
+            Column {
+                Spacer(Modifier.height(12.dp))
+                PermissionCard(
+                    R.string.overlay_title, R.string.overlay_text, R.string.overlay_button, onOpenOverlaySettings
+                )
+            }
+        }
+
+        Text(
+            text = stringResource(R.string.place_title),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier
+                .widthIn(max = MAX_WIDTH)
+                .fillMaxWidth()
+                .padding(start = 16.dp, top = 28.dp, bottom = 8.dp)
+                .semantics { heading() }
+        )
+        Group(Modifier.selectableGroup()) {
+            PlaceRow(CompanionPlace.EVERYWHERE, state.place, onPlaceChange)
+            HorizontalDivider(
+                Modifier.padding(start = 16.dp), color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f)
+            )
+            PlaceRow(CompanionPlace.HOME_SCREEN, state.place, onPlaceChange)
+        }
+
+        AnimatedVisibility(state.place == CompanionPlace.HOME_SCREEN && !state.hasUsageAccess) {
+            Column {
+                Spacer(Modifier.height(12.dp))
+                PermissionCard(R.string.usage_title, R.string.usage_text, R.string.usage_button, onOpenUsageSettings)
+            }
+        }
+        Spacer(Modifier.height(24.dp))
+    }
+}
+
+private val MAX_WIDTH = 560.dp
+
+@Composable
+private fun Group(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surface,
+        modifier = Modifier
+            .widthIn(max = MAX_WIDTH)
+            .fillMaxWidth()
+    ) {
+        Column(modifier, content = content)
+    }
+}
+
+@Composable
+private fun Labels(@StringRes title: Int, @StringRes hint: Int, modifier: Modifier = Modifier) {
+    Column(modifier) {
+        Text(
+            stringResource(title),
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        Text(
+            stringResource(hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 2.dp)
+        )
+    }
+}
+
+@Composable
+private fun PlaceRow(place: CompanionPlace, chosen: CompanionPlace, onChoose: (CompanionPlace) -> Unit) {
+    val isHome = place == CompanionPlace.HOME_SCREEN
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .selectable(place == chosen, role = Role.RadioButton, onClick = { onChoose(place) })
+            .padding(horizontal = 16.dp, vertical = 14.dp)
+    ) {
+        Labels(
+            if (isHome) R.string.place_home else R.string.place_everywhere,
+            if (isHome) R.string.place_home_hint else R.string.place_everywhere_hint,
+            Modifier.weight(1f)
+        )
+        RadioButton(selected = place == chosen, onClick = null, modifier = Modifier.padding(start = 12.dp))
+    }
+}
+
+@Composable
+private fun PermissionCard(@StringRes title: Int, @StringRes text: Int, @StringRes button: Int, onClick: () -> Unit) {
+    Group {
+        Column(Modifier.padding(16.dp)) {
+            Labels(title, text)
+            Button(
+                onClick = onClick,
+                modifier = Modifier
+                    .padding(top = 12.dp)
+                    .fillMaxWidth()
+            ) {
+                Text(stringResource(button))
+            }
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun SettingsPreview() = VirtualCompanionTheme {
+    SettingsScreen(SettingsState(true, CompanionPlace.HOME_SCREEN, true, false), {}, {}, {}, {})
+}

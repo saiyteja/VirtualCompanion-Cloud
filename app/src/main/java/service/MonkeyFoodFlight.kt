@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.PixelFormat
 import android.util.Log
 import android.view.Gravity
+import android.view.View
 import android.view.WindowManager
 import android.widget.ImageView
 import kotlin.math.sin
@@ -92,6 +93,10 @@ class MonkeyFoodFlight(private val context: Context, private val windowManager: 
             windowManager.updateViewLayout(v, p)
         } catch (_: Exception) {
         }
+    }
+
+    fun setVisible(isVisible: Boolean) {
+        view?.visibility = if (isVisible) View.VISIBLE else View.GONE
     }
 
     fun remove() {

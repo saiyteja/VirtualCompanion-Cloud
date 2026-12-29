@@ -32,7 +32,6 @@ internal class MonkeyCharacter(
         window.context, window.wm, window.view, params, renderer, movement, sounds,
         screen = ::screen, isMenuOpen = { menu.isOpen }
     )
-    private val screenOnOff = ScreenOnOff(window.context) { isOn -> if (isOn) renderer.start() else renderer.stop() }
     private var faceIndex = 0
 
     override val isBusy = false
@@ -47,11 +46,15 @@ internal class MonkeyCharacter(
         movement.initialize(params.x.toFloat(), params.y.toFloat())
     }
 
-    override fun start() = screenOnOff.start()
+    override fun onShown() = companion.onShown()
+
+    override fun onHidden() {
+        menu.dismiss()
+        companion.onHidden()
+    }
 
     override fun stop() {
         menu.dismiss()
-        screenOnOff.stop()
         companion.detach()
         sounds.release()
     }
@@ -70,6 +73,7 @@ internal class MonkeyCharacter(
     override fun onDragEnd() = companion.onDragEnd()
 
     override fun onResized() {
+        menu.dismiss()
         movement.syncPosition(params.x.toFloat(), params.y.toFloat())
         companion.onResized()
     }

@@ -12,8 +12,11 @@ internal interface CompanionCharacter {
     /** Sets the first position. Called before the window is on the screen; windows that belong behind it go first. */
     fun prepare()
 
-    /** The window is on the screen: life begins. */
-    fun start()
+    /** The user can see the character from now on: life begins or goes on. */
+    fun onShown()
+
+    /** Nobody can see the character: it pauses, and its extra windows (menu, bubble, effects) go away. */
+    fun onHidden()
 
     /** Ends everything and removes all extra windows. The character cannot be used again. */
     fun stop()
