@@ -16,6 +16,7 @@ enum class CompanionPlace { EVERYWHERE, HOME_SCREEN }
 class CompanionSettings(context: Context) {
     private companion object {
         const val KEY_PLACE = "companion_place"
+        const val KEY_SOUNDS = "companion_sounds"
     }
 
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -24,6 +25,11 @@ class CompanionSettings(context: Context) {
     var place: CompanionPlace
         get() = CompanionPlace.entries.find { it.name == prefs.getString(KEY_PLACE, null) } ?: CompanionPlace.EVERYWHERE
         set(value) = prefs.edit().putString(KEY_PLACE, value.name).apply()
+
+    /** Whether the companion may make sounds at all. */
+    var sounds: Boolean
+        get() = prefs.getBoolean(KEY_SOUNDS, true)
+        set(value) = prefs.edit().putBoolean(KEY_SOUNDS, value).apply()
 
     fun watchPlace(onChange: () -> Unit) {
         // Android keeps only a weak link to the listener, so it needs a field

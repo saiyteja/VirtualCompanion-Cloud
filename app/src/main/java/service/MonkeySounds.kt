@@ -29,8 +29,12 @@ enum class MonkeySound(val file: String, val volume: Float) {
     STRETCH("stretch", 0.18f)
 }
 
-/** Plays the sounds. Stays quiet while the phone is on silent or vibrate and while music or a video plays. */
+/**
+ * Plays the sounds. Stays quiet when the user has switched them off on the settings page, while the phone is on silent or
+ * vibrate, and while music or a video plays.
+ */
 class MonkeySounds(context: Context) {
+    private val settings = CompanionSettings(context)
     private val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     private val pool = SoundPool.Builder()
         .setMaxStreams(4)
@@ -46,6 +50,7 @@ class MonkeySounds(context: Context) {
     }
 
     fun play(sound: MonkeySound) {
+        if (!settings.sounds) return
         if (audio.ringerMode != AudioManager.RINGER_MODE_NORMAL || audio.isMusicActive) return
         ids[sound]?.let { pool.play(it, sound.volume, sound.volume, 1, 0, 1f) }
     }

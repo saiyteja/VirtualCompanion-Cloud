@@ -45,6 +45,7 @@ import com.example.virtualcompanion.ui.theme.VirtualCompanionTheme
 /** What the settings page shows. */
 data class SettingsState(
     val isRunning: Boolean,
+    val sounds: Boolean,
     val place: CompanionPlace,
     val mayDisplayOverApps: Boolean,
     val hasUsageAccess: Boolean
@@ -54,6 +55,7 @@ data class SettingsState(
 fun SettingsScreen(
     state: SettingsState,
     onRunningChange: (Boolean) -> Unit,
+    onSoundsChange: (Boolean) -> Unit,
     onPlaceChange: (CompanionPlace) -> Unit,
     onOpenOverlaySettings: () -> Unit,
     onOpenUsageSettings: () -> Unit
@@ -91,16 +93,11 @@ fun SettingsScreen(
         )
 
         Group {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .toggleable(state.isRunning, role = Role.Switch, onValueChange = onRunningChange)
-                    .padding(horizontal = 16.dp, vertical = 14.dp)
-            ) {
-                Labels(R.string.show_companion, R.string.show_companion_hint, Modifier.weight(1f))
-                Switch(checked = state.isRunning, onCheckedChange = null, modifier = Modifier.padding(start = 12.dp))
-            }
+            SwitchRow(R.string.show_companion, R.string.show_companion_hint, state.isRunning, onRunningChange)
+            HorizontalDivider(
+                Modifier.padding(start = 16.dp), color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f)
+            )
+            SwitchRow(R.string.sounds, R.string.sounds_hint, state.sounds, onSoundsChange)
         }
 
         AnimatedVisibility(!state.mayDisplayOverApps) {
@@ -174,6 +171,20 @@ private fun Labels(@StringRes title: Int, @StringRes hint: Int, modifier: Modifi
 }
 
 @Composable
+private fun SwitchRow(@StringRes title: Int, @StringRes hint: Int, isOn: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .toggleable(isOn, role = Role.Switch, onValueChange = onChange)
+            .padding(horizontal = 16.dp, vertical = 14.dp)
+    ) {
+        Labels(title, hint, Modifier.weight(1f))
+        Switch(checked = isOn, onCheckedChange = null, modifier = Modifier.padding(start = 12.dp))
+    }
+}
+
+@Composable
 private fun PlaceRow(place: CompanionPlace, chosen: CompanionPlace, onChoose: (CompanionPlace) -> Unit) {
     val isHome = place == CompanionPlace.HOME_SCREEN
     Row(
@@ -212,5 +223,5 @@ private fun PermissionCard(@StringRes title: Int, @StringRes text: Int, @StringR
 @Preview
 @Composable
 private fun SettingsPreview() = VirtualCompanionTheme {
-    SettingsScreen(SettingsState(true, CompanionPlace.HOME_SCREEN, true, false), {}, {}, {}, {})
+    SettingsScreen(SettingsState(true, true, CompanionPlace.HOME_SCREEN, true, false), {}, {}, {}, {}, {})
 }

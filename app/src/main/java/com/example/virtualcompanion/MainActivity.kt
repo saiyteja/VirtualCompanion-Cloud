@@ -28,11 +28,12 @@ import com.example.virtualcompanion.ui.SettingsScreen
 import com.example.virtualcompanion.ui.SettingsState
 import com.example.virtualcompanion.ui.theme.VirtualCompanionTheme
 
-/** The settings page: companion on or off, where it appears, and the permissions for that. */
+/** The settings page: companion and sounds on or off, where it appears, and the permissions for that. */
 class MainActivity : ComponentActivity() {
 
     private val settings by lazy { CompanionSettings(this) }
     private var place by mutableStateOf(CompanionPlace.EVERYWHERE)
+    private var sounds by mutableStateOf(true)
     private var mayDisplayOverApps by mutableStateOf(false)
     private var hasUsageAccess by mutableStateOf(false)
 
@@ -53,8 +54,14 @@ class MainActivity : ComponentActivity() {
         setContent {
             VirtualCompanionTheme {
                 SettingsScreen(
-                    state = SettingsState(CompanionService.isRunning, place, mayDisplayOverApps, hasUsageAccess),
+                    state = SettingsState(
+                        CompanionService.isRunning, sounds, place, mayDisplayOverApps, hasUsageAccess
+                    ),
                     onRunningChange = { if (it) switchOn() else switchOff() },
+                    onSoundsChange = {
+                        settings.sounds = it
+                        sounds = it
+                    },
                     onPlaceChange = {
                         settings.place = it
                         place = it
@@ -70,6 +77,7 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         // the user may come back from the Android settings
         place = settings.place
+        sounds = settings.sounds
         mayDisplayOverApps = Settings.canDrawOverlays(this)
         hasUsageAccess = UsageAccess.isAllowed(this)
         if (startsAfterPermission) {
