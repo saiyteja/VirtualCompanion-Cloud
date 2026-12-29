@@ -1,7 +1,9 @@
 package com.example.virtualcompanion.service
 
 import kotlin.math.abs
+import kotlin.math.ceil
 import kotlin.math.exp
+import kotlin.math.min
 import kotlin.random.Random
 
 /**
@@ -626,10 +628,13 @@ class MonkeyMovementController(
                 baseY = floor
                 // with headphones on it only waits for the music
                 if (clipTime >= idleSec && plan.isNotEmpty()) next()
-                else if (clipTime >= idleSec && !stays && !wearsPhones) afterIdle(bounds)
+                else if ((clipTime >= idleSec || brain.wantsToBed) && !stays && !wearsPhones) afterIdle(bounds)
             }
-            Stage.SIT -> if (clipTime >= sitSec && !stays && !waitsSeated) afterSitting()
-            Stage.DOZE -> if (clipTime >= sitSec) enter(Stage.SIT)
+            Stage.SIT -> if ((clipTime >= sitSec || brain.wantsToBed) && !stays && !waitsSeated) afterSitting()
+            Stage.DOZE -> {
+                if (brain.wantsToBed) sitSec = min(sitSec, ceil(clipTime / DOZE_LOOP_SEC) * DOZE_LOOP_SEC)
+                if (clipTime >= sitSec) enter(Stage.SIT)
+            }
             Stage.CHILL -> if (!waitsSeated && clipTime >= CHILL_LOOP_SEC * chillLoops) when {
                 chillSec <= 0f -> enter(Stage.CHILL_UP)
                 random.nextFloat() < PEEK_CHANCE -> enter(Stage.CHILL_PEEK)
@@ -681,7 +686,7 @@ class MonkeyMovementController(
                 } else if (baseY <= restAtY) {
                     restAtY = Float.NaN
                     enter(Stage.REST)
-                }
+                } else if (brain.wantsToBed) enter(Stage.CLIMB_DOWN)
             }
             Stage.CLIMB_DOWN -> {
                 baseX = edgeX(bounds)
@@ -689,7 +694,7 @@ class MonkeyMovementController(
                 if (beat(before, PULL_SEC)) onSound(MonkeySound.GRAB)
                 if (baseY >= floor - JUMP_RISE * m) enter(Stage.DROP)
             }
-            Stage.REST -> if (clipTime >= stage.seconds) enter(Stage.CLIMB_UP)
+            Stage.REST -> if (brain.wantsToBed) enter(Stage.CLIMB_DOWN) else if (clipTime >= stage.seconds) enter(Stage.CLIMB_UP)
             Stage.BONK -> if (clipTime >= stage.seconds) {
                 fallFrom = baseY
                 enter(Stage.FALL)
