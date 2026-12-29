@@ -1,5 +1,6 @@
 package com.example.virtualcompanion.service
 
+import android.os.SystemClock
 import android.widget.Toast
 
 /** The blue monkey: connects touch and menu with [MonkeyMovementController] and [MonkeyCompanion]. */
@@ -16,6 +17,8 @@ internal class MonkeyCharacter(
     private val renderer = window.renderer
     private val sounds = MonkeySounds(window.context)
     private val movement = MonkeyMovementController(onSound = sounds::play)
+    private val memory = MonkeyMemory(window.context)
+    private var hiddenAtMs = 0L
 
     // walks by itself and does not attack
     private val menu = CompanionMenu(
@@ -39,6 +42,7 @@ internal class MonkeyCharacter(
 
     override fun prepare() {
         // walks in from outside the screen
+        memory.load(movement.brain)
         params.x = -params.width
         params.y = window.bounds().maxY
         companion.attach()
@@ -46,17 +50,25 @@ internal class MonkeyCharacter(
         movement.initialize(params.x.toFloat(), params.y.toFloat())
     }
 
-    override fun onShown() = companion.onShown()
+    override fun onShown() {
+        if (hiddenAtMs > 0L) movement.brain.rest((SystemClock.elapsedRealtime() - hiddenAtMs) / 1000f)
+        hiddenAtMs = 0L
+        companion.onShown()
+    }
 
     override fun onHidden() {
         menu.dismiss()
         companion.onHidden()
+        hiddenAtMs = SystemClock.elapsedRealtime()
+        memory.save(movement.brain)
     }
 
     override fun stop() {
         menu.dismiss()
         companion.detach()
         sounds.release()
+        // while it is hidden the values were saved already
+        if (hiddenAtMs == 0L) memory.save(movement.brain)
     }
 
     // the monkey answers at once, without waiting for a possible second tap

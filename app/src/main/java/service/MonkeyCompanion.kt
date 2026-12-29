@@ -31,6 +31,9 @@ class MonkeyCompanion(
         private const val TAG = "MonkeyCompanion"
         private const val SCREEN_CHECK_SEC = 0.5f
 
+        /** The crown is this much lower while the monkey sits, as a share of the window height. */
+        private const val SEATED_LOWER = 0.13f
+
         /** The picture stays this long after the catch, until the food in the hands has surely reached the screen. */
         private const val HAND_OVER_SEC = 0.05f
 
@@ -99,9 +102,10 @@ class MonkeyCompanion(
             renderer.playAnimation(monkey.clip, monkey.stage.loop, monkey.stage.blendSec, restart = true)
             if (!monkey.isWaiting) bubble.close()
             renderer.maxFps = when (monkey.stage) {
-                MonkeyMovementController.Stage.ASLEEP -> 30
+                MonkeyMovementController.Stage.ASLEEP, MonkeyMovementController.Stage.DOZE -> 30
                 MonkeyMovementController.Stage.IDLE, MonkeyMovementController.Stage.CURIOUS,
-                MonkeyMovementController.Stage.HOPE, MonkeyMovementController.Stage.CLING -> 60
+                MonkeyMovementController.Stage.HOPE, MonkeyMovementController.Stage.CLING,
+                MonkeyMovementController.Stage.SIT -> 60
                 else -> 0
             }
         }
@@ -169,9 +173,10 @@ class MonkeyCompanion(
                 if (every(1.45f, 0f, Float.MAX_VALUE)) sky.z(middle - monkey.side * w * 0.20f, params.y + h * 0.50f)
             else -> Unit
         }
+        // a nap is the monkey's own idea, so the screen stays as bright as it is
         sky.setNight(
-            stage == MonkeyMovementController.Stage.ASLEEP ||
-                    (stage == MonkeyMovementController.Stage.BEDTIME && now > 1.6f)
+            !monkey.isNapping && (stage == MonkeyMovementController.Stage.ASLEEP ||
+                    (stage == MonkeyMovementController.Stage.BEDTIME && now > 1.6f))
         )
     }
 
@@ -185,6 +190,7 @@ class MonkeyCompanion(
     // ------------------------------------------------------------ the user
 
     fun onTap() {
+        monkey.brain.onTouched()
         when {
             // this tap has just closed the bubble or the menu
             android.os.SystemClock.uptimeMillis() - dismissedAt < 400L -> Unit
@@ -244,7 +250,8 @@ class MonkeyCompanion(
         refreshScreen()
         val h = params.height
         bubble.open(
-            params.x + params.width / 2f, params.y + h * 0.10f, params.y + h * 0.97f,
+            params.x + params.width / 2f, params.y + h * (if (monkey.isSeated) 0.10f + SEATED_LOWER else 0.10f),
+            params.y + h * 0.97f,
             place.width, place.topInset, foodsAtOnce
         )
     }
