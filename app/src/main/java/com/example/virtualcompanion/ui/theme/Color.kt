@@ -15,3 +15,7 @@ val PageDark = Color(0xFF000000)
 val CardDark = Color(0xFF1C1C1E)
 val TextDark = Color(0xFFF2F2F7)
 val HintDark = Color(0xFFAEAEB2)
+
+// Stands in for the wallpaper on devices without one
+val SkyTop = Color(0xFFBFE0FF)
+val SkyBottom = Color(0xFFFFE9D6)

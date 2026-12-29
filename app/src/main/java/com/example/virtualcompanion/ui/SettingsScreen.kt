@@ -2,7 +2,6 @@ package com.example.virtualcompanion.ui
 
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -30,7 +29,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -61,17 +61,18 @@ fun SettingsScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            // needed for the hole in HomePreview
+            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
             .background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
             .safeDrawingPadding()
             .padding(horizontal = 20.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Image(
-            painter = painterResource(R.drawable.companion_hello),
-            contentDescription = null,
-            modifier = Modifier.height(170.dp),
-            alpha = if (state.isRunning) 1f else 0.45f
+        HomePreview(
+            state.place, Modifier
+                .widthIn(max = MAX_WIDTH)
+                .fillMaxWidth()
         )
         Text(
             text = stringResource(R.string.settings_title),
@@ -79,7 +80,7 @@ fun SettingsScreen(
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onBackground,
             modifier = Modifier
-                .padding(top = 8.dp)
+                .padding(top = 16.dp)
                 .semantics { heading() }
         )
         Text(
