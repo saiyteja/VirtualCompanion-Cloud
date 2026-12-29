@@ -99,12 +99,26 @@ internal class ClassicCharacter(
         syncClipWithMovement()
     }
 
-    override fun start() {
+    override fun onShown() {
+        sleepAnimator?.resume()
         if (isLoopActive) return
         isLoopActive = true
         lastMoveTimeMs = SystemClock.elapsedRealtime()
         mainHandler.post(movementLoop)
         Log.d(LOG_TAG, "Movement state machine loop started")
+    }
+
+    /** It goes on where it was. [effects] shows nothing while the window is hidden. */
+    override fun onHidden() {
+        isLoopActive = false
+        mainHandler.removeCallbacks(movementLoop)
+        menu.dismiss()
+        if (isFeeding && !isAnimating) {
+            stopFeeding()
+            applyOrientation()
+        }
+        sleepAnimator?.pause()
+        effects.removeAll()
     }
 
     override fun stop() {
@@ -129,7 +143,7 @@ internal class ClassicCharacter(
             val dtMs = (now - lastMoveTimeMs).coerceIn(0L, 100L)
             lastMoveTimeMs = now
 
-            if (window.isShown && !window.isTouched && !isAnimating && !menu.isOpen) {
+            if (window.isVisible && !window.isTouched && !isAnimating && !menu.isOpen) {
                 if (isFallingToSleep) {
                     fallToSleep(dtMs)
                 } else if (isSleeping || isManualIdle || isFeeding) {

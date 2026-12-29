@@ -8,24 +8,31 @@ import android.util.Log
 import android.view.TextureView
 import android.view.WindowManager
 import android.widget.Toast
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.example.virtualcompanion.renderer.FilamentRenderer
 
 /**
  * Keeps the companion alive and puts its parts together:
- * [CompanionModel] says which character it is, [CompanionWindow] shows it, [CompanionTouch] reads the fingers and
- * [CompanionCharacter] ([MonkeyCharacter] or [ClassicCharacter]) decides what it does.
+ * [CompanionModel] says which character it is, [CompanionWindow] shows it, [CompanionPresence] knows when it may be
+ * seen, [CompanionTouch] reads the fingers and [CompanionCharacter] ([MonkeyCharacter] or [ClassicCharacter]) decides
+ * what it does.
  */
 class CompanionService : Service() {
 
     companion object {
         private const val CLIP_BLEND_SEC = 0.25f
 
-        var isRunning: Boolean = false
+        /** The settings page follows this value by itself. */
+        var isRunning: Boolean by mutableStateOf(false)
             private set
     }
 
     private var window: CompanionWindow? = null
     private var character: CompanionCharacter? = null
+    private var touch: CompanionTouch? = null
+    private var presence: CompanionPresence? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -56,10 +63,9 @@ class CompanionService : Service() {
             character = newCharacter
 
             newCharacter.prepare()
-            CompanionTouch(newWindow, size, newCharacter).attach()
-            newWindow.show()
-            newWindow.renderer.start()
-            newCharacter.start()
+            touch = CompanionTouch(newWindow, size, newCharacter).also { it.attach() }
+            newWindow.add()
+            presence = CompanionPresence(this, CompanionSettings(this), ::setVisible).also { it.start() }
         } catch (e: Exception) {
             Log.e(LOG_TAG, "Failed to create floating character overlay", e)
             removeCharacter()
@@ -82,6 +88,23 @@ class CompanionService : Service() {
         return CompanionWindow(this, wm, model, view, CompanionWindow.createParams(size), renderer)
     }
 
+    /** Nothing is drawn while nobody can see it. */
+    private fun setVisible(isVisible: Boolean) {
+        val window = window ?: return
+        val character = character ?: return
+        Log.d(LOG_TAG, if (isVisible) "Companion appears" else "Companion disappears")
+        if (isVisible) {
+            window.show()
+            window.renderer.start()
+            character.onShown()
+        } else {
+            touch?.release()
+            character.onHidden()
+            window.renderer.stop()
+            window.hide()
+        }
+    }
+
     /** "Hide" in the menu. */
     private fun hide() {
         Toast.makeText(this, "Virtual Companion stopped", Toast.LENGTH_SHORT).show()
@@ -89,6 +112,9 @@ class CompanionService : Service() {
     }
 
     private fun removeCharacter() {
+        presence?.stop()
+        presence = null
+        touch = null
         character?.stop()
         character = null
         window?.let {

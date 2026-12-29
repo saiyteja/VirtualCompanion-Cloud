@@ -100,6 +100,9 @@ class MonkeyMovementController(
             Stage.WAKE to listOf(1.10f to MonkeySound.YAWN)
         )
 
+        /** How far the monkey walks in, in monkey heights, before it does what the user wished for meanwhile. */
+        private const val WALK_IN = 0.6f
+
         private val ON_WALL = setOf(Stage.CLIMB_UP, Stage.CLIMB_DOWN, Stage.CLING, Stage.REST)
         private val CALM = setOf(Stage.IDLE, Stage.WALK, Stage.CURIOUS, Stage.HOPE, Stage.LOVE) + ON_WALL
         private val IN_THE_AIR = setOf(Stage.FALL, Stage.DROP, Stage.HELD, Stage.BONK, Stage.JUMP) + ON_WALL
@@ -131,7 +134,7 @@ class MonkeyMovementController(
 
     /** True while the monkey can react to a tap at once. */
     val isCalm: Boolean
-        get() = stage in CALM
+        get() = stage in CALM && !entering
 
     val isAsleep: Boolean
         get() = stage == Stage.BEDTIME || stage == Stage.ASLEEP || plan.contains(Stage.BEDTIME)
@@ -211,6 +214,7 @@ class MonkeyMovementController(
         when {
             stage == Stage.ASLEEP || stage == Stage.BEDTIME -> wakeUp()
             stage in ON_WALL -> if (stage != Stage.CLING) enter(Stage.CLING)
+            // still outside the screen: it comes in first
             isCalm && stage != Stage.IDLE -> enter(Stage.IDLE)
         }
     }
@@ -232,7 +236,7 @@ class MonkeyMovementController(
         stays = false
         // a move that has begun is finished first
         if (stage in ON_WALL) enter(Stage.DROP)
-        else if (stage in CALM || (stage == Stage.LAND && clipTime > 1.5f)) next()
+        else if (isCalm || (stage == Stage.LAND && clipTime > 1.5f)) next()
     }
 
     /** The user has started to drag the monkey. */
@@ -311,6 +315,9 @@ class MonkeyMovementController(
                 baseY = floor
                 baseX += side * WALK_SPEED * m * dt
                 if (beat(before, STEP_SEC)) onSound(MonkeySound.STEP)
+                if (entering && walkTo.isNaN() && (stays || plan.isNotEmpty())) {
+                    walkTo = (bounds.minX + WALK_IN * m).coerceAtMost(bounds.maxX.toFloat())
+                }
                 if (baseX > bounds.minX) entering = false
                 val target = if (walkTo.isNaN()) edgeX(bounds) else walkTo
                 if (!entering && (baseX - target) * side >= 0f) {

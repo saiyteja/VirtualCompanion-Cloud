@@ -88,6 +88,11 @@ class MonkeySky(private val context: Context, private val windowManager: WindowM
         }
     }
 
+    /** Until the next [step]. */
+    fun hide() {
+        view.visibility = View.GONE
+    }
+
     fun setNight(on: Boolean) {
         isNight = on && DIM_WHILE_SLEEPING
         // awake again: the last Zs fade right away

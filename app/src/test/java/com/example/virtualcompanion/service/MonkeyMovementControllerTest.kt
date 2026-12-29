@@ -44,6 +44,28 @@ class MonkeyMovementControllerTest {
     }
 
     @Test
+    fun wishesWhileItWalksInWaitUntilItIsOnTheScreen() {
+        val wishes = listOf<Pair<Stage, MonkeyMovementController.() -> Unit>>(
+            Stage.IDLE to { stay() }, Stage.LOVE to { love() }, Stage.DANCE to { play() }, Stage.EAT to { eat() },
+            Stage.BEDTIME to { sleep() }
+        )
+        for ((expected, wish) in wishes) {
+            val m = monkey().apply { initialize(-550f, 1750f) }
+            m.run(300)
+            assertTrue("no bubble outside the screen", !m.waitForUser() && m.stage == Stage.WALK)
+            m.wish()
+            var firstX = Float.NaN
+            val seen = m.run(6_000) { if (firstX.isNaN() && m.stage != Stage.WALK) firstX = m.posX }
+            assertEquals(expected, seen[1])
+            assertTrue("$expected began at $firstX", firstX >= bounds.minX + 100f)
+        }
+        // "Stay here" really stays
+        val m = monkey().apply { initialize(-550f, 1750f) }
+        m.stay()
+        assertEquals(listOf(Stage.WALK, Stage.IDLE), m.run(60_000))
+    }
+
+    @Test
     fun staysInsideTheBoundsAndNeverLeapsForAnHour() {
         for (tick in listOf(8L, 16L, 33L, 50L)) {
             val m = monkey(seed = tick.toInt()).apply { initialize(-125f, 1750f) }

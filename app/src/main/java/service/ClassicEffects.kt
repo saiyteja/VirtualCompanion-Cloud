@@ -157,6 +157,7 @@ internal class ClassicEffects(private val window: CompanionWindow) {
     private fun float(
         view: View, xRatio: Float, yRatio: Float, list: MutableList<View>, animation: AnimatorSet.() -> Unit
     ) {
+        if (!window.isVisible) return
         val character = window.params
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,

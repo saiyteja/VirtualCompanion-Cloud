@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.PixelFormat
 import android.view.Gravity
 import android.view.TextureView
+import android.view.View
 import android.view.WindowManager
 import com.example.virtualcompanion.renderer.FilamentRenderer
 
@@ -17,7 +18,6 @@ internal class CompanionSize(context: Context) {
         const val WIDTH_RATIO = 1.0f
         const val HEIGHT_RATIO = 0.92f
 
-        private const val PREFS_NAME = "virtual_companion_prefs"
         private const val KEY_SIZE_DP = "companion_size_dp"
         private const val DEFAULT_SIZE_DP = 220f
         private const val MIN_SIZE_DP = 100f
@@ -55,6 +55,8 @@ internal class CompanionWindow(
     val renderer: FilamentRenderer
 ) {
     companion object {
+        private const val FADE_IN_MS = 220L
+
         fun createParams(size: CompanionSize) = WindowManager.LayoutParams(
             size.widthPx,
             size.heightPx,
@@ -69,8 +71,10 @@ internal class CompanionWindow(
         }
     }
 
-    /** True from [show] until [remove]. */
-    var isShown = false
+    private var isAdded = false
+
+    /** False while the user may not see the character, for example on the lock screen. */
+    var isVisible = false
         private set
 
     /** True while a finger is on the character. */
@@ -81,17 +85,35 @@ internal class CompanionWindow(
 
     fun bounds(): MovementBounds = ScreenSize.of(wm).boundsFor(model, params.width, params.height, density)
 
-    fun show() {
+    /** Gives the window to Android, still hidden. */
+    fun add() {
+        view.visibility = View.GONE
         wm.addView(view, params)
-        isShown = true
+        isAdded = true
+    }
+
+    fun show() {
+        isVisible = true
+        view.alpha = 0f
+        view.visibility = View.VISIBLE
+        view.animate().alpha(1f).setDuration(FADE_IN_MS)
+    }
+
+    /** Hidden at once. Android then treats the window as if it was not there, also for touches. */
+    fun hide() {
+        isVisible = false
+        view.animate().cancel()
+        view.visibility = View.GONE
     }
 
     /** Brings a new position or size from [params] to the screen. */
     fun update() = wm.updateViewLayout(view, params)
 
     fun remove() {
-        if (!isShown) return
-        isShown = false
+        if (!isAdded) return
+        isAdded = false
+        isVisible = false
+        view.animate().cancel()
         wm.removeView(view)
     }
 }
