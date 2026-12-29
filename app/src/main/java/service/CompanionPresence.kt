@@ -9,6 +9,7 @@ import android.content.IntentFilter
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
+import android.os.SystemClock
 
 /**
  * Decides when the companion may be seen: only while the screen is on and the phone is unlocked, and only on the home
@@ -17,7 +18,8 @@ import android.os.PowerManager
 internal class CompanionPresence(
     private val context: Context,
     private val settings: CompanionSettings,
-    private val onChange: (isVisible: Boolean) -> Unit
+    /** [awayMs] is set at the first sight after an unlock: how long the phone was locked. */
+    private val onChange: (isVisible: Boolean, awayMs: Long?) -> Unit
 ) {
     companion object {
         private const val LOCK_CHECK_MS = 800L
@@ -33,6 +35,7 @@ internal class CompanionPresence(
     private val handler = Handler(Looper.getMainLooper())
 
     private var isUnlocked = false
+    private val away = AwayTime()
     private var isHome: Boolean? = null
     private var isVisible = false
 
@@ -44,6 +47,7 @@ internal class CompanionPresence(
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             handler.removeCallbacks(lockCheck)
+            if (intent.action == Intent.ACTION_SCREEN_OFF) away.onScreenOff(SystemClock.elapsedRealtime())
             when (intent.action) {
                 Intent.ACTION_SCREEN_OFF -> isUnlocked = false
                 Intent.ACTION_USER_PRESENT -> isUnlocked = true
@@ -95,9 +99,11 @@ internal class CompanionPresence(
             homeScreen.stop()
             isHome = null
         }
+        val now = SystemClock.elapsedRealtime()
+        if (isUnlocked) away.onUnlocked(now) else away.onLocked()
         val visible = maySee(isUnlocked, place, isHome)
         if (visible == isVisible) return
         isVisible = visible
-        onChange(visible)
+        onChange(visible, if (visible) away.take(now) else null)
     }
 }

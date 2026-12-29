@@ -12,8 +12,11 @@ internal interface CompanionCharacter {
     /** Sets the first position. Called before the window is on the screen; windows that belong behind it go first. */
     fun prepare()
 
-    /** The user can see the character from now on: life begins or goes on. */
-    fun onShown()
+    /**
+     * The user can see the character from now on: life begins or goes on. At the first sight after an unlock [awayMs] is
+     * the time for which the phone was locked, else it is null.
+     */
+    fun onShown(awayMs: Long?)
 
     /** Nobody can see the character: it pauses, and its extra windows (menu, bubble, effects) go away. */
     fun onHidden()

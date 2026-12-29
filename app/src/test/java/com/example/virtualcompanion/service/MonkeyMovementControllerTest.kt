@@ -105,7 +105,12 @@ class MonkeyMovementControllerTest {
                 x = m.posX
                 y = m.posY
             }
-            assertEquals("tick $tick never did", emptySet<Stage>(), Stage.entries.toSet() - Stage.HELD - seen.toSet())
+            // what belongs to the unlocking and to the night is in MonkeyGreetingTest
+            val others = setOf(
+                Stage.HELD, Stage.HELLO, Stage.HELLO_HOP, Stage.PEEK, Stage.PEEK_BOO, Stage.RUN, Stage.JOY,
+                Stage.NIGHT_DOWN, Stage.SLEEP_EYE, Stage.SLEEP_TURN, Stage.NIGHT_RISE
+            )
+            assertEquals("tick $tick never did", emptySet<Stage>(), Stage.entries.toSet() - others - seen.toSet())
         }
     }
 

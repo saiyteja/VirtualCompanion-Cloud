@@ -89,14 +89,14 @@ class CompanionService : Service() {
     }
 
     /** Nothing is drawn while nobody can see it. */
-    private fun setVisible(isVisible: Boolean) {
+    private fun setVisible(isVisible: Boolean, awayMs: Long?) {
         val window = window ?: return
         val character = character ?: return
         Log.d(LOG_TAG, if (isVisible) "Companion appears" else "Companion disappears")
         if (isVisible) {
             window.show()
             window.renderer.start()
-            character.onShown()
+            character.onShown(awayMs)
         } else {
             touch?.release()
             character.onHidden()

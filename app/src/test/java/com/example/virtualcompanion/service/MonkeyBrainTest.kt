@@ -2,6 +2,7 @@ package com.example.virtualcompanion.service
 
 import com.example.virtualcompanion.service.MonkeyMovementController.Stage
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.random.Random
@@ -75,7 +76,17 @@ class MonkeyBrainTest {
         assertTrue(morning.getValue(MonkeyAct.STRETCH) > 1.5 * noon.getValue(MonkeyAct.STRETCH))
         assertTrue(noon.getValue(MonkeyAct.CLIMB) > evening.getValue(MonkeyAct.CLIMB))
         assertTrue(evening.getValue(MonkeyAct.CLIMB) > 2 * night.getValue(MonkeyAct.CLIMB))
-        assertTrue(night.getValue(MonkeyAct.NAP) > 0)
+        // at night it goes to bed when it is left alone, and until then it yawns
+        assertEquals(0, night.getValue(MonkeyAct.NAP))
+        assertTrue(night.getValue(MonkeyAct.YAWN) > 3 * noon.getValue(MonkeyAct.YAWN))
+        for (hour in 0..23) {
+            val b = brain(hour)
+            b.onTouched()
+            b.pass(30f, MonkeyEffort.AWAKE)
+            assertFalse(b.wantsToBed)
+            b.pass(40f, MonkeyEffort.AWAKE)
+            assertEquals("at $hour", hour >= 22 || hour < 6, b.wantsToBed)
+        }
     }
 
     @Test
@@ -137,6 +148,10 @@ class MonkeyBrainTest {
             }
             val all = time.values.sum()
             quietShare[hour] = quiet.sumOf { (time[it] ?: 0f).toDouble() }.toFloat() / all
+            if (hour == 1) {
+                assertTrue("it sleeps at night", (time[Stage.ASLEEP] ?: 0f) / all > 0.9f)
+                continue
+            }
             assertTrue("too little variety at $hour: ${time.keys}", time.size >= 20)
             assertTrue("one thing fills the hour at $hour", time.values.max() / all < 0.6f)
         }

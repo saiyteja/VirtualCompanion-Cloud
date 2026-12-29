@@ -68,6 +68,10 @@ class MonkeyBrain(
 
         /** While the phone is locked or the monkey is hidden, it rests: two hours make it fully awake again. */
         private const val REST_SEC = 7_200f
+
+        /** At night it goes to bed when nobody has touched it for this time. */
+        private const val BED_AFTER_SEC = 60f
+        private const val LATE_HOUR = 21
     }
 
     /** 0 = very tired, 1 = wide awake. */
@@ -85,6 +89,13 @@ class MonkeyBrain(
 
     val dayTime: DayTime
         get() = DayTime.of(hourOfDay())
+
+    val isNight: Boolean
+        get() = dayTime == DayTime.NIGHT
+
+    /** It is night and the user has left it alone. */
+    val wantsToBed: Boolean
+        get() = isNight && aloneSec > BED_AFTER_SEC
 
     /** How much it feels like moving: energy and time of day together. */
     val drive: Float
@@ -166,7 +177,7 @@ class MonkeyBrain(
     /** How long it sits before it does something else. */
     fun sitSec(): Float = (4f + 6f * random.nextFloat()) * (1f + 2f * (1f - drive))
 
-    fun napSec(): Float = (45f + 45f * random.nextFloat()) * (if (dayTime == DayTime.NIGHT) 3f else 1f)
+    fun napSec(): Float = 45f + 45f * random.nextFloat()
 
     /** Must be called when an act begins, whoever wanted it. */
     fun onAct(act: MonkeyAct) {
@@ -195,7 +206,7 @@ class MonkeyBrain(
             MonkeyAct.STROLL -> 0.2f + 1.3f * d
             MonkeyAct.SIT -> 0.35f + 2.6f * calm * calm
             MonkeyAct.STRETCH -> if (time == DayTime.MORNING) 1.6f else 0.45f
-            MonkeyAct.YAWN -> 1.3f * calm * calm
+            MonkeyAct.YAWN -> 1.3f * calm * calm + if (time == DayTime.NIGHT || hourOfDay() >= LATE_HOUR) 0.8f else 0f
             MonkeyAct.SCRATCH_HEAD -> 0.5f
             MonkeyAct.SCRATCH_BELLY -> 0.45f
             MonkeyAct.LOOK_AROUND -> (0.35f + 0.4f * d) * (1f + boredom)
@@ -203,7 +214,8 @@ class MonkeyBrain(
             MonkeyAct.FLIP -> 1.6f * d * joy
             MonkeyAct.CARTWHEEL -> 1.1f * d * joy
             MonkeyAct.DANCE -> 1.7f * d * joy
-            MonkeyAct.NAP -> 3f * ((TIRED - energy) / TIRED).coerceAtLeast(0f) + if (time == DayTime.NIGHT) 0.6f else 0f
+            // at night it goes to bed instead, see wantsToBed
+            MonkeyAct.NAP -> if (time == DayTime.NIGHT) 0f else 3f * ((TIRED - energy) / TIRED).coerceAtLeast(0f)
             MonkeyAct.TAIL_PLAY -> 0.3f + 0.9f * joy * (0.4f + 0.6f * d)
             MonkeyAct.DOZE -> 2.2f * calm.pow(2)
             MonkeyAct.GET_UP -> 0.35f + 1.8f * d

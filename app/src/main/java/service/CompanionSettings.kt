@@ -18,6 +18,7 @@ class CompanionSettings(context: Context) {
         const val KEY_PLACE = "companion_place"
         const val KEY_SOUNDS = "companion_sounds"
         const val KEY_MUSIC = "companion_dances"
+        const val KEY_GREETS = "companion_greets"
     }
 
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -36,6 +37,11 @@ class CompanionSettings(context: Context) {
     var dancesToMusic: Boolean
         get() = prefs.getBoolean(KEY_MUSIC, true)
         set(value) = prefs.edit().putBoolean(KEY_MUSIC, value).apply()
+
+    /** Whether it says hello after the phone was unlocked. */
+    var greets: Boolean
+        get() = prefs.getBoolean(KEY_GREETS, true)
+        set(value) = prefs.edit().putBoolean(KEY_GREETS, value).apply()
 
     fun watchPlace(onChange: () -> Unit) {
         // Android keeps only a weak link to the listener, so it needs a field

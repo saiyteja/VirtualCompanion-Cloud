@@ -35,6 +35,7 @@ class MainActivity : ComponentActivity() {
     private var place by mutableStateOf(CompanionPlace.EVERYWHERE)
     private var sounds by mutableStateOf(true)
     private var dances by mutableStateOf(true)
+    private var greets by mutableStateOf(true)
     private var mayDisplayOverApps by mutableStateOf(false)
     private var hasUsageAccess by mutableStateOf(false)
 
@@ -56,7 +57,7 @@ class MainActivity : ComponentActivity() {
             VirtualCompanionTheme {
                 SettingsScreen(
                     state = SettingsState(
-                        CompanionService.isRunning, sounds, dances, place, mayDisplayOverApps, hasUsageAccess
+                        CompanionService.isRunning, sounds, dances, greets, place, mayDisplayOverApps, hasUsageAccess
                     ),
                     onRunningChange = { if (it) switchOn() else switchOff() },
                     onSoundsChange = {
@@ -66,6 +67,10 @@ class MainActivity : ComponentActivity() {
                     onDancesChange = {
                         settings.dancesToMusic = it
                         dances = it
+                    },
+                    onGreetsChange = {
+                        settings.greets = it
+                        greets = it
                     },
                     onPlaceChange = {
                         settings.place = it
@@ -84,6 +89,7 @@ class MainActivity : ComponentActivity() {
         place = settings.place
         sounds = settings.sounds
         dances = settings.dancesToMusic
+        greets = settings.greets
         mayDisplayOverApps = Settings.canDrawOverlays(this)
         hasUsageAccess = UsageAccess.isAllowed(this)
         if (startsAfterPermission) {

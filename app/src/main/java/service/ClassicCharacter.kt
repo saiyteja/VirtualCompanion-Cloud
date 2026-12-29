@@ -99,7 +99,7 @@ internal class ClassicCharacter(
         syncClipWithMovement()
     }
 
-    override fun onShown() {
+    override fun onShown(awayMs: Long?) {
         sleepAnimator?.resume()
         if (isLoopActive) return
         isLoopActive = true
