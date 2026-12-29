@@ -1,0 +1,151 @@
+package com.example.virtualcompanion.service
+
+import android.annotation.SuppressLint
+import android.os.Build
+import android.view.GestureDetector
+import android.view.MotionEvent
+import android.view.ScaleGestureDetector
+import android.view.ViewConfiguration
+import kotlin.math.abs
+
+/** Turns fingers on the character window into dragging, pinching, taps and long presses. */
+internal class CompanionTouch(
+    private val window: CompanionWindow,
+    private val size: CompanionSize,
+    private val character: CompanionCharacter
+) {
+    private val params = window.params
+    private val touchSlop = ViewConfiguration.get(window.context).scaledTouchSlop
+
+    private var initialX = 0
+    private var initialY = 0
+    private var initialTouchX = 0f
+    private var initialTouchY = 0f
+    private var isDragging = false
+
+    private val scaleDetector = ScaleGestureDetector(
+        window.context,
+        object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
+            override fun onScale(detector: ScaleGestureDetector): Boolean {
+                if (character.isBusy) return false
+                if (size.scaleBy(detector.scaleFactor)) resize()
+                return true
+            }
+
+            override fun onScaleEnd(detector: ScaleGestureDetector) = size.save()
+        }
+    )
+
+    private val gestureDetector = GestureDetector(
+        window.context,
+        object : GestureDetector.SimpleOnGestureListener() {
+            override fun onSingleTapUp(e: MotionEvent): Boolean {
+                character.onTap()
+                return true
+            }
+
+            override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
+                character.onSingleTap()
+                return true
+            }
+
+            override fun onDoubleTap(e: MotionEvent): Boolean {
+                character.onDoubleTap()
+                return true
+            }
+
+            override fun onLongPress(e: MotionEvent) {
+                if (character.isBusy) return
+                isDragging = false
+                character.onLongPress()
+            }
+        }
+    )
+
+    @SuppressLint("ClickableViewAccessibility")
+    fun attach() = window.view.setOnTouchListener { _, event ->
+        onTouch(event)
+        true
+    }
+
+    /** The new size grows around the middle of the window and stays on the screen. */
+    private fun resize() {
+        val oldWidthPx = params.width
+        val oldHeightPx = params.height
+        params.width = size.widthPx
+        params.height = size.heightPx
+        params.x -= (params.width - oldWidthPx) / 2
+        params.y -= (params.height - oldHeightPx) / 2
+        keepOnScreen(params.x, params.y)
+        character.onResized()
+        window.update()
+    }
+
+    private fun keepOnScreen(x: Int, y: Int) {
+        val bounds = window.bounds()
+        params.x = x.coerceIn(bounds.minX, bounds.maxX)
+        params.y = y.coerceIn(bounds.minY, bounds.maxY)
+    }
+
+    private fun onTouch(event: MotionEvent) {
+        scaleDetector.onTouchEvent(event)
+
+        if (event.pointerCount == 1 && !scaleDetector.isInProgress) {
+            gestureDetector.onTouchEvent(event)
+        }
+
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                window.isTouched = true
+                initialX = params.x
+                initialY = params.y
+                initialTouchX = event.rawX
+                initialTouchY = event.rawY
+                isDragging = false
+            }
+            MotionEvent.ACTION_POINTER_DOWN -> {
+                window.isTouched = true
+                isDragging = false
+            }
+            MotionEvent.ACTION_MOVE -> {
+                if (!character.isBusy && !scaleDetector.isInProgress && event.pointerCount == 1) {
+                    drag(event.rawX - initialTouchX, event.rawY - initialTouchY)
+                }
+            }
+            MotionEvent.ACTION_POINTER_UP -> {
+                val remainingIndex = if (event.actionIndex == 0) 1 else 0
+                if (remainingIndex < event.pointerCount) {
+                    initialX = params.x
+                    initialY = params.y
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        initialTouchX = event.getRawX(remainingIndex)
+                        initialTouchY = event.getRawY(remainingIndex)
+                    }
+                    isDragging = false
+                }
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                val wasDragging = isDragging
+                isDragging = false
+                window.isTouched = false
+                if (wasDragging) character.onDragEnd()
+            }
+        }
+    }
+
+    private fun drag(deltaX: Float, deltaY: Float) {
+        if (!isDragging && (abs(deltaX) > touchSlop || abs(deltaY) > touchSlop)) {
+            isDragging = true
+            if (character.movesWhileTouched) {
+                // it may have walked on since the finger came down
+                initialX = params.x - deltaX.toInt()
+                initialY = params.y - deltaY.toInt()
+            }
+            character.onDragStart()
+        }
+        if (isDragging) {
+            keepOnScreen(initialX + deltaX.toInt(), initialY + deltaY.toInt())
+            window.update()
+        }
+    }
+}
