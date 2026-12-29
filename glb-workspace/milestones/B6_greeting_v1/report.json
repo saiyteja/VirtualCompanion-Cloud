@@ -1,0 +1,263 @@
+{
+ "Hello": {
+  "seconds": 2.15,
+  "room body top/bottom/sides %": [
+   17.0,
+   6.3,
+   19.2
+  ],
+  "room tail": [
+   36.3,
+   21.5,
+   37.1
+  ],
+  "lowest_point": -0.002,
+  "longest_still_ms": 0,
+  "sharpest_change_per_frame": [
+   0.008,
+   "fing_R",
+   0.3
+  ]
+ },
+ "Hello_Hop": {
+  "seconds": 2.2,
+  "room body top/bottom/sides %": [
+   8.8,
+   6.2,
+   18.8
+  ],
+  "room tail": [
+   37.0,
+   20.6,
+   37.5
+  ],
+  "lowest_point": -0.002,
+  "longest_still_ms": 0,
+  "sharpest_change_per_frame": [
+   0.06,
+   "fing_L",
+   0.35
+  ]
+ },
+ "Peek": {
+  "seconds": 3.5,
+  "room body top/bottom/sides %": [
+   16.5,
+   5.7,
+   -1.8
+  ],
+  "room tail": [
+   41.2,
+   22.5,
+   17.3
+  ],
+  "lowest_point": -0.002,
+  "longest_still_ms": 0,
+  "sharpest_change_per_frame": [
+   0.009,
+   "fing_L",
+   0.22
+  ]
+ },
+ "Peek_Boo": {
+  "seconds": 3.9,
+  "room body top/bottom/sides %": [
+   13.8,
+   5.7,
+   -7.5
+  ],
+  "room tail": [
+   37.3,
+   21.8,
+   17.0
+  ],
+  "lowest_point": -0.002,
+  "longest_still_ms": 0,
+  "sharpest_change_per_frame": [
+   0.015,
+   "fing_L",
+   1.23
+  ]
+ },
+ "Run": {
+  "seconds": 0.92,
+  "room body top/bottom/sides %": [
+   12.4,
+   5.3,
+   18.7
+  ],
+  "room tail": [
+   31.6,
+   21.9,
+   19.7
+  ],
+  "lowest_point": -0.002,
+  "longest_still_ms": 0,
+  "sharpest_change_per_frame": [
+   0.061,
+   "legL_R",
+   0.52
+  ],
+  "seam_vs_largest_step": [
+   0.0359,
+   0.0803
+  ]
+ },
+ "Joy": {
+  "seconds": 4.2,
+  "room body top/bottom/sides %": [
+   5.9,
+   5.5,
+   13.5
+  ],
+  "room tail": [
+   26.4,
+   17.1,
+   20.7
+  ],
+  "lowest_point": -0.005,
+  "longest_still_ms": 0,
+  "sharpest_change_per_frame": [
+   0.057,
+   "fing_L",
+   0.62
+  ]
+ },
+ "Night_Down": {
+  "seconds": 8.9,
+  "room body top/bottom/sides %": [
+   17.3,
+   5.1,
+   13.2
+  ],
+  "room cap": [
+   3.5,
+   31.5,
+   4.3
+  ],
+  "room tail": [
+   29.5,
+   16.9,
+   24.9
+  ],
+  "lowest_point": -0.025,
+  "longest_still_ms": 0,
+  "sharpest_change_per_frame": [
+   0.031,
+   "fing_R",
+   4.08
+  ]
+ },
+ "Sleep_Eye": {
+  "seconds": 3.4,
+  "room body top/bottom/sides %": [
+   41.9,
+   4.9,
+   13.3
+  ],
+  "room cap": [
+   38.4,
+   28.7,
+   1.9
+  ],
+  "room tail": [
+   63.0,
+   21.9,
+   24.4
+  ],
+  "lowest_point": -0.028,
+  "longest_still_ms": 0,
+  "sharpest_change_per_frame": [
+   0.001,
+   "brow_L",
+   0.68
+  ]
+ },
+ "Sleep_Turn": {
+  "seconds": 4.4,
+  "room body top/bottom/sides %": [
+   41.5,
+   4.9,
+   13.3
+  ],
+  "room cap": [
+   37.3,
+   29.8,
+   3.0
+  ],
+  "room tail": [
+   61.9,
+   10.3,
+   24.4
+  ],
+  "lowest_point": -0.165,
+  "longest_still_ms": 0,
+  "sharpest_change_per_frame": [
+   0.003,
+   "fing_L",
+   1.67
+  ]
+ },
+ "Night_Rise": {
+  "seconds": 6.75,
+  "room body top/bottom/sides %": [
+   9.7,
+   5.1,
+   13.5
+  ],
+  "room cap": [
+   7.1,
+   29.9,
+   2.2
+  ],
+  "room tail": [
+   23.4,
+   11.3,
+   25.1
+  ],
+  "lowest_point": -0.135,
+  "longest_still_ms": 0,
+  "sharpest_change_per_frame": [
+   0.042,
+   "armL_L",
+   4.07
+  ]
+ },
+ "Asleep": {
+  "seconds": 4.4,
+  "room body top/bottom/sides %": [
+   42.5,
+   4.9,
+   13.2
+  ],
+  "room cap": [
+   38.3,
+   31.5,
+   4.3
+  ],
+  "room tail": [
+   63.2,
+   21.9,
+   24.4
+  ],
+  "lowest_point": -0.028,
+  "longest_still_ms": 0,
+  "sharpest_change_per_frame": [
+   0.001,
+   "foot_L",
+   2.6
+  ],
+  "seam_vs_largest_step": [
+   0.0014,
+   0.0029
+  ]
+ },
+ "gap to Asleep": {
+  "Night_Down end": 0.015,
+  "Night_Rise start": 0.042,
+  "Sleep_Eye start": 0.002,
+  "Sleep_Eye end": 0.002,
+  "Sleep_Turn start": 0.001,
+  "Sleep_Turn end": 0.0
+ }
+}
