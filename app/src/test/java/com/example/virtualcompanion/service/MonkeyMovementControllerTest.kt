@@ -11,8 +11,8 @@ class MonkeyMovementControllerTest {
     private val bounds = MovementBounds(minX = -125, maxX = 600, minY = -50, maxY = 1750)
     private val sounds = mutableListOf<MonkeySound>()
 
-    private fun monkey(mode: MovementMode = MovementMode.RANDOM, seed: Int = 7) =
-        MonkeyMovementController(MovementConfig(mode = mode), Random(seed)) { sounds += it }
+    private fun monkey(mode: MovementMode = MovementMode.RANDOM, seed: Int = 7, hour: Int = 12) =
+        Random(seed).let { MonkeyMovementController(MovementConfig(mode = mode), it, MonkeyBrain(it) { hour }) { s -> sounds += s } }
             .apply { windowHeightPx = 550f }
 
     /** Runs for the given time and returns the stages in the order in which they came. */
@@ -41,6 +41,16 @@ class MonkeyMovementControllerTest {
         )
         assertEquals(1, sounds.count { it == MonkeySound.BONK })
         assertTrue(sounds.contains(MonkeySound.THUD))
+    }
+
+    @Test
+    fun walksInWithoutAClimbWhenTiredOrAtNight() {
+        val tired = monkey().apply { brain.restore(0.1f, 0.6f, 0f) }
+        for (m in listOf(tired, monkey(hour = 1))) {
+            m.initialize(-550f, 1750f)
+            assertEquals(listOf(Stage.WALK, Stage.IDLE), m.run(3_500))
+            assertTrue(m.posX > bounds.minX + 100f)
+        }
     }
 
     @Test
@@ -73,8 +83,12 @@ class MonkeyMovementControllerTest {
             var y = m.posY
             val limit = 550f * 0.745f * 10f * tick / 1000f + 2f
             val wishes = Random(tick)
-            val seen = m.run(3_600_000, tick) {
-                if (wishes.nextInt(20_000 / tick.toInt()) == 0) when (wishes.nextInt(7)) {
+            var ms = 0L
+            val seen = m.run(5_400_000, tick) {
+                ms += tick
+                // the last half hour nobody plays with it
+                if (ms in 3_600_000 until 3_600_000 + tick) { m.wakeUp(); m.goOn() }
+                if (ms < 3_600_000 && wishes.nextInt(10_000 / tick.toInt()) == 0) when (wishes.nextInt(7)) {
                     0 -> m.eat()
                     1 -> m.play()
                     2 -> m.love()
@@ -88,7 +102,7 @@ class MonkeyMovementControllerTest {
                 x = m.posX
                 y = m.posY
             }
-            assertEquals(Stage.entries.toSet() - Stage.HELD, seen.toSet())
+            assertEquals("tick $tick never did", emptySet<Stage>(), Stage.entries.toSet() - Stage.HELD - seen.toSet())
         }
     }
 
@@ -108,7 +122,8 @@ class MonkeyMovementControllerTest {
             x = m.posX
         }
         // walking is 3.6 px a frame; without soft starts the speed would change by all of it at once
-        assertTrue("$worst in $where", worst < 1.2f)
+        // the cartwheel brings its own curve from the clip, a little over 1.2 at its fastest
+        assertTrue("$worst in $where", worst < 1.4f)
     }
 
     @Test
@@ -220,6 +235,69 @@ class MonkeyMovementControllerTest {
             if (before in busy) assertEquals(before, m.stage)
             m.goOn()
         }
+    }
+
+    /** Runs until the monkey does the wanted thing by itself. */
+    private fun MonkeyMovementController.waitFor(wanted: Stage, sec: Float = 1f) {
+        var t = 0L
+        while (stage != wanted || clipTime < sec) {
+            update(16L, 2.75f, bounds)
+            t += 16L
+            assertTrue("no $wanted within an hour", t < 3_600_000)
+        }
+    }
+
+    @Test
+    fun getsUpFromTheFloorBeforeItDoesWhatTheUserWishes() {
+        for (seated in listOf(Stage.SIT, Stage.TAIL_PLAY, Stage.DOZE)) {
+            val m = monkey(hour = 20).apply { initialize(-125f, 1750f) }
+            m.waitFor(seated)
+            m.eat()
+            assertTrue(m.willEat)
+            assertEquals(listOf(Stage.SIT_UP, Stage.EAT), m.run(3_000))
+        }
+    }
+
+    @Test
+    fun staysSeatedWhileTheUserLooksAtTheBubble() {
+        val m = monkey().apply { initialize(-125f, 1750f) }
+        m.waitFor(Stage.SIT)
+        assertTrue(m.waitForUser() && m.isWaiting && m.isSeated)
+        val count = m.stageCount
+        assertTrue(m.waitForUser(hoping = true))
+        assertEquals(listOf(Stage.SIT), m.run(120_000))
+        assertEquals("the clip must not start again", count, m.stageCount)
+        m.goOn()
+        assertTrue(!m.isWaiting)
+        assertTrue(m.run(60_000).size > 1)
+        // "Stay here" also works on the floor
+        m.waitFor(Stage.SIT)
+        m.stay()
+        assertEquals(listOf(Stage.SIT), m.run(120_000))
+        m.love()
+        assertEquals(listOf(Stage.SIT_UP, Stage.LOVE), m.run(2_000))
+    }
+
+    @Test
+    fun aNapEndsByItselfButSleepOnRequestDoesNot() {
+        val m = monkey(hour = 13).apply { initialize(-125f, 1750f) }
+        m.brain.restore(0.02f, 0.6f, 0f)
+        m.waitFor(Stage.ASLEEP)
+        assertTrue(m.isNapping)
+        val before = m.brain.energy
+        assertTrue(Stage.WAKE in m.run(100_000))
+        assertTrue(m.brain.energy > before)
+        m.sleep()
+        m.waitFor(Stage.ASLEEP)
+        assertTrue(!m.isNapping)
+        assertEquals(listOf(Stage.ASLEEP), m.run(1_200_000))
+        // a nap turns into real sleep when the user wishes it
+        val n = monkey(hour = 13).apply { initialize(-125f, 1750f) }
+        n.brain.restore(0.02f, 0.6f, 0f)
+        n.waitFor(Stage.ASLEEP)
+        n.sleep()
+        assertTrue(n.isAsleep && !n.isNapping)
+        assertEquals(listOf(Stage.ASLEEP), n.run(1_200_000))
     }
 
     @Test

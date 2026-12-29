@@ -1,0 +1,1364 @@
+diff --git a/app/src/main/assets/monkey_sounds/scratch.ogg b/app/src/main/assets/monkey_sounds/scratch.ogg
+new file mode 100644
+index 0000000000000000000000000000000000000000..087c6b3f5c6b29b8796d55acf816e578d4201a14
+GIT binary patch
+literal 5207
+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
+Q?IS$2_e9R0Q)bZr0Ty7xH2?qr
+
+literal 0
+HcmV?d00001
+
+diff --git a/app/src/main/assets/monkey_sounds/stretch.ogg b/app/src/main/assets/monkey_sounds/stretch.ogg
+new file mode 100644
+index 0000000000000000000000000000000000000000..40d9d3e6289ce7e947df0f9097c22869c353f13a
+GIT binary patch
+literal 10930
+zcmai3c|4T+_dm}p7+bQXlI2E>C<+-xlXUH2m~3HEibS%dvOGm8ZIX~AbrUH?3u%4o
+zrhU&cEix?^X+bIq`JEZMzwh_=&+qekjAuUEIp=-W&u841E%O2z{GYbi{&WPPMI@|@
+z2?>uCj}i9Aho_KMgyiKM;VxeJUrju+aIB28qUq3owDt7iZKQB?>C(vP&}HIz>i8EL
+zwRq){&=?!nMG1>_R)mKP&m)+_|NpR?yMO>LfL^SI(Vr!;>gh`3>^#Q4)wFvM@o}u3
+z>*x)d(_91Y>c?j39xk@q9ALQqQ5GM>3o_;;s-|bok<m@pxADzRGqAz8%^d6t7xyXI
+z{r;H83B%DjG859@np(-H{bSXqnLdx>tAu^+I_abA&K0B`=ip>L3rCMMDNeg)`ZZ(2
+z%njE~&#9*~EDX18cxQU6K26SUb3vMuMc=seWpfhMhiT}|am-4SnsZAd{m(hbffVPQ
+zYWm$dW#iI~I5OJlI_68%APb=QkYVN_Ls_M9r)1$4fD+eJ_2w$g+q*PxS82-0DEKiE
+zcaXt(j+uuYcf51V*7M8OmprXo%8l=yl04HS%N+qcJmu%DQk9mhTLK_cY?WE!n^_W;
+z*|vFyO!}tdG#~*ONXC4w*DQw|`-k5Ars~KS|M3LmhK`jiM+}vogfBfRwb_(DR!X7=
+zWP==?X?mUf4Kk_Wtayl3!D%UcTkNM;;9SL-Q0RDeP4>RbT25PG?1S5_g=P=%?NFhg
+zd;!jDE4*IpCp-LRP_^b!fswdx)r0qf!qGSIZBoUWtb*-l@r_v#zN5gU3f~-S*YNha
+zi2Gv2TS-1T>fUP>s))aqU8>F9_oxov+;6;pRjBmu6v;dZ$S5yYY18&aFWE9r+QM}H
+z933)l+WR@Z?WU}8X@zzjkK4lz=UB_=?^(rjHW&t+23#54jjBAy-yb2HbvJ3m++mj%
+zZ*Vp`T6SpLw7bTq?@2zaKOR4=I8)y2y3*Xq71w!Qkrs`<5uZ721!-p%_(xQn<vFuU
+za(J>5{B#g|JE^ftvOL8*hiqn-7RJaLl?}tGBUTN7`xni}qbL0D)2;b%w7#b@J|<76
+zSv>Wc$Bz$f%8mD{Ne&Qh4D3yA#-}fSk#BCO-+w*BqN7vmps^1N!oHyqdymtum!tGs
+zOjIaDt2#*R&FPe$%M-o(PmJAr%-vONJXPmCHRnH83-p{3>1i4I)FRN!GLXL@(kC}E
+zpgR6VUg(S7<d*+<0;MG)Dg#(&Ph@BR!OnhbwL{N|8+OYGxKd(|%zR_G<E>S;o>R7d
+zc=ob2xn+9`-tR3kDwj+FCGiw-%RG{pc{DMzEOAHs=IpS&xn)NSCf_;o@%)Jo|KB4g
+zF>pPAI6a3LJqMoNJRZJC&?V)?=xY9LrZ+Ff`0f+)VHqE**dU-jal=7lL;(Quw<}fe
+zKGt+o)^FgM@V!hLc=H;(`2SyXdur~cg21xG4*SSI_FhHajydhe^KKa)E^eC7X+7L@
+z&u~Lwo08e${F^+px$-x1=cMN_5i|yPqF<TaGP|xB^T4S?Z{7or(S(v49EYQS)q6Tu
+z9r2&(TvF{F@wO1Z-Z3okcR4np#5<zA3KxMi{>dGDl%+;+RRPw^^JLi@b3z`l+p>6f
+zIIWr?nVizX#Sb`!`*ZGa4EFC<W|!bsc3WZ21E<!)-A|kh(LN{w|LhFSm&^kt0}w@P
+zy6rZ1Q`L7<ndhz=*rYPAVUPKJa|=&zzMHCBgE!w#-Ho5C?>61dO_lGZGLNsu_sVtS
+zpACIz9{J3h->lAWs16PIp6rtw-#p#znfNP?#^cw(>d5B2f4AZ{dGlXb;;4mZT%adE
+z)DL$~2=r^>`!puw&JA8}&(!$*T>i6$P=0QFa2&sRLEy6{zF%YVi^h$?jmg)_%FjpL
+zIdS6HspI{pru3ix^dZOTsjHZw276Dwo6p%uulUFSm3d8S{D$0lUh%j~a&Ua;vnKn;
+z@$>k5Ld7Kaga)n-^{K%nk^F?@mbk#cy!b%hr2)MgpT@@r?g?%23H9p@4ZPVH-_q;)
+zwA!tyA^s^pzNIn#pS_VU`fyo1KX+p=&THEEdQDXGm?BSpd~;4<FfJPt6+Gkl<)~RF
+zBNxB0J#})Tyu;;6<G>e|=P$eE$2Yf+pZj{oCiACfB5}XwxWM4N_~x(==RLgnfj*(n
+zdig%zlaYzn-;-N3_)WbC`KE^4{fl~&OFql(;a6`&4%+e~1ASB8whvsM78f6YYpd>E
+zJ~8XUs<=(I=<`yV05n%a`o>MiW#A11G|~&_y3X0Gnuei(ou0+Ju91F^!yX&Uvtu9K
+z$m4C*NXz0((vO|*Y<RH5!`bCvdZQh?Y9r5oMMXn_|5l6iC;o;dXFZ&^9xWLc5MlA>
+zwmG*7cV}}9N^&Fv_c%uT(=dc$pz}9o*ZFb`^wV}YOY4?oJG<(aXv{UL+LIH414925
+zwRQQih9z~`&MWjwd;?rL)f%xo#Ka9G#7oZdcoBPIdAL=mqO%ch<?L*RT;W!VcFwq!
+zmost|GMU}r>%6=Qw{kIS^x$p90T*X8+$yT-pT;?1CWn<58|vRsUwoqC?6|q?Vd4$y
+ziz_aPiR<6UcHS-~zP%R1;ryz93jB}P)(ImbYrhr5K012V-^;aD%vCMZFZT1Lv_~j;
+zorm+binIO!+c+5`#52$0RuNU-aR9e+aki+|h}dEAy}<t%4n!=kYAuNEG;0-lMOf5m
+zL?8`++^V&4G1feEMGOy<a@M2Y)5Lzy&~-MGIyh&uS=(WA8MD^HoJ_Meox?n{R?T$Y
+zv^JfbY@YayCtGqjn-_5~hsRr9fqqXD`~7%xeRXMcTYboq1wpjt-7m8|&H2v~jBoeY
+zKQ>3tnjq;x?~A-U+!G()ESbZP4-D+J_q0F*MgzCORoLVAJ^87(q^EjgusPocdvZft
+zd;`UEs^bGR7Bq-^A_Hb@3TTRN?%lYEV_g&V;e2QRweFcW0lFB{P)r-Yz`=?=PR>}u
+z6&7x&+c}Q9X-b$%OO$xd7#lUBu`Dq?D6cy1lrn5aTb0>`DRO&`I8Tb-N^+F{t<C<o
+zO8c)jCiJ;mLEmg)F}uo&dr)^WLE@&AMoE5*yfuq$v5g~jFee9*TC~kfrsQzFzssIj
+zC1<CjXN4ih3)4J!&J}gz7Nboy`X8@qESQOQs~&NjBh+*bH@V>(``}V<7B9lA(Lc8H
+zQeI=oaf`N>X-e15s4hNH`(3oIlU?l}ao?s-C*7l}!9TW3Tug2?>wTHlg$3rqZJai(
+z^scMYivU)q(ZPPh_UXs<_N(oX8Y7lgh6OrGA*kR&^g|RIXKP||Hq_@y`V{SC^q2hZ
+zE6Le5Jdah9lRYvI>xgM>#kdyxc+QfwGUB)Q|Ms!Pm91oyt^e;^NxG7=p?Dr*t7L~C
+zBPjpw%l@~I$NSxfsv4P>!*jwCRMQGgRb!69SibtAzgT0mNQwP&0aULq@Y=F}&ONhb
+zM|EY)%8uGOvp1Q|y`yu4?Io+bQ8zYImv*pjflD1Gb|nVLAOxmd4^ukGD=OJa&oSUe
+zpTX+ZZpkJ`b7Mw^^d1;(rUrVG4ByeX8|&shuVcoI6>XUE*;>g?X@k=BHz4asU1iOf
+z)xF8!rHHZr5Kmfsi~!XBD1e(xrO}Ty|J-y#$|2*Xv?Er-*lqzO4U{g;-rhW8*TJf*
+zk6(8a%2=d~GzNnqc|$t{24na%!#(kP6oV+fF3efB*F?uJY<1k~gw^ZTCa)tmY+AP=
+zDP?_XQrh~Y)YPO6WJ)r&ly#|Vlh&ptCC3lkiXCO65F9jv%YYqkx3}EQSfsK1Y`MAH
+z?0t?*6E*m$p|z*fzGus1sqn&_<BVJ}J?TJty+!c{z|+fc>-!e$!@Q+PvLGx3sJCj6
+zxQ8G+x<1_W=M22Ra(NWYzwCKL5k5{Y)D|_c2(CI|1i!XK4P@vI*7+Yg=YB=D%s*cr
+z_oCLXWOc>Mni7`vgwPw6DQN@!kUwJ*Hx`OrrOEc?gy4e_BpT46+l4rs^;oW_w?cuN
+z_@l6u0rJkhOnCQ$0BXDe19rnp8zSg@)IdP?)T+bAm)r-or2V;BLWeM53ANqfXZ)LD
+zYib94-6i-_p^{ZLLh$7QmTBrZm<p6j3JAKrpt$BB6#Edx+inB50pQ_OfUN`^%?jzP
+z?tM>)d|EQL!=tJ@T>1Wo6;$aYE)!DjXw~NFJ)YNOJ=kMkb>tkW4=9fG*Rf=Z9C>L&
+znk~}<G>GZOBp8hl4Y<U(s7(~9LznpxfGtdNoH9XqJtc}?9iYMS01yN)p~#I0`O93z
+z#HUXdp6lN=r*Z#TW#TTI%(5rB<jj=w^RL&aR@oQ&ttsmBnv$jFE4B&EVk>%k>P0=S
+zg{H6vX;xZD{g!j!r#*a{A>GAMgQ#&PP}rsk9-*V*j-xsVPcfluIsxSK!6WBE@a?RF
+z6WD$0e+#XjHUatf-vHk(MUr<<^9ea5JCJv{{odwlz4nh!a_@;vRs<;v=}EJcO@n3@
+z$Nm8{s!&SI3%2%N26eeZp)$}DHqRnRn;`;<?s*d;<9!4fWetzsG!ci{^D3H3>llz!
+z|Ef#@4tDuNdyC>K$iLt~K=PHd+b>*|hm`XtUS_DS_WWL+;=UlbadHR-Y>e#fLsHQ_
+zOUeDcguu2qO;$n@DDz|RaX;}A)%NVGB3!udO$hcnNQ2cfX~?q6jBk9V2|B5b_MeqO
+zaTZfEW#}QD&TUCqIiBP=d>#Y;9Gw*eiG6meC$v>l&PR1*EP3pEA^1zrlA-w9Q!2$?
+z**D0hF0blk+^b_#y#pYWBNeH8WyBH%?_mbu`;aU-=tk3skOlc21cWXQA&Tz>sKN3`
+zDJWa@5uN`63q)TGK!*KpTlds2E|6HsI{=VN(|+~08#Q|>b)1$`9(A?Ud-TV)le-_@
+zR`?kjL%87XWarLF<bh5_k+qv3w#S;dadeR+&>$E;jOl`hQc9;7(Dgin32#yrL2#vy
+z4fo#BLFwbZ!Io)2dbCzGi~a1~hoMWlP@FP2#~7&o&NnnN#g<0Swmn4o-Xx07e}6fZ
+zeSYhe3*#2I`TwlT(vwgQkNV|L`?`}3l-UrCdSyVG2<R^)Hzi`JdukwT3|#JGL3EK9
+z<UoCkG6CwCdG&RfAWA`V5N1_8zmwaMY7C~FI6JZacmvOTY45sgEFmkS%Mo@ut)GL$
+zr`*Y_H)Lr&>3w%A!-6F-YVqw(f5%5w#^ssNt3b&p3dfOBTwgI=Y<+p^<WZVvE-jx4
+zl`qEu+17|LX;2l&zyKhf|D=J^C^~S}pgLRO*&)`B?EpdYuaKeA2m(^}?|G*o8Y&TJ
+zLQwgR#v1Qhy#d9-z?0)so3paj0M7l$8%0TMT=Z)eyljG`rF0=<H$jRojKuBNRT^|X
+z;1lEr1_dHIlr3(if%kkBAam7#OwOR?qkk8oYjG0~o~(gWGb&b$2Au;dgJ|$E!t$mJ
+z{CH8S03O|RC_10ev9mr*Ic3u&_e<*nF9`A^!AnA%>{NuA1od(zI93kR1z}4LoN<O<
+z&uBVC{um&wMlr$YJpsirp+HWX4PtQ<%1@cIK+yG+uLhOVTl#kD0{7;|5(Wrv?n_-r
+z15s0FBnTGlS1{d|M2Qf5t%^}cuj$9Azq;@_$WGN!V(!CnMU<dW>`rv`Gjx<mse7g)
+z{tb{6PZK-<(OU3;$~J(V{Vd=X=wa$hl7+6Hcn2541}bGbGEG)2NgM3`DP#lu7(Ydf
+z!iTqsCNxN2gz-hjCODAWHC8|~lnyGN^1Ael(Uvs@!W|C|6<qsm0z-+))XkwnYqFnC
+z_A@H)vq<^zBUtpJYq!uvqd@ZoK;qCs0-iS``POFybX4Ni(nE9s)4qhiFB5R?>+{o0
+z5NI1UTM}T+faox5UHBQo5Ojm9A_CAb>gZ_Yy|T;3T*$MDmP9v!*jA$<MT$yhRX(G^
+z3v$@y$R7a^=0ljCB%)Qokbo{38bl|f(w#$Ofjb_A&X&SEMcZ3W0qj2S9!|iLyM2`?
+ze1MA^8g%s1mYlE7=(nl+0P5rIfZC}hGDagPswl0GVYxe{YOl^~QyNZSvLITSN?_1w
+zg|BS*tP*WVR1)MqQ@YX!0Prgm@|Qzj77R?41L_pof===TAp7M2J{kge??V()$4V*^
+znd*?qk!}ZSqyehT6Vaa+&Yp|gti~W)RG(LG_s87V7mj`H^pZ{Y6KmO6ENu~7G$DlJ
+zq7y+NMcSneQ>BIi;8mws`gR7%Rsi^l(a|4|`_9IwZ5mMaP^qiEBJ|x6rZI36oK_+a
+z+fAlp0D3-z;8)JxP6x7;4x%5RZiv*i8fxl2wzzsF9WWZ~KTMaClpm7VV*oRl5JV{M
+zgLCjGf?f&o!yNS0>O<@#SVAB*XRHG((9eYvkX_uk6#0%qxEqiu%`4ZtmuRCqCmf1G
+z7ZLHak<0p)f(3|wYzt5mfpkOv|NK3p{)qCP%+IfwgRyUPB#M`~Kq3^&f-OyPCP6B~
+z86%Bh>RsQN&`&@BLAgP3ybORA`syqv0D%*ddf<*Gv7ZJ!O0l35c~}?p1QinYl<5!P
+zdLTv2Zpj2G5EMkvg{w?uA*DR1zO;Ul{zBf1$5V}OdFP6&N2~TBJ<uMiVTj%yBd9V(
+z?lJ{MYvPeKoG0kRO!Uu|g8?RZd_ufsFbu4Dj)m2Z0@Sn?W|T)mNZGv<J>3BCuI=LK
+zt~wde`8xEghS7H!6L+ONR-t^c<{R>IvXr&9ey)|9tvo?lB6Ysh*Jmn-P_R1O>Hy&u
+ziio8P=EEdB!;iH7D=*;ONdnHB0=(3Ou0h-~0;5)rP#&n60m#x;ghegE2jDx4Te(Z+
+zqja*i52}8vZFLp{rmsG*PZp>+{X$#Cpz@$k7wV(*jAFKXrKHCkv<s6M-Vx&00+jUC
+zY(;ok2$a();vP%tH~#x-OhFh6aJC3z@MvgzhR{2oK^_tigC4}6yv6!D`>pRu%($oe
+zjR^SeDwizwW~<p>D+y??$Uvj54F@QTqzr?~U+u}raa1lp-h1Lx-a>U*V}gq_MMqFI
+z19>db+72kj@+El_U1IR&f?*7(AFEXW<4V`caR39!xZ$s<NI2F~?Am<fV+ryzh@}a)
+zvP!|>gi!!M`tvIb@-XinMYW*CEL2APgMO6eOw$b7opj*K#CrAJOIU!wm{a{I5=;h)
+z4X%gj#Xvey@>)O*QzpL$N|TFe(C4NA<akH~5{t`dq*OT?3$H)%X5J2691dg6<FYzz
+z63RPuuMt5ts<$(MtecmNyqWK0lCnBt@;P}qORegeKMKpccgJx?)SsA&;`kD1`IMR>
+z_aT_lErkq_8Ycho0OoslfY}+y0*#c09CSKu3^4+9ymRPyl0?NYi20+f`A8|oq0hfc
+z4FH(yFhxz{qgfi$+;FFFTqJLsb0Mcvx#Q4>!siZQ=IZ&sL%!(K9(WKd2et-qJ{qfv
+zN345XI*eF;>yQaVq2B{{7YZJV>LsmhF}Tb_7F;lL^`Y9M(HKE##VwymtDZM=)iM6a
+zsi8$Wp6Bj?t^lHag!Uc1dWY^p%>je6FJ!Z@g2E6=^xqf@+fD<9>V7jYeFH)o`~($>
+zHWK~e*WVyQy1q(Gpj39FDhZgl6~HtUF{@whg|xq6kXgt>1~z!zcStaO?2CGNX0|#X
+zbkFmaV)y*Bqzw~n3yL1Q#OQUW9_@H`MQ+f4%~eUgAwWr5r^C&G!Rah=#(d(@0YU(z
+z;%~DfTLOT~g5^NExDrtIbtbC%+b=%aVO%LfpLY<oD=rOby4~9x5s)jtymZm;#=m;$
+zjnMRb$~%XBvt8jPB2ctBFQ>>U`t}VD|H8%2X?bd(2_LmfQSlJZ!p|-<sN4?RW%PeF
+zkJ^)It%TxK%y>=cXBX+DLojwGL}FAMQiQ8p3U74}t-dM)f&+cN<Dv33KY|9=@jf?r
+z=n8(0N__#8*95vXMm??Cnw)T}`rbRXoR=kk<a+oa*{)9aMJWHa<pf6PM1oqQ46O|E
+z7BRv=-xc&Ck(3+=9}v*zgO^P6vD8AyNpv<iISNgGzXEKiuwH*4VOEYj2yC1qFb}q5
+zB8y@Tso?5b4Cz7TQ7=n#!u8KAcz-GOtD&WFC<_=sp$mDq(WH;~Fv(hF^0YpzV8IP3
+zpi5R`#q(_maHXLgbC3zfa?uXN+G80Syy#Cf!CHj(B@U6OY=an9?!ZtjhJxt9W1CPT
+z&%aGU>F}soNzsDJPjq=X?|w5>aKFuV==_R&C#+OJ^mpn8Odgf1X()M_3p|(vvk1tP
+z8cBH3-^|gdX4}caMcnA7E+F)fy9DEmXg(9|e;V#S3Qsv|r+S({ttG(jWakG0R`j1_
+z>VpnWYQSS<Dl;EpFFKc(vv*b4`@?OwM+a6f+PEC)!9|~Sw^91Ua!^c3!GrK*B6=op
+z39#8m===-*U!_=D*PdWO;(08hGmsDW0JOdiL_o;}5%9;J0=!McoJ<N`^S`{JH)E_R
+z3!C&r4l0i^WJZXGTb=R#v@XUz?`<Y2_EItILL(A|FQ<vLpcu%>_wjeg5oaGbJq}!1
+z5X=Hn3&Y)H0GAqs{WC5cjr5k`|5?WXEFU!NO%e^x#`0e0!^%U*&DC%@11vZK45s0<
+z%QT_b;%?W}v-Qt-e@pIgSXC()PV<PpH{I%75S^M&P@fo(PjJJf$ls~Pbg0=2JZMxC
+zx{?`M;VeAb!99GbEJMntS7UcDO8f_kkhL|kZ&$}(V{lCS#1mACbCm)LWkn0a3L~n^
+zE5@mN$a8z=iRYnzFU0B&Pceu*H+2+hpE|}6X%a975@YD(?;0oniY=W=An^PG^Iu^7
+zO2DkCNU9FSxrt1NBK>IeY~6sWMXNr~Q%CKI#33j>;7SkH`Tsoa!3m%<gAfqI=DtVo
+zOx%r@+mB<l?ybi?;bA}>%F<;i#$OxFoq+vN8UNeY``(&}!v}*7t-H~2r_-T}2KksW
+zp#u{w`4G846A>DAt`@#b9J3N&(ZWd7rN@^(F<Ize4WbDY9ZRe0899^m&LupFZQDG>
+z;kBKyxMUMYm?pZFu%-Y!SmXy4h{jV;*#_(tw<G>Efh;6OVSzY^Rxs-x`d`NohJ{2N
+ztRI8AeWD6W-hJV3{BYO;y+YU$^cYR9^6BXy+<_cer9#Ha=OgGrn=^7u-wZw9+UA{n
+zc7cbI;bc6l^sQ3E&`$O+G{1j-iZ>Q;P7W?Ip#JFZ!Ya-?4>j_~0RmD9FzrPpZJvX;
+z_BBhGgZcu*%Xo$-WbJyJcSv-l_YwyCX0`>6Qp=U0OB&>Y3W_kRqn$5#y)Nc!%7oAm
+zv5$SvC|!&~eEEoZ9gggUb2Rva5HJ)*iW<`)Ukp#TJ}JSYT|oXkg0T$9Ak5zI2GuSa
+z@<vl~mjmvtKP^9g`ZPHZsOmFgr9j8W>Y%omv+9*hI5(3a90x%KK@FujQ#i`aoINRL
+z%@A^m2IAAu+H!`~V6_3X=expB;dDqiY$RTZt#4>K!DYe}OypQNk_q{Eoxg81)+hu0
+zxrn#>0w$!Z^0sMSvcp`z=KYjiXjwJSpWC4wn$BKZCI^Dcic)Zcj<jDjT)=|HZ|gs8
+ziS}(<Csg4S;T6jXM~DZVsLXS}I7H=c@F=BM(xHPe7f8qh_2WP)3aPyX_xqGh69?W-
+z#N06AFFeG5#~THm1qk6e%s7C*Q$Oh5**uBt`qAEss|{0wu>h;5fr5m1M*UJf&B049
+zgV&h4xd<U%6d#eIegyAlh+Zv&i}FxEe%o)U7cScc_7=e1jta?YGy%9X34dsxVM2$>
+zB~AovP~q(Q%jN>=ry_XW7de3Z&MSrHh)Fa?{~Q$q1)!{FgXD^qar?)xAmUGP<m#>R
+zD^XdSoEWz{IyyRhS?JP`KyRKae+S}IaiLyGb8L1KM~ihTjp2fmhr?j-Lx?j2Au-Nl
+z#1FW~Zn7vhf|Q0=DzJ1kkfyDCAfqtdRbJh)LfChIv@K$Lb^KJ6$F7>Q6WulQ@~d?K
+z*Dc`Au~e+We;v5HV14)L&}{gJiIn$TsMoW)X#Sz!`~A=lPaV8VlLIn5`d1@v2_G4i
+zoW*nT9vt7r?N{)4@;wt?JzYV-nIaIpP=VrQ7o@p^F&N^3a?M{AkvPk5JQSbZxrs%D
+z)tr0k?hHCdKBPix|IYcVp1`cj`=#KHWf)CrthsH$j@LEjE0ue+lHB+7?=Js+x{Z#Q
+zMtpzq$w}Hn9=_2Ykt33e20nu*9)vrg&%zVh9fCK}p!B{wLF%i~(S=FX!i(V#tT5v=
+z(;Z|%r(;hpdhpD*>Na@E)z^JK*6zyVn{n5grKN2PPIP3{A9r~deyz7YUYG533eEA`
+zi&Amuh5kzs%H!KPpnzw1Nz0#Yf){P?DuGH;1Rjv5^yU)e^a)pR(0<D6g)L)UDXr?8
+z5Ak+5$@J#;?UR5^`j!#~z}Z(CK<i6g!2JF-Sr)BuN=Ke|cjZv$@>%Xv!t(}vcj@B}
+z;xHTiOV;Y^`03PA*laI7lHjP$??e(%d+<h$a-U1U3_K?<@4<}ujwQZ2dv@pLYArK@
+ze9AjHT_2*|dd6HJpxf_4E$Fxxt^n#m^K(MSL9Lo@n~A4b?@r}k$?Q}Ehr1QJ*U^1J
+z^ec`gig2ctsSCVP?}N?1wH#G5Q(5$gA*!DR<f}Xe==dF?k;~krps&UUD%aOtncpdg
+z<>fzV?$TfimC1jxu!h@@HWf34*mfTaV2m;q8LDQ_)}-8exI19gpta=e&{so<+*iAi
+z`?E=tBYNCG9&<#@${{~2#H6X^CJ;U8F#(RsKt(#LLT>DK5DL;RojkkP2D-Y_W@Bz!
+zj`Su@0`8iI&%li;{kwL#P#3f^@k&-T`FhX7FUc`JD=%)<^QGZISyZDeda;DIHbj}S
+z)rOhHvY4C2O)%t1J5#Pty<&h>=p+!e*2}}!uinsJ8_EP3%N6^7?9+x*uY$km(#S40
+zWtoCbG+U7%Ya2$JMyH@fV0qq9s%LX8$?vmDUE*G2Nwv@gUuUr@z33m!MvWAO@bN%6
+zy;YmY|HXz!*L}g6Wk&P383Zd<+^9Y3p1PH&YzjVIy$8<hEQrGTV$KRWEVZ#53yBx~
+zud*YoIP*cPV9K40cWbX_JGRC7O<io8D`sC>b0X0}v}>#o5O~CvG*L%5*v=w6wnDwt
+z0w!teE=TU{Wy9ri0_MYO<x@TX;Ne4fZh83{*ev}yp(kz(b$sxp@}q2JL5Ou0*k%^>
+z<*5z{ry2FwkG&}~Or@Hp(;`Dz{Jp7%u^H34q>+)<a?~$P@{%$LE5PH!S{iqM2EfoZ
+z5XCZO)Ynb=_QwQBeD~LcK#0!u<&ML|#(>T!WsS*k2-@(^J%8CRDk?Mxbd@#F1q>Hf
+z?LLIne7sDWZbR2I9-%`WI1M(^0y^B=MWX_*VKsRYxIF|6j;E1(P3PWqpQ#G@qh>e%
+z0rG>ZZHSA#N2m>Y>o2G*B(w^m?qqOd41*?yf3klzwOWMbJ33dF3%OshtB7ix&INRH
+zNqd+&$jGswS2M}wQXssE7h^|gTz7d;ng~Ln;rrOLoq9m;KB^9Jj$>fJ9I{MaAI_W%
+zzrsJiE9LIG9yF0XKkwU}x-nNJ&Lmh1pXt#IfhGO75I{EWWr}7SqZkKy;2R?g7AJr_
+zDFsP*Aa?xdQnSqf>{>hAji9W3f+wU-An@?)r*%7zn|s~XqAq;$mFTIG`wm41IKh|&
+z<s*DUS4#`58!wXK*3m%Qizu58prRv;4*5spFNVwqW8n-)XjI%q*2qGb2CN@d#JS84
+zSf8CmcivT)(5Cc6a*$qOOffNS4Yyy<U_gyr4XSuhW04A$7pGpRnFf77#)c;mVV7(h
+z2>9~CiEjGs4A-@vGRcBheKyCBap(V$67eFT=Jmww`dCDO)Nfp=p|xPcyoZ5P+cx15
+zo%);@^jwBAQb=}&Rv}h~CeYfnTZ+7(7*IF;AU&vTP=3tOeGUV*8KqA%eI%|Vn*O`q
+zYdtx!Ya%g&1>=uv+P+Gb%L@Fk^CF|{QqpB9avF6%n%0vb2leZ%O-}vwmUce&=U9_1
+zY%UgzM+R(GbmSe>>Nj~dx-{)W`pyFdjJLaIs=T}+n`N`{);0lj6^-pbaixOx^2}1k
+zx!62<sGIkwwfbv*9<*KcS!bd`;u8Mipn^#ebvC0Ta@9rLaVJ)l9Nm;Ee+;HNSr_Vc
+xReq%gl9EU>ONa4)W^B9m{*wHSxWx-{wY#k>4U&>T&sg7b6^Fg-T!XbX{13vNWE=nh
+
+literal 0
+HcmV?d00001
+
+diff --git a/app/src/main/java/service/MonkeyBrain.kt b/app/src/main/java/service/MonkeyBrain.kt
+new file mode 100644
+index 0000000..1b150e8
+--- /dev/null
++++ b/app/src/main/java/service/MonkeyBrain.kt
+@@ -0,0 +1,220 @@
++package com.example.virtualcompanion.service
++
++import kotlin.math.exp
++import kotlin.math.pow
++import kotlin.random.Random
++
++/** Everything the blue monkey does by itself when nobody asks it for something. */
++enum class MonkeyAct(
++    /** The act becomes likely again only slowly within this time, so nothing repeats obviously. */
++    val pauseSec: Float,
++    val energyCost: Float,
++    val isSeated: Boolean = false
++) {
++    CLIMB(35f, 0.035f),
++    STROLL(14f, 0.010f),
++    SIT(50f, 0f),
++    STRETCH(110f, 0f),
++    YAWN(80f, 0f),
++    SCRATCH_HEAD(90f, 0f),
++    SCRATCH_BELLY(100f, 0f),
++    LOOK_AROUND(70f, 0f),
++    WAVE(100f, 0f),
++    FLIP(90f, 0.020f),
++    CARTWHEEL(120f, 0.020f),
++    DANCE(100f, 0.020f),
++    NAP(240f, 0f),
++
++    // while it sits
++    TAIL_PLAY(60f, 0.005f, isSeated = true),
++    DOZE(20f, 0f, isSeated = true),
++    GET_UP(0f, 0f, isSeated = true)
++}
++
++/** What the monkey is doing at the moment, as far as it changes its energy. */
++enum class MonkeyEffort { AWAKE, SITTING, DOZING, ASLEEP }
++
++/**
++ * Decides what the monkey does next. It has some [energy] and a [mood], knows the time of day and how long nobody has
++ * played with it, and remembers when it did what. It only chooses; [MonkeyMovementController] does the moving.
++ *
++ * Low values only make it calmer: it is never angry, never suffers and never asks for anything with a notification.
++ */
++class MonkeyBrain(
++    private val random: Random = Random.Default,
++    private val hourOfDay: () -> Int = { java.time.LocalTime.now().hour }
++) {
++    enum class DayTime(val activity: Float) {
++        MORNING(0.90f), DAY(1f), EVENING(0.60f), NIGHT(0.15f);
++
++        companion object {
++            fun of(hour: Int) = when (hour) {
++                in 6..9 -> MORNING
++                in 10..17 -> DAY
++                in 18..21 -> EVENING
++                else -> NIGHT
++            }
++        }
++    }
++
++    companion object {
++        private const val BORED_AFTER_SEC = 180f
++        private const val VERY_BORED_AFTER_SEC = 480f
++
++        /** The mood returns to the middle in about this time. */
++        private const val MOOD_FADE_SEC = 2_400f
++        private const val LOWEST_MOOD = 0.3f
++        private const val TIRED = 0.32f
++
++        /** While the phone is locked or the monkey is hidden, it rests: two hours make it fully awake again. */
++        private const val REST_SEC = 7_200f
++    }
++
++    /** 0 = very tired, 1 = wide awake. */
++    var energy = 0.85f
++        private set
++
++    /** 0 = low, 1 = very happy. */
++    var mood = 0.6f
++        private set
++
++    private var now = 0.0
++    private var aloneSec = 0f
++    private val doneAt = mutableMapOf<MonkeyAct, Double>()
++    private var last: MonkeyAct? = null
++
++    val dayTime: DayTime
++        get() = DayTime.of(hourOfDay())
++
++    /** How much it feels like moving: energy and time of day together. */
++    val drive: Float
++        get() = energy * dayTime.activity
++
++    /** 0 while someone has played with it lately, 1 after a long time alone. */
++    val boredom: Float
++        get() = ((aloneSec - BORED_AFTER_SEC) / (VERY_BORED_AFTER_SEC - BORED_AFTER_SEC)).coerceIn(0f, 1f)
++
++    /** Values from the last time, see [MonkeyMemory]; [awaySec] is the time that has passed since. */
++    fun restore(energy: Float, mood: Float, awaySec: Float) {
++        if (energy.isNaN() || mood.isNaN()) return
++        this.energy = energy.coerceIn(0f, 1f)
++        this.mood = mood.coerceIn(LOWEST_MOOD, 1f)
++        rest(awaySec)
++    }
++
++    /** The monkey was not to be seen for a while. */
++    fun rest(sec: Float) {
++        if (sec <= 0f) return
++        energy = (energy + sec / REST_SEC).coerceAtMost(1f)
++        fadeMood(sec, 0.55f)
++        now += sec
++        // it does not count as being left alone: the user could not see it
++        aloneSec = 0f
++    }
++
++    /** Must be called for every step of time in which the monkey can be seen. */
++    fun pass(sec: Float, effort: MonkeyEffort) {
++        now += sec
++        val perMinute = when (effort) {
++            MonkeyEffort.AWAKE -> -0.010f
++            MonkeyEffort.SITTING -> 0.045f
++            MonkeyEffort.DOZING -> 0.12f
++            MonkeyEffort.ASLEEP -> 0.35f
++        }
++        energy = (energy + perMinute * sec / 60f).coerceIn(0f, 1f)
++        if (effort != MonkeyEffort.ASLEEP) aloneSec += sec
++        fadeMood(sec, 0.55f - 0.15f * boredom)
++    }
++
++    // ------------------------------------------------------------ what the user does
++
++    fun onTouched() = please(0.03f)
++    fun onLoved() = please(0.20f)
++
++    fun onPlayed() {
++        please(0.12f)
++        energy = (energy - 0.04f).coerceAtLeast(0f)
++    }
++
++    fun onFed() {
++        please(0.14f)
++        energy = (energy + 0.25f).coerceAtMost(1f)
++    }
++
++    private fun please(more: Float) {
++        aloneSec = 0f
++        mood = (mood + more).coerceAtMost(1f)
++    }
++
++    // ------------------------------------------------------------ decisions
++
++    /** The next act while it stands. */
++    fun nextAct(): MonkeyAct = choose(MonkeyAct.entries.filter { !it.isSeated })
++
++    /** The next act while it sits. */
++    fun nextSeatedAct(): MonkeyAct = choose(MonkeyAct.entries.filter { it.isSeated })
++
++    /** How long it stands still before the next act. */
++    fun pauseSec(): Float = (1.2f + 2.3f * random.nextFloat()) * (1f + 1.5f * (1f - drive))
++
++    /** How long it sits before it does something else. */
++    fun sitSec(): Float = (4f + 6f * random.nextFloat()) * (1f + 2f * (1f - drive))
++
++    fun napSec(): Float = (45f + 45f * random.nextFloat()) * (if (dayTime == DayTime.NIGHT) 3f else 1f)
++
++    /** Must be called when an act begins, whoever wanted it. */
++    fun onAct(act: MonkeyAct) {
++        last = act
++        doneAt[act] = now
++        energy = (energy - act.energyCost).coerceAtLeast(0f)
++    }
++
++    /** How likely an act is right now, compared with the others. */
++    fun weight(act: MonkeyAct): Float {
++        // never twice in a row; getting up is not an act of its own
++        if (act == last && act != MonkeyAct.GET_UP) return 0f
++        val since = doneAt[act]?.let { (now - it).toFloat() } ?: Float.MAX_VALUE
++        val fresh = if (act.pauseSec == 0f) 1f else (since / act.pauseSec).coerceAtMost(1f).pow(2)
++        return wish(act) * fresh
++    }
++
++    private fun wish(act: MonkeyAct): Float {
++        val d = drive
++        val calm = 1f - d
++        val time = dayTime
++        // tricks need a good mood
++        val joy = ((mood - 0.35f) / 0.45f).coerceIn(0f, 1f)
++        return when (act) {
++            MonkeyAct.CLIMB -> 3.2f * d.pow(1.3f)
++            MonkeyAct.STROLL -> 0.2f + 1.3f * d
++            MonkeyAct.SIT -> 0.35f + 2.6f * calm * calm
++            MonkeyAct.STRETCH -> if (time == DayTime.MORNING) 1.6f else 0.45f
++            MonkeyAct.YAWN -> 1.3f * calm * calm
++            MonkeyAct.SCRATCH_HEAD -> 0.5f
++            MonkeyAct.SCRATCH_BELLY -> 0.45f
++            MonkeyAct.LOOK_AROUND -> (0.35f + 0.4f * d) * (1f + boredom)
++            MonkeyAct.WAVE -> 1.5f * boredom * (0.3f + 0.7f * d)
++            MonkeyAct.FLIP -> 1.6f * d * joy
++            MonkeyAct.CARTWHEEL -> 1.1f * d * joy
++            MonkeyAct.DANCE -> 1.7f * d * joy
++            MonkeyAct.NAP -> 3f * ((TIRED - energy) / TIRED).coerceAtLeast(0f) + if (time == DayTime.NIGHT) 0.6f else 0f
++            MonkeyAct.TAIL_PLAY -> 0.3f + 0.9f * joy * (0.4f + 0.6f * d)
++            MonkeyAct.DOZE -> 2.2f * calm.pow(2)
++            MonkeyAct.GET_UP -> 0.35f + 1.8f * d
++        }
++    }
++
++    private fun choose(acts: List<MonkeyAct>): MonkeyAct {
++        val weights = acts.map(::weight)
++        var x = random.nextFloat() * weights.sum()
++        for (i in acts.indices) {
++            x -= weights[i]
++            if (x < 0f && weights[i] > 0f) return acts[i]
++        }
++        return acts[weights.indices.maxBy { weights[it] }]
++    }
++
++    private fun fadeMood(sec: Float, toward: Float) {
++        mood = (toward + (mood - toward) * exp(-sec / MOOD_FADE_SEC)).coerceIn(LOWEST_MOOD, 1f)
++    }
++}
+diff --git a/app/src/main/java/service/MonkeyCharacter.kt b/app/src/main/java/service/MonkeyCharacter.kt
+index 89f55f3..b4f65c0 100644
+--- a/app/src/main/java/service/MonkeyCharacter.kt
++++ b/app/src/main/java/service/MonkeyCharacter.kt
+@@ -1,5 +1,6 @@
+ package com.example.virtualcompanion.service
+ 
++import android.os.SystemClock
+ import android.widget.Toast
+ 
+ /** The blue monkey: connects touch and menu with [MonkeyMovementController] and [MonkeyCompanion]. */
+@@ -16,6 +17,8 @@ internal class MonkeyCharacter(
+     private val renderer = window.renderer
+     private val sounds = MonkeySounds(window.context)
+     private val movement = MonkeyMovementController(onSound = sounds::play)
++    private val memory = MonkeyMemory(window.context)
++    private var hiddenAtMs = 0L
+ 
+     // walks by itself and does not attack
+     private val menu = CompanionMenu(
+@@ -39,6 +42,7 @@ internal class MonkeyCharacter(
+ 
+     override fun prepare() {
+         // walks in from outside the screen
++        memory.load(movement.brain)
+         params.x = -params.width
+         params.y = window.bounds().maxY
+         companion.attach()
+@@ -46,17 +50,25 @@ internal class MonkeyCharacter(
+         movement.initialize(params.x.toFloat(), params.y.toFloat())
+     }
+ 
+-    override fun onShown() = companion.onShown()
++    override fun onShown() {
++        if (hiddenAtMs > 0L) movement.brain.rest((SystemClock.elapsedRealtime() - hiddenAtMs) / 1000f)
++        hiddenAtMs = 0L
++        companion.onShown()
++    }
+ 
+     override fun onHidden() {
+         menu.dismiss()
+         companion.onHidden()
++        hiddenAtMs = SystemClock.elapsedRealtime()
++        memory.save(movement.brain)
+     }
+ 
+     override fun stop() {
+         menu.dismiss()
+         companion.detach()
+         sounds.release()
++        // while it is hidden the values were saved already
++        if (hiddenAtMs == 0L) memory.save(movement.brain)
+     }
+ 
+     // the monkey answers at once, without waiting for a possible second tap
+diff --git a/app/src/main/java/service/MonkeyCompanion.kt b/app/src/main/java/service/MonkeyCompanion.kt
+index 83faed2..4dd0b03 100644
+--- a/app/src/main/java/service/MonkeyCompanion.kt
++++ b/app/src/main/java/service/MonkeyCompanion.kt
+@@ -31,6 +31,9 @@ class MonkeyCompanion(
+         private const val TAG = "MonkeyCompanion"
+         private const val SCREEN_CHECK_SEC = 0.5f
+ 
++        /** The crown is this much lower while the monkey sits, as a share of the window height. */
++        private const val SEATED_LOWER = 0.13f
++
+         /** The picture stays this long after the catch, until the food in the hands has surely reached the screen. */
+         private const val HAND_OVER_SEC = 0.05f
+ 
+@@ -99,9 +102,10 @@ class MonkeyCompanion(
+             renderer.playAnimation(monkey.clip, monkey.stage.loop, monkey.stage.blendSec, restart = true)
+             if (!monkey.isWaiting) bubble.close()
+             renderer.maxFps = when (monkey.stage) {
+-                MonkeyMovementController.Stage.ASLEEP -> 30
++                MonkeyMovementController.Stage.ASLEEP, MonkeyMovementController.Stage.DOZE -> 30
+                 MonkeyMovementController.Stage.IDLE, MonkeyMovementController.Stage.CURIOUS,
+-                MonkeyMovementController.Stage.HOPE, MonkeyMovementController.Stage.CLING -> 60
++                MonkeyMovementController.Stage.HOPE, MonkeyMovementController.Stage.CLING,
++                MonkeyMovementController.Stage.SIT -> 60
+                 else -> 0
+             }
+         }
+@@ -169,9 +173,10 @@ class MonkeyCompanion(
+                 if (every(1.45f, 0f, Float.MAX_VALUE)) sky.z(middle - monkey.side * w * 0.20f, params.y + h * 0.50f)
+             else -> Unit
+         }
++        // a nap is the monkey's own idea, so the screen stays as bright as it is
+         sky.setNight(
+-            stage == MonkeyMovementController.Stage.ASLEEP ||
+-                    (stage == MonkeyMovementController.Stage.BEDTIME && now > 1.6f)
++            !monkey.isNapping && (stage == MonkeyMovementController.Stage.ASLEEP ||
++                    (stage == MonkeyMovementController.Stage.BEDTIME && now > 1.6f))
+         )
+     }
+ 
+@@ -185,6 +190,7 @@ class MonkeyCompanion(
+     // ------------------------------------------------------------ the user
+ 
+     fun onTap() {
++        monkey.brain.onTouched()
+         when {
+             // this tap has just closed the bubble or the menu
+             android.os.SystemClock.uptimeMillis() - dismissedAt < 400L -> Unit
+@@ -244,7 +250,8 @@ class MonkeyCompanion(
+         refreshScreen()
+         val h = params.height
+         bubble.open(
+-            params.x + params.width / 2f, params.y + h * 0.10f, params.y + h * 0.97f,
++            params.x + params.width / 2f, params.y + h * (if (monkey.isSeated) 0.10f + SEATED_LOWER else 0.10f),
++            params.y + h * 0.97f,
+             place.width, place.topInset, foodsAtOnce
+         )
+     }
+diff --git a/app/src/main/java/service/MonkeyMemory.kt b/app/src/main/java/service/MonkeyMemory.kt
+new file mode 100644
+index 0000000..9136a41
+--- /dev/null
++++ b/app/src/main/java/service/MonkeyMemory.kt
+@@ -0,0 +1,27 @@
++package com.example.virtualcompanion.service
++
++import android.content.Context
++
++/** Keeps energy and mood of the monkey on this phone, so that it does not start from zero every time. */
++internal class MonkeyMemory(context: Context) {
++    private companion object {
++        const val KEY_ENERGY = "monkey_energy"
++        const val KEY_MOOD = "monkey_mood"
++        const val KEY_SAVED_AT = "monkey_saved_at"
++    }
++
++    private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
++
++    fun load(brain: MonkeyBrain) {
++        if (!prefs.contains(KEY_SAVED_AT)) return
++        // zero if the clock of the phone was set back
++        val awaySec = ((System.currentTimeMillis() - prefs.getLong(KEY_SAVED_AT, 0L)) / 1000f).coerceAtLeast(0f)
++        brain.restore(prefs.getFloat(KEY_ENERGY, brain.energy), prefs.getFloat(KEY_MOOD, brain.mood), awaySec)
++    }
++
++    fun save(brain: MonkeyBrain) = prefs.edit()
++        .putFloat(KEY_ENERGY, brain.energy)
++        .putFloat(KEY_MOOD, brain.mood)
++        .putLong(KEY_SAVED_AT, System.currentTimeMillis())
++        .apply()
++}
+diff --git a/app/src/main/java/service/MonkeyMovementController.kt b/app/src/main/java/service/MonkeyMovementController.kt
+index 7e16e9e..505e31f 100644
+--- a/app/src/main/java/service/MonkeyMovementController.kt
++++ b/app/src/main/java/service/MonkeyMovementController.kt
+@@ -5,17 +5,19 @@ import kotlin.math.exp
+ import kotlin.random.Random
+ 
+ /**
+- * What the blue monkey does on the screen: walk to an edge, look up, jump on, climb, take a break, bump its head at the
+- * top, slip, fall, land on its bottom, shake it off and wave. On request it eats, shows its tricks, or goes to sleep.
++ * How the blue monkey moves on the screen: walk to an edge, look up, jump on, climb, take a break, bump its head at the
++ * top, slip, fall, land on its bottom, shake it off and wave; sit, stretch, scratch and play with its tail. What it does
++ * next by itself is decided by [MonkeyBrain]. On request it eats, shows its tricks, or goes to sleep.
+  *
+  * Each stage names one clip of blue-monkey.glb. The clips stand still inside the window; this class moves the window.
+  * [step] is called once per drawn picture, and [clipTime] is the only clock, so clip and window always belong together.
+  * All speeds are in monkey heights, so the feet and hands stay put at every size. The numbers come from
+- * glb-workspace/scripts/b2_clips.py (PATHS) and b3_paths.py and must change together with the clips.
++ * glb-workspace/scripts/b2_clips.py (PATHS), b3_paths.py and b4_clips.py and must change together with the clips.
+  */
+ class MonkeyMovementController(
+     config: MovementConfig = MovementConfig(),
+     private val random: Random = Random.Default,
++    val brain: MonkeyBrain = MonkeyBrain(random),
+     private val onSound: (MonkeySound) -> Unit = {}
+ ) : MovementController(config, onOrientationChanged = { _, _ -> }) {
+ 
+@@ -51,7 +53,18 @@ class MonkeyMovementController(
+         CHEER("Cheer", false, false, 0.30f, 2.25f),
+         BEDTIME("Bedtime", true, false, 0.45f, 6.18f),
+         ASLEEP("Asleep", true, true, 0.60f),
+-        WAKE("Wake", true, false, 0.35f, 3.30f)
++        WAKE("Wake", true, false, 0.35f, 3.30f),
++        STRETCH("Stretch", false, false, 0.35f, 3.65f),
++        YAWN("Yawn", false, false, 0.35f, 3.70f),
++        SCRATCH_HEAD("Scratch_Head", false, false, 0.35f, 2.70f),
++        SCRATCH_BELLY("Scratch_Belly", false, false, 0.35f, 2.65f),
++        LOOK_AROUND("Look_Around", false, false, 0.35f, 3.65f),
++        WAVE("Wave", false, false, 0.35f, 2.30f),
++        SIT_DOWN("Sit_Down", false, false, 0.30f, 1.42f),
++        SIT("Sit", false, true, 0.45f),
++        TAIL_PLAY("Tail_Play", false, false, 0.40f, 5.55f),
++        DOZE("Doze", false, true, 0.60f),
++        SIT_UP("Sit_Up", false, false, 0.30f, 1.32f)
+     }
+ 
+     companion object {
+@@ -76,10 +89,16 @@ class MonkeyMovementController(
+         private const val HARD_LANDING_SPEED = 5.0f
+         private const val EDGE_GRAB_SHARE = 0.12f
+         private const val SLIP_CHANCE = 0.65f
+-        private const val TRICK_CHANCE = 0.18f
+         private const val STEP_SEC = 0.4f
+         private const val PULL_SEC = 0.3f
+         private const val BED_ROOM = 0.30f
++        private const val DOZE_LOOP_SEC = 5.6f
++
++        /** A stroll leads at least this far, in monkey heights. */
++        private const val STROLL = 0.7f
++
++        /** It runs out softly after a stroll and needs this much room before the edge. */
++        private const val RUN_OUT = 0.1f
+         private const val GLIDE_RATE = 9f
+ 
+         /** Sounds inside single moves: seconds after the start. */
+@@ -97,14 +116,30 @@ class MonkeyMovementController(
+             Stage.HANDSTAND to listOf(0.34f to MonkeySound.WHOOSH, 0.62f to MonkeySound.STEP, 1.30f to MonkeySound.GIGGLE, 2.86f to MonkeySound.STEP),
+             Stage.CHEER to listOf(0.28f to MonkeySound.TADA, 0.63f to MonkeySound.LAND),
+             Stage.BEDTIME to listOf(0.70f to MonkeySound.YAWN, 3.72f to MonkeySound.STEP),
+-            Stage.WAKE to listOf(1.10f to MonkeySound.YAWN)
++            Stage.WAKE to listOf(1.10f to MonkeySound.YAWN),
++            Stage.STRETCH to listOf(0.45f to MonkeySound.STRETCH),
++            Stage.YAWN to listOf(0.60f to MonkeySound.YAWN),
++            Stage.SCRATCH_HEAD to (0..6).map { (0.52f + 0.217f * it) to MonkeySound.SCRATCH },
++            Stage.SCRATCH_BELLY to (0..5).map { (0.50f + 0.238f * it) to MonkeySound.SCRATCH },
++            Stage.WAVE to listOf(0.35f to MonkeySound.HELLO),
++            Stage.SIT_DOWN to listOf(0.84f to MonkeySound.LAND),
++            Stage.TAIL_PLAY to listOf(1.62f to MonkeySound.WHOOSH, 3.05f to MonkeySound.GIGGLE),
++            Stage.SIT_UP to listOf(0.25f to MonkeySound.STEP)
+         )
+ 
+         /** How far the monkey walks in, in monkey heights, before it does what the user wished for meanwhile. */
+         private const val WALK_IN = 0.6f
+ 
++        /** With less drive than this it does not start with a climb, see [MonkeyBrain.drive]. */
++        private const val SLEEPY = 0.35f
++
+         private val ON_WALL = setOf(Stage.CLIMB_UP, Stage.CLIMB_DOWN, Stage.CLING, Stage.REST)
+-        private val CALM = setOf(Stage.IDLE, Stage.WALK, Stage.CURIOUS, Stage.HOPE, Stage.LOVE) + ON_WALL
++        private val SEATED = setOf(Stage.SIT_DOWN, Stage.SIT, Stage.TAIL_PLAY, Stage.DOZE)
++        private val CALM = setOf(
++            Stage.IDLE, Stage.WALK, Stage.CURIOUS, Stage.HOPE, Stage.LOVE, Stage.STRETCH, Stage.YAWN,
++            Stage.SCRATCH_HEAD, Stage.SCRATCH_BELLY, Stage.LOOK_AROUND, Stage.WAVE,
++            Stage.SIT, Stage.TAIL_PLAY, Stage.DOZE
++        ) + ON_WALL
+         private val IN_THE_AIR = setOf(Stage.FALL, Stage.DROP, Stage.HELD, Stage.BONK, Stage.JUMP) + ON_WALL
+     }
+ 
+@@ -139,9 +174,16 @@ class MonkeyMovementController(
+     val isAsleep: Boolean
+         get() = stage == Stage.BEDTIME || stage == Stage.ASLEEP || plan.contains(Stage.BEDTIME)
+ 
+-    /** True while the monkey stands and waits for the user (bubble or menu). */
++    /** True while it takes a nap by its own choice; it wakes up by itself. */
++    val isNapping: Boolean
++        get() = isAsleep && naps
++
++    /** True while the monkey stands or sits and waits for the user (bubble or menu). */
+     val isWaiting: Boolean
+-        get() = stage == Stage.CURIOUS || stage == Stage.HOPE || stage == Stage.CLING
++        get() = stage == Stage.CURIOUS || stage == Stage.HOPE || stage == Stage.CLING || waitsSeated
++
++    val isSeated: Boolean
++        get() = stage in SEATED
+ 
+     /** True from the choice of a food until the monkey starts to jump for it. */
+     val willEat: Boolean
+@@ -150,6 +192,8 @@ class MonkeyMovementController(
+     private val plan = ArrayDeque<Stage>()
+     private var stays = false
+     private var wakesSoon = false
++    private var naps = false
++    private var waitsSeated = false
+     private var baseX = 0f
+     private var baseY = 0f
+     private var glideX = 0f
+@@ -161,6 +205,8 @@ class MonkeyMovementController(
+     private var speedX = 0f
+     private var speedY = 0f
+     private var idleSec = 0f
++    private var sitSec = 0f
++    private var napSec = 0f
+     private var fallSpeed = 0f
+     private var fallFrom = 0f
+     private var restAtY = Float.NaN
+@@ -184,6 +230,14 @@ class MonkeyMovementController(
+     /** A bubble or menu opens: stop and look up at it. Returns false while a move must not be interrupted. */
+     fun waitForUser(hoping: Boolean = false): Boolean {
+         if (!isCalm) return false
++        if (stage in SEATED) {
++            // it stays on the floor and only looks up
++            if (waitsSeated) return true
++            if (stage != Stage.SIT) enter(Stage.SIT)
++            waitsSeated = true
++            onSound(MonkeySound.HELLO)
++            return true
++        }
+         val next = when {
+             stage in ON_WALL -> Stage.CLING
+             hoping -> Stage.HOPE
+@@ -195,6 +249,11 @@ class MonkeyMovementController(
+ 
+     /** The bubble or menu closed without a choice. */
+     fun goOn() {
++        if (waitsSeated) {
++            waitsSeated = false
++            sitSec = clipTime + brain.sitSec()
++            return
++        }
+         when (stage) {
+             Stage.CURIOUS, Stage.HOPE -> enter(Stage.IDLE)
+             Stage.CLING -> if (!stays) startClimb()
+@@ -202,10 +261,25 @@ class MonkeyMovementController(
+         }
+     }
+ 
+-    fun eat() = perform(Stage.EAT, Stage.DANCE, Stage.FLIP, Stage.CARTWHEEL, Stage.HANDSTAND, Stage.CHEER)
+-    fun play() = perform(Stage.DANCE, Stage.FLIP, Stage.CARTWHEEL, Stage.HANDSTAND, Stage.CHEER)
+-    fun love() = perform(Stage.LOVE)
+-    fun trick() = perform(if (random.nextBoolean()) Stage.FLIP else Stage.CARTWHEEL)
++    fun eat() {
++        brain.onFed()
++        perform(Stage.EAT, Stage.DANCE, Stage.FLIP, Stage.CARTWHEEL, Stage.HANDSTAND, Stage.CHEER)
++    }
++
++    fun play() {
++        brain.onPlayed()
++        perform(Stage.DANCE, Stage.FLIP, Stage.CARTWHEEL, Stage.HANDSTAND, Stage.CHEER)
++    }
++
++    fun love() {
++        brain.onLoved()
++        perform(Stage.LOVE)
++    }
++
++    fun trick() {
++        brain.onPlayed()
++        perform(if (random.nextBoolean()) Stage.FLIP else Stage.CARTWHEEL)
++    }
+ 
+     /** Stays where it is until the next wish. */
+     fun stay() {
+@@ -214,12 +288,16 @@ class MonkeyMovementController(
+         when {
+             stage == Stage.ASLEEP || stage == Stage.BEDTIME -> wakeUp()
+             stage in ON_WALL -> if (stage != Stage.CLING) enter(Stage.CLING)
++            stage in SEATED -> if (isCalm && stage != Stage.SIT) enter(Stage.SIT)
+             // still outside the screen: it comes in first
+             isCalm && stage != Stage.IDLE -> enter(Stage.IDLE)
+         }
+     }
+ 
+-    fun sleep() { if (!isAsleep) perform(Stage.BEDTIME) }
++    fun sleep() {
++        naps = false
++        if (!isAsleep) perform(Stage.BEDTIME)
++    }
+ 
+     fun wakeUp() {
+         when (stage) {
+@@ -234,6 +312,8 @@ class MonkeyMovementController(
+         plan.clear()
+         plan.addAll(stages)
+         stays = false
++        waitsSeated = false
++        if (stages.first() != Stage.BEDTIME) naps = false
+         // a move that has begun is finished first
+         if (stage in ON_WALL) enter(Stage.DROP)
+         else if (isCalm || (stage == Stage.LAND && clipTime > 1.5f)) next()
+@@ -294,6 +374,14 @@ class MonkeyMovementController(
+         if (dt <= 0f) return
+         val before = clipTime
+         clipTime += dt
++        brain.pass(
++            dt, when (stage) {
++                Stage.ASLEEP -> MonkeyEffort.ASLEEP
++                Stage.DOZE -> MonkeyEffort.DOZING
++                Stage.SIT, Stage.TAIL_PLAY -> MonkeyEffort.SITTING
++                else -> MonkeyEffort.AWAKE
++            }
++        )
+         val floor = bounds.maxY.toFloat()
+         val top = bounds.minY.toFloat()
+         val m = monkeyPx
+@@ -311,17 +399,21 @@ class MonkeyMovementController(
+                 baseY = floor
+                 if (clipTime >= idleSec && !stays) afterIdle(bounds)
+             }
++            Stage.SIT -> if (clipTime >= sitSec && !stays && !waitsSeated) afterSitting()
++            Stage.DOZE -> if (clipTime >= sitSec) enter(Stage.SIT)
++            Stage.ASLEEP -> if (naps && clipTime >= napSec) enter(Stage.WAKE)
+             Stage.WALK -> {
+                 baseY = floor
+                 baseX += side * WALK_SPEED * m * dt
+                 if (beat(before, STEP_SEC)) onSound(MonkeySound.STEP)
+-                if (entering && walkTo.isNaN() && (stays || plan.isNotEmpty())) {
++                if (entering && walkTo.isNaN() && (stays || plan.isNotEmpty() || brain.drive < SLEEPY)) {
+                     walkTo = (bounds.minX + WALK_IN * m).coerceAtMost(bounds.maxX.toFloat())
+                 }
+                 if (baseX > bounds.minX) entering = false
+                 val target = if (walkTo.isNaN()) edgeX(bounds) else walkTo
+                 if (!entering && (baseX - target) * side >= 0f) {
+-                    baseX = target
++                    // in the middle of the floor nothing stops it dead, so it keeps the last part of its step
++                    baseX = if (walkTo.isNaN()) target else baseX.coerceIn(bounds.minX.toFloat(), bounds.maxX.toFloat())
+                     when {
+                         !walkTo.isNaN() || plan.isNotEmpty() -> next()
+                         mode == MovementMode.WALK_ONLY -> enter(Stage.IDLE)
+@@ -381,8 +473,9 @@ class MonkeyMovementController(
+             Stage.FLIP -> travelY = MonkeyPaths.FLIP.z(clipTime)
+             Stage.CARTWHEEL -> travelX = MonkeyPaths.CARTWHEEL.x(clipTime)
+             Stage.HANDSTAND -> travelX = MonkeyPaths.HANDSTAND.x(clipTime)
+-            Stage.HELD, Stage.CLING, Stage.CURIOUS, Stage.HOPE, Stage.ASLEEP, Stage.LAND, Stage.LAND_SOFT,
+-            Stage.LOVE, Stage.DANCE, Stage.BEDTIME, Stage.WAKE -> Unit
++            Stage.HELD, Stage.CLING, Stage.CURIOUS, Stage.HOPE, Stage.LAND, Stage.LAND_SOFT, Stage.LOVE,
++            Stage.DANCE, Stage.BEDTIME, Stage.WAKE, Stage.STRETCH, Stage.YAWN, Stage.SCRATCH_HEAD,
++            Stage.SCRATCH_BELLY, Stage.LOOK_AROUND, Stage.WAVE, Stage.SIT_DOWN, Stage.TAIL_PLAY, Stage.SIT_UP -> Unit
+         }
+ 
+         if (stage == Stage.HELD) return
+@@ -391,7 +484,11 @@ class MonkeyMovementController(
+         val y = baseY - travelY * m
+         if (stage in SINGLE && clipTime >= stage.seconds) {
+             baseX = x
+-            if (stage == Stage.BEDTIME) enter(Stage.ASLEEP) else next()
++            when {
++                stage == Stage.BEDTIME -> enter(Stage.ASLEEP)
++                stage in SEATED && plan.isEmpty() -> enter(Stage.SIT)
++                else -> next()
++            }
+         }
+         speedX = (x - lastX) / dt
+         speedY = (y - lastY) / dt
+@@ -418,12 +515,65 @@ class MonkeyMovementController(
+     private fun edgeX(b: MovementBounds) = (if (side > 0) b.maxX else b.minX).toFloat()
+ 
+     private fun afterIdle(b: MovementBounds) {
++        if (mode == MovementMode.WALK_ONLY) return walkToEdge(b)
++        val act = brain.nextAct()
++        brain.onAct(act)
++        when (act) {
++            MonkeyAct.CLIMB -> walkToEdge(b)
++            MonkeyAct.STROLL -> stroll(b)
++            MonkeyAct.SIT -> enter(Stage.SIT_DOWN)
++            MonkeyAct.STRETCH -> enter(Stage.STRETCH)
++            MonkeyAct.YAWN -> enter(Stage.YAWN)
++            MonkeyAct.SCRATCH_HEAD -> enter(Stage.SCRATCH_HEAD)
++            MonkeyAct.SCRATCH_BELLY -> enter(Stage.SCRATCH_BELLY)
++            MonkeyAct.LOOK_AROUND -> enter(Stage.LOOK_AROUND)
++            MonkeyAct.WAVE -> enter(Stage.WAVE)
++            MonkeyAct.FLIP -> doNow(Stage.FLIP)
++            MonkeyAct.CARTWHEEL -> doNow(Stage.CARTWHEEL)
++            MonkeyAct.DANCE -> doNow(Stage.DANCE)
++            MonkeyAct.NAP -> {
++                naps = true
++                doNow(Stage.BEDTIME)
++            }
++            MonkeyAct.TAIL_PLAY, MonkeyAct.DOZE, MonkeyAct.GET_UP -> Unit
++        }
++    }
++
++    private fun afterSitting() {
++        val act = brain.nextSeatedAct()
++        brain.onAct(act)
++        enter(
++            when (act) {
++                MonkeyAct.TAIL_PLAY -> Stage.TAIL_PLAY
++                MonkeyAct.DOZE -> Stage.DOZE
++                else -> Stage.SIT_UP
++            }
++        )
++    }
++
++    private fun doNow(move: Stage) {
++        plan.add(move)
++        next()
++    }
++
++    private fun walkToEdge(b: MovementBounds) {
+         if (abs(baseX - b.maxX) < monkeyPx * 0.1f) side = -1
+         else if (abs(baseX - b.minX) < monkeyPx * 0.1f) side = 1
+-        else if (climbsDone > 0 && random.nextFloat() < TRICK_CHANCE) {
+-            plan.add(if (random.nextBoolean()) Stage.FLIP else Stage.DANCE)
+-            return next()
+-        }
++        walkTo = Float.NaN
++        enter(Stage.WALK)
++    }
++
++    /** Walks to some other place on the floor. */
++    private fun stroll(b: MovementBounds) {
++        val least = STROLL * monkeyPx
++        val from = b.minX + RUN_OUT * monkeyPx
++        val to = b.maxX - RUN_OUT * monkeyPx
++        val left = (baseX - least - from).coerceAtLeast(0f)
++        val right = (to - baseX - least).coerceAtLeast(0f)
++        if (left + right <= 0f) return walkToEdge(b)
++        val way = random.nextFloat() * (left + right)
++        side = if (way < left) -1 else 1
++        walkTo = if (way < left) from + way else to - (way - left)
+         enter(Stage.WALK)
+     }
+ 
+@@ -433,6 +583,7 @@ class MonkeyMovementController(
+     private fun next() {
+         val b = bounds
+         walkTo = Float.NaN
++        if (stage in SEATED && plan.isNotEmpty()) return enter(Stage.SIT_UP)
+         while (plan.isNotEmpty() && b != null) {
+             val s = plan.first()
+             if (s == Stage.CARTWHEEL || s == Stage.HANDSTAND || s == Stage.FLIP || s == Stage.BEDTIME) {
+@@ -448,7 +599,7 @@ class MonkeyMovementController(
+                 // lying down needs some room to both sides
+                 val need = (BED_ROOM * monkeyPx).coerceAtMost((b.maxX - b.minX) / 2f)
+                 val x = baseX.coerceIn(b.minX + need, b.maxX - need)
+-                if (abs(x - baseX) > 0.02f * monkeyPx) {
++                if (abs(x - baseX) > 0.04f * monkeyPx) {
+                     side = if (x > baseX) 1 else -1
+                     walkTo = x
+                     return enter(Stage.WALK)
+@@ -472,6 +623,7 @@ class MonkeyMovementController(
+         stage = next
+         stageCount++
+         clipTime = 0f
++        waitsSeated = false
+         // carry the speed of the window over into the new stage; falls, jumps and landings keep their own timing
+         if (next == Stage.HELD || old == Stage.HELD) { glideSpeedX = 0f; glideSpeedY = 0f }
+         else {
+@@ -490,7 +642,11 @@ class MonkeyMovementController(
+             if (next !in ON_WALL) { glideY = 0f; glideSpeedY = 0f }
+         }
+         when (next) {
+-            Stage.IDLE -> idleSec = 1.5f + 2.5f * random.nextFloat()
++            Stage.IDLE -> idleSec = brain.pauseSec()
++            Stage.SIT -> sitSec = brain.sitSec()
++            // whole loops, so that it never stops with its head down
++            Stage.DOZE -> sitSec = DOZE_LOOP_SEC * (1 + random.nextInt(3))
++            Stage.ASLEEP -> napSec = brain.napSec()
+             Stage.DROP -> fallSpeed = 0f
+             Stage.BEDTIME -> wakesSoon = false
+             Stage.REST -> onSound(MonkeySound.GIGGLE)
+@@ -505,7 +661,7 @@ class MonkeyMovementController(
+ 
+     private fun cues(before: Float) {
+         CUES[stage]?.forEach { (at, sound) -> if (before < at && clipTime >= at) onSound(sound) }
+-        if (stage == Stage.ASLEEP && ((before + 2.2f) / 4.4f).toInt() != ((clipTime + 2.2f) / 4.4f).toInt()) onSound(MonkeySound.SNORE)
++        if (stage == Stage.ASLEEP && !naps && ((before + 2.2f) / 4.4f).toInt() != ((clipTime + 2.2f) / 4.4f).toInt()) onSound(MonkeySound.SNORE)
+     }
+ 
+     private fun beat(before: Float, every: Float) =
+diff --git a/app/src/main/java/service/MonkeySounds.kt b/app/src/main/java/service/MonkeySounds.kt
+index 558dd59..5290c24 100644
+--- a/app/src/main/java/service/MonkeySounds.kt
++++ b/app/src/main/java/service/MonkeySounds.kt
+@@ -24,7 +24,9 @@ enum class MonkeySound(val file: String, val volume: Float) {
+     WHOOSH("whoosh", 0.25f),
+     TADA("tada", 0.32f),
+     YAWN("yawn", 0.25f),
+-    SNORE("snore", 0.12f)
++    SNORE("snore", 0.12f),
++    SCRATCH("scratch", 0.10f),
++    STRETCH("stretch", 0.18f)
+ }
+ 
+ /** Plays the sounds. Stays quiet while the phone is on silent or vibrate and while music or a video plays. */
+diff --git a/app/src/test/java/com/example/virtualcompanion/service/MonkeyBrainTest.kt b/app/src/test/java/com/example/virtualcompanion/service/MonkeyBrainTest.kt
+new file mode 100644
+index 0000000..5db1061
+--- /dev/null
++++ b/app/src/test/java/com/example/virtualcompanion/service/MonkeyBrainTest.kt
+@@ -0,0 +1,148 @@
++package com.example.virtualcompanion.service
++
++import com.example.virtualcompanion.service.MonkeyMovementController.Stage
++import org.junit.Assert.assertEquals
++import org.junit.Assert.assertTrue
++import org.junit.Test
++import kotlin.random.Random
++
++class MonkeyBrainTest {
++    private val bounds = MovementBounds(minX = -125, maxX = 600, minY = -50, maxY = 1750)
++
++    private fun brain(hour: Int = 12, energy: Float = 0.85f, mood: Float = 0.6f, seed: Int = 3) =
++        MonkeyBrain(Random(seed)) { hour }.apply { restore(energy, mood, 0f) }
++
++    /** The acts of a long time, with a fixed energy and mood. */
++    private fun acts(hour: Int, energy: Float, mood: Float = 0.6f, alone: Boolean = false): Map<MonkeyAct, Int> {
++        val b = brain(hour, energy, mood)
++        val count = mutableMapOf<MonkeyAct, Int>()
++        repeat(4_000) {
++            if (!alone) b.onTouched()
++            b.pass(12f, MonkeyEffort.AWAKE)
++            b.restore(energy, mood, 0f)
++            val act = b.nextAct()
++            b.onAct(act)
++            count[act] = (count[act] ?: 0) + 1
++        }
++        return count.withDefault { 0 }
++    }
++
++    @Test
++    fun neverDoesTheSameTwiceInARow() {
++        for (hour in 0..23) {
++            val b = brain(hour, seed = hour)
++            var last: MonkeyAct? = null
++            repeat(2_000) {
++                b.pass(3f, MonkeyEffort.AWAKE)
++                val act = b.nextAct()
++                assertTrue("$act twice", act != last)
++                b.onAct(act)
++                last = act
++            }
++        }
++    }
++
++    @Test
++    fun climbsWhenFullOfEnergyAndRestsWhenTired() {
++        val fit = acts(12, 1f)
++        val tired = acts(12, 0.12f)
++        assertTrue(fit.getValue(MonkeyAct.CLIMB) > 4 * tired.getValue(MonkeyAct.CLIMB))
++        assertTrue(tired.getValue(MonkeyAct.SIT) > fit.getValue(MonkeyAct.SIT))
++        assertTrue(tired.getValue(MonkeyAct.YAWN) > 3 * fit.getValue(MonkeyAct.YAWN))
++        assertTrue(tired.getValue(MonkeyAct.NAP) > 0)
++        assertEquals(0, fit.getValue(MonkeyAct.NAP))
++    }
++
++    @Test
++    fun aGoodMoodBringsTricks() {
++        fun tricks(m: Map<MonkeyAct, Int>) =
++            m.getValue(MonkeyAct.DANCE) + m.getValue(MonkeyAct.FLIP) + m.getValue(MonkeyAct.CARTWHEEL)
++        assertTrue(tricks(acts(12, 0.9f, mood = 1f)) > 2 * tricks(acts(12, 0.9f, mood = 0.4f)))
++    }
++
++    @Test
++    fun wavesOnlyAfterALongTimeAlone() {
++        assertEquals(0, acts(12, 0.8f).getValue(MonkeyAct.WAVE))
++        assertTrue(acts(12, 0.8f, alone = true).getValue(MonkeyAct.WAVE) > 100)
++    }
++
++    @Test
++    fun knowsTheTimeOfDay() {
++        val morning = acts(8, 0.8f)
++        val noon = acts(12, 0.8f)
++        val evening = acts(20, 0.8f)
++        val night = acts(1, 0.8f)
++        assertTrue(morning.getValue(MonkeyAct.STRETCH) > 1.5 * noon.getValue(MonkeyAct.STRETCH))
++        assertTrue(noon.getValue(MonkeyAct.CLIMB) > evening.getValue(MonkeyAct.CLIMB))
++        assertTrue(evening.getValue(MonkeyAct.CLIMB) > 2 * night.getValue(MonkeyAct.CLIMB))
++        assertTrue(night.getValue(MonkeyAct.NAP) > 0)
++    }
++
++    @Test
++    fun foodLoveAndPlayChangeEnergyAndMood() {
++        val b = brain(energy = 0.4f, mood = 0.5f)
++        b.onFed()
++        assertEquals(0.65f, b.energy, 0.001f)
++        assertEquals(0.64f, b.mood, 0.001f)
++        b.onLoved()
++        assertEquals(0.84f, b.mood, 0.001f)
++        b.onPlayed()
++        assertTrue(b.energy < 0.65f)
++        repeat(20) { b.onLoved(); b.onFed() }
++        assertEquals(1f, b.mood, 0f)
++        assertEquals(1f, b.energy, 0f)
++    }
++
++    @Test
++    fun theMoodNeverBecomesBad() {
++        val b = brain(mood = 0.6f)
++        repeat(24 * 60) { b.pass(60f, MonkeyEffort.SITTING) }
++        assertTrue(b.mood >= 0.3f)
++        assertEquals(1f, b.boredom, 0f)
++        b.onTouched()
++        assertEquals(0f, b.boredom, 0f)
++    }
++
++    @Test
++    fun remembersAndRestsWhileAway() {
++        val b = brain()
++        b.restore(0.2f, 0.9f, 3_600f)
++        assertEquals(0.7f, b.energy, 0.001f)
++        assertTrue(b.mood in 0.55f..0.9f)
++        b.restore(Float.NaN, 0.9f, 10f)
++        assertEquals(0.7f, b.energy, 0.001f)
++        b.restore(7f, -3f, -5f)
++        assertEquals(1f, b.energy, 0f)
++        assertEquals(0.3f, b.mood, 0f)
++    }
++
++    /** One hour without any wish at four times of the day: enough variety, enough rest, never stuck. */
++    @Test
++    fun livesAVariedLifeAtAnyTimeOfDay() {
++        val quiet = setOf(Stage.IDLE, Stage.SIT, Stage.DOZE, Stage.ASLEEP, Stage.TAIL_PLAY, Stage.BEDTIME)
++        val quietShare = mutableMapOf<Int, Float>()
++        for (hour in listOf(8, 13, 20, 1)) {
++            val time = mutableMapOf<Stage, Float>()
++            for (seed in 1..4) {
++                val random = Random(seed)
++                val m = MonkeyMovementController(MovementConfig(), random, MonkeyBrain(random) { hour })
++                m.windowHeightPx = 550f
++                m.initialize(-125f, 1750f)
++                var t = 0f
++                while (t < 3_600f) {
++                    m.step(0.02f, bounds)
++                    time[m.stage] = (time[m.stage] ?: 0f) + 0.02f
++                    t += 0.02f
++                }
++            }
++            val all = time.values.sum()
++            quietShare[hour] = quiet.sumOf { (time[it] ?: 0f).toDouble() }.toFloat() / all
++            assertTrue("too little variety at $hour: ${time.keys}", time.size >= 20)
++            assertTrue("one thing fills the hour at $hour", time.values.max() / all < 0.6f)
++        }
++        assertTrue(quietShare.getValue(1) > quietShare.getValue(20))
++        assertTrue(quietShare.getValue(20) > quietShare.getValue(13))
++        assertTrue("moves too much by day", quietShare.getValue(13) > 0.3f)
++        assertTrue("moves too little by day", quietShare.getValue(13) < 0.75f)
++    }
++}
+diff --git a/app/src/test/java/com/example/virtualcompanion/service/MonkeyMovementControllerTest.kt b/app/src/test/java/com/example/virtualcompanion/service/MonkeyMovementControllerTest.kt
+index 057df88..1058f82 100644
+--- a/app/src/test/java/com/example/virtualcompanion/service/MonkeyMovementControllerTest.kt
++++ b/app/src/test/java/com/example/virtualcompanion/service/MonkeyMovementControllerTest.kt
+@@ -11,8 +11,8 @@ class MonkeyMovementControllerTest {
+     private val bounds = MovementBounds(minX = -125, maxX = 600, minY = -50, maxY = 1750)
+     private val sounds = mutableListOf<MonkeySound>()
+ 
+-    private fun monkey(mode: MovementMode = MovementMode.RANDOM, seed: Int = 7) =
+-        MonkeyMovementController(MovementConfig(mode = mode), Random(seed)) { sounds += it }
++    private fun monkey(mode: MovementMode = MovementMode.RANDOM, seed: Int = 7, hour: Int = 12) =
++        Random(seed).let { MonkeyMovementController(MovementConfig(mode = mode), it, MonkeyBrain(it) { hour }) { s -> sounds += s } }
+             .apply { windowHeightPx = 550f }
+ 
+     /** Runs for the given time and returns the stages in the order in which they came. */
+@@ -43,6 +43,16 @@ class MonkeyMovementControllerTest {
+         assertTrue(sounds.contains(MonkeySound.THUD))
+     }
+ 
++    @Test
++    fun walksInWithoutAClimbWhenTiredOrAtNight() {
++        val tired = monkey().apply { brain.restore(0.1f, 0.6f, 0f) }
++        for (m in listOf(tired, monkey(hour = 1))) {
++            m.initialize(-550f, 1750f)
++            assertEquals(listOf(Stage.WALK, Stage.IDLE), m.run(3_500))
++            assertTrue(m.posX > bounds.minX + 100f)
++        }
++    }
++
+     @Test
+     fun wishesWhileItWalksInWaitUntilItIsOnTheScreen() {
+         val wishes = listOf<Pair<Stage, MonkeyMovementController.() -> Unit>>(
+@@ -73,8 +83,12 @@ class MonkeyMovementControllerTest {
+             var y = m.posY
+             val limit = 550f * 0.745f * 10f * tick / 1000f + 2f
+             val wishes = Random(tick)
+-            val seen = m.run(3_600_000, tick) {
+-                if (wishes.nextInt(20_000 / tick.toInt()) == 0) when (wishes.nextInt(7)) {
++            var ms = 0L
++            val seen = m.run(5_400_000, tick) {
++                ms += tick
++                // the last half hour nobody plays with it
++                if (ms in 3_600_000 until 3_600_000 + tick) { m.wakeUp(); m.goOn() }
++                if (ms < 3_600_000 && wishes.nextInt(10_000 / tick.toInt()) == 0) when (wishes.nextInt(7)) {
+                     0 -> m.eat()
+                     1 -> m.play()
+                     2 -> m.love()
+@@ -88,7 +102,7 @@ class MonkeyMovementControllerTest {
+                 x = m.posX
+                 y = m.posY
+             }
+-            assertEquals(Stage.entries.toSet() - Stage.HELD, seen.toSet())
++            assertEquals("tick $tick never did", emptySet<Stage>(), Stage.entries.toSet() - Stage.HELD - seen.toSet())
+         }
+     }
+ 
+@@ -108,7 +122,8 @@ class MonkeyMovementControllerTest {
+             x = m.posX
+         }
+         // walking is 3.6 px a frame; without soft starts the speed would change by all of it at once
+-        assertTrue("$worst in $where", worst < 1.2f)
++        // the cartwheel brings its own curve from the clip, a little over 1.2 at its fastest
++        assertTrue("$worst in $where", worst < 1.4f)
+     }
+ 
+     @Test
+@@ -222,6 +237,69 @@ class MonkeyMovementControllerTest {
+         }
+     }
+ 
++    /** Runs until the monkey does the wanted thing by itself. */
++    private fun MonkeyMovementController.waitFor(wanted: Stage, sec: Float = 1f) {
++        var t = 0L
++        while (stage != wanted || clipTime < sec) {
++            update(16L, 2.75f, bounds)
++            t += 16L
++            assertTrue("no $wanted within an hour", t < 3_600_000)
++        }
++    }
++
++    @Test
++    fun getsUpFromTheFloorBeforeItDoesWhatTheUserWishes() {
++        for (seated in listOf(Stage.SIT, Stage.TAIL_PLAY, Stage.DOZE)) {
++            val m = monkey(hour = 20).apply { initialize(-125f, 1750f) }
++            m.waitFor(seated)
++            m.eat()
++            assertTrue(m.willEat)
++            assertEquals(listOf(Stage.SIT_UP, Stage.EAT), m.run(3_000))
++        }
++    }
++
++    @Test
++    fun staysSeatedWhileTheUserLooksAtTheBubble() {
++        val m = monkey().apply { initialize(-125f, 1750f) }
++        m.waitFor(Stage.SIT)
++        assertTrue(m.waitForUser() && m.isWaiting && m.isSeated)
++        val count = m.stageCount
++        assertTrue(m.waitForUser(hoping = true))
++        assertEquals(listOf(Stage.SIT), m.run(120_000))
++        assertEquals("the clip must not start again", count, m.stageCount)
++        m.goOn()
++        assertTrue(!m.isWaiting)
++        assertTrue(m.run(60_000).size > 1)
++        // "Stay here" also works on the floor
++        m.waitFor(Stage.SIT)
++        m.stay()
++        assertEquals(listOf(Stage.SIT), m.run(120_000))
++        m.love()
++        assertEquals(listOf(Stage.SIT_UP, Stage.LOVE), m.run(2_000))
++    }
++
++    @Test
++    fun aNapEndsByItselfButSleepOnRequestDoesNot() {
++        val m = monkey(hour = 13).apply { initialize(-125f, 1750f) }
++        m.brain.restore(0.02f, 0.6f, 0f)
++        m.waitFor(Stage.ASLEEP)
++        assertTrue(m.isNapping)
++        val before = m.brain.energy
++        assertTrue(Stage.WAKE in m.run(100_000))
++        assertTrue(m.brain.energy > before)
++        m.sleep()
++        m.waitFor(Stage.ASLEEP)
++        assertTrue(!m.isNapping)
++        assertEquals(listOf(Stage.ASLEEP), m.run(1_200_000))
++        // a nap turns into real sleep when the user wishes it
++        val n = monkey(hour = 13).apply { initialize(-125f, 1750f) }
++        n.brain.restore(0.02f, 0.6f, 0f)
++        n.waitFor(Stage.ASLEEP)
++        n.sleep()
++        assertTrue(n.isAsleep && !n.isNapping)
++        assertEquals(listOf(Stage.ASLEEP), n.run(1_200_000))
++    }
++
+     @Test
+     fun walkOnlyNeverClimbs() {
+         val m = monkey(MovementMode.WALK_ONLY).apply { initialize(-125f, 1750f) }

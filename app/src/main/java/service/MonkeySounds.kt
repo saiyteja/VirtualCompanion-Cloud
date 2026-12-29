@@ -24,7 +24,9 @@ enum class MonkeySound(val file: String, val volume: Float) {
     WHOOSH("whoosh", 0.25f),
     TADA("tada", 0.32f),
     YAWN("yawn", 0.25f),
-    SNORE("snore", 0.12f)
+    SNORE("snore", 0.12f),
+    SCRATCH("scratch", 0.10f),
+    STRETCH("stretch", 0.18f)
 }
 
 /** Plays the sounds. Stays quiet while the phone is on silent or vibrate and while music or a video plays. */
