@@ -1,0 +1,48 @@
+package com.example.virtualcompanion.service
+
+import android.os.Build
+import android.util.DisplayMetrics
+import android.view.WindowInsets
+import android.view.WindowManager
+
+/** Size of the screen and the height of the system bars, in pixels. Before Android 11 the bars are not known (0). */
+data class ScreenSize(val width: Int, val height: Int, val topInset: Int, val bottomInset: Int) {
+
+    companion object {
+        fun of(wm: WindowManager): ScreenSize {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                val metrics = wm.currentWindowMetrics
+                val insets = metrics.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.systemBars())
+                return ScreenSize(metrics.bounds.width(), metrics.bounds.height(), insets.top, insets.bottom)
+            }
+            @Suppress("DEPRECATION")
+            val dm = DisplayMetrics().also { wm.defaultDisplay.getMetrics(it) }
+            return ScreenSize(dm.widthPixels, dm.heightPixels, 0, 0)
+        }
+    }
+
+    /** The places a character window of this size may take, so that the body itself meets the edges of the screen. */
+    fun boundsFor(model: CompanionModel, windowWidthPx: Int, windowHeightPx: Int, density: Float): MovementBounds {
+        // Deeper side inset for the orange creature so hands and feet reach the left and right screen edges
+        val edgePaddingPx = when {
+            model.isMonkey -> (windowWidthPx * MonkeyMovementController.SIDE_PADDING).toInt()
+            model.isOrange -> (windowWidthPx * 0.24f).toInt()
+            else -> (windowWidthPx * 0.15f).toInt()
+        }
+        // Smaller bottom lift for the orange creature so feet sit visually flush with the bottom
+        val bottomLiftPx = when {
+            model.isMonkey -> -(windowHeightPx * MonkeyMovementController.SPACE_BELOW_FEET).toInt()
+            model.isOrange -> (4f * density).toInt()
+            else -> (16f * density).toInt()
+        }
+        // The monkey's head meets the top edge of the screen
+        val topPaddingPx =
+            if (model.isMonkey) (windowHeightPx * MonkeyMovementController.SPACE_ABOVE_HEAD).toInt() else edgePaddingPx
+
+        val minX = -edgePaddingPx
+        val maxX = (width - windowWidthPx + edgePaddingPx).coerceAtLeast(minX)
+        val minY = -topPaddingPx
+        val maxY = (height - bottomInset - windowHeightPx - bottomLiftPx).coerceAtLeast(minY)
+        return MovementBounds(minX, maxX, minY, maxY)
+    }
+}

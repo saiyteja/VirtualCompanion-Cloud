@@ -1,0 +1,33 @@
+package com.example.virtualcompanion.service
+
+/** What a character does by itself and how it answers to the user. The service and the touch code only know this. */
+internal interface CompanionCharacter {
+
+    /** True while a reaction runs that must not be disturbed by dragging, pinching or the menu. */
+    val isBusy: Boolean
+
+    /** True if the character may walk on under a resting finger. */
+    val movesWhileTouched: Boolean
+
+    /** Sets the first position. Called before the window is on the screen; windows that belong behind it go first. */
+    fun prepare()
+
+    /** The window is on the screen: life begins. */
+    fun start()
+
+    /** Ends everything and removes all extra windows. The character cannot be used again. */
+    fun stop()
+
+    /** The finger was lifted. A second tap may still follow. */
+    fun onTap()
+
+    /** It was a single tap for sure. */
+    fun onSingleTap()
+    fun onDoubleTap()
+    fun onLongPress()
+    fun onDragStart()
+    fun onDragEnd()
+
+    /** The user changed the size by pinching; position and size are already in the window parameters. */
+    fun onResized()
+}
