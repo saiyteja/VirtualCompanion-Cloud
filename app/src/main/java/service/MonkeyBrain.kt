@@ -38,7 +38,8 @@ enum class MonkeyEffort { AWAKE, SITTING, DOZING, ASLEEP }
  * Decides what the monkey does next. It has some [energy] and a [mood], knows the time of day and how long nobody has
  * played with it, and remembers when it did what. It only chooses; [MonkeyMovementController] does the moving.
  *
- * Low values only make it calmer: it is never angry, never suffers and never asks for anything with a notification.
+ * Low values only make it calmer: it never suffers and never asks for anything with a notification. Too many taps make it
+ * grumpy for a few seconds, nothing more.
  */
 class MonkeyBrain(
     private val random: Random = Random.Default,
@@ -73,6 +74,10 @@ class MonkeyBrain(
         private const val FIRST_BED_SEC = 15f
         private const val MOST_BED_SEC = 30f
         private const val LATE_HOUR = 21
+
+        /** Half a minute of petting makes it completely happy. */
+        private const val PET_MOOD_PER_SEC = 0.015f
+        private const val ANNOYED = 0.35f
     }
 
     /** 0 = very tired, 1 = wide awake. */
@@ -157,6 +162,13 @@ class MonkeyBrain(
 
     fun onTouched() = please(0.03f)
     fun onLoved() = please(0.20f)
+    fun onPetted(sec: Float) = please(PET_MOOD_PER_SEC * sec)
+
+    /** Too many taps. */
+    fun onAnnoyed() {
+        aloneSec = 0f
+        mood = (mood - ANNOYED).coerceAtLeast(LOWEST_MOOD)
+    }
 
     fun onPlayed() {
         please(0.12f)

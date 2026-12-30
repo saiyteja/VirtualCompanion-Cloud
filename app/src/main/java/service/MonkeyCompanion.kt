@@ -9,7 +9,7 @@ import android.view.WindowManager
 import com.example.virtualcompanion.renderer.FilamentRenderer
 
 /**
- * Brings the parts of the blue monkey together: movement, clips, sounds, bubble, flying food and sky. All of it advances
+ * Brings the parts of the blue monkey together: movement, clips, sounds, touch, bubble, flying food and sky. All of it advances
  * in [onFrame], which the renderer calls once for every picture it draws, so window, body and effects share one clock.
  */
 class MonkeyCompanion(
@@ -50,9 +50,21 @@ class MonkeyCompanion(
         /** The picture stays this long after the catch, until the food in the hands has surely reached the screen. */
         private const val HAND_OVER_SEC = 0.05f
 
+        /** After a tap the monkey answers first, then the bubble opens. */
+        private const val BUBBLE_AFTER_SEC = 0.45f
+
+        /** A double tap asks for a trick; if a third tap follows within this time, it was not meant like that. */
+        private const val TRICK_AFTER_SEC = 0.30f
+
+        /** The head leans so far toward the finger that pets it, in degrees, and follows it at this speed. */
+        private const val LEAN_ROLL = 11f
+        private const val LEAN_PITCH = 9f
+        private const val LEAN_RATE = 7f
+        private const val EDGE_SLACK = 0.02f
+
         /** Share of the change time for each joint: body 1, face a short moment, effects none. */
         fun jointBlend(name: String): Float = when {
-            name.startsWith("eye") || name.startsWith("brow") || name.startsWith("mouth") -> 0.4f
+            name.startsWith("eye") || name.startsWith("brow") || name.startsWith("mouth") || name.startsWith("blush") -> 0.4f
             name == "cap" || name == CAP || name == HAIR || name.startsWith("blanket") -> 0f
             name.startsWith("star") || name.startsWith("dust") || name.startsWith("line") ||
                     name.startsWith("phones") || name.startsWith("spark") || name.startsWith("bite") || name.startsWith("crumb") ||
@@ -79,12 +91,24 @@ class MonkeyCompanion(
     private var showsHair: Boolean? = null
     private var isFresh = false
 
+    private val fingers = MonkeyFingers()
+    private val body = MonkeyBodyMap { name -> renderer.placeOf(name)?.let { it[0] * params.width to it[1] * params.height } }
+    private var tapSpot: MonkeySpot? = null
+    private var bubbleIn = Float.NaN
+    private var trickIn = Float.NaN
+    private var fingerX = 0f
+    private var fingerY = 0f
+    private var leanRoll = 0f
+    private var leanPitch = 0f
+
     /** Must be called before the monkey's own window is added, because the sky belongs behind it. */
     fun attach() = sky.attach(place.width, place.height)
 
     /** While the monkey is hidden [onFrame] is not called, so everything waits where it was. */
     fun onHidden() {
         wantsFoodList = false
+        bubbleIn = Float.NaN
+        trickIn = Float.NaN
         if (bubble.isOpen) monkey.goOn()
         bubble.remove()
         flight.setVisible(false)
@@ -117,6 +141,7 @@ class MonkeyCompanion(
         monkey.windowHeightPx = params.height.toFloat()
         if (isMenuOpen() && !monkey.isWaiting && !monkey.isAsleep) monkey.waitForUser()
         if (wantsFoodList && monkey.isCalm) openBubble(foodsAtOnce = true)
+        touch(dt)
         monkey.step(dt, place.bounds)
 
         val started = shownStage != monkey.stageCount
@@ -133,7 +158,10 @@ class MonkeyCompanion(
                 MonkeyMovementController.Stage.HOPE, MonkeyMovementController.Stage.CLING,
                 MonkeyMovementController.Stage.SIT, MonkeyMovementController.Stage.MUSIC_WAIT,
                 MonkeyMovementController.Stage.CHILL, MonkeyMovementController.Stage.CHILL_PEEK,
-                MonkeyMovementController.Stage.CHILL_WAIT -> 60
+                MonkeyMovementController.Stage.CHILL_WAIT, MonkeyMovementController.Stage.PET_HEAD,
+                MonkeyMovementController.Stage.PET_CHEEK, MonkeyMovementController.Stage.PET_SIT,
+                MonkeyMovementController.Stage.PET_CHILL, MonkeyMovementController.Stage.PET_CLING,
+                MonkeyMovementController.Stage.PET_SLEEP, MonkeyMovementController.Stage.SULK -> 60
                 else -> 0
             }
         }
@@ -228,7 +256,7 @@ class MonkeyCompanion(
         sky.setNight(
             !monkey.isNapping && when (stage) {
                 MonkeyMovementController.Stage.ASLEEP, MonkeyMovementController.Stage.SLEEP_EYE,
-                MonkeyMovementController.Stage.SLEEP_TURN -> true
+                MonkeyMovementController.Stage.SLEEP_TURN, MonkeyMovementController.Stage.PET_SLEEP -> true
                 MonkeyMovementController.Stage.BEDTIME, MonkeyMovementController.Stage.NIGHT_DOWN -> now > 1.6f
                 else -> false
             }
@@ -244,7 +272,76 @@ class MonkeyCompanion(
 
     // ------------------------------------------------------------ the user
 
+    fun onTouchDown(x: Float, y: Float) {
+        fingers.onDown()
+        tapSpot = body.spotAt(x, y, monkeyPx, EDGE_SLACK)
+    }
+
+    /** The finger moves. Returns true while it only rubs the monkey, false when it may pick it up. */
+    fun onRub(x: Float, y: Float): Boolean {
+        // a long press has opened the menu: moving on picks the monkey up
+        if (isMenuOpen() || !monkey.mayBePetted) return false
+        val spot = body.spotAt(x, y, monkeyPx, if (fingers.isPetting) MonkeyFingers.SLIP_OFF else EDGE_SLACK) ?: return false
+        fingerX = x / monkeyPx
+        fingerY = y / monkeyPx
+        fingers.onRub(fingerX, fingerY, spot)
+        return true
+    }
+
+    fun onTouchEnd() {
+        if (fingers.onUp()) monkey.endPet()
+    }
+
+    private val monkeyPx: Float
+        get() = params.height * MonkeyMovementController.HEIGHT_IN_WINDOW
+
+    /** Petting, and what follows a tap a moment later. */
+    private fun touch(dt: Float) {
+        val heartIsDue = fingers.step(dt)
+        val spot = fingers.spot
+        if (fingers.isPetting && spot != null) {
+            bubbleIn = Float.NaN
+            if (bubble.isOpen) bubble.close()
+            monkey.pet(spot, dt)
+            if (heartIsDue && monkey.isPetted) heart(params.x + params.width * 0.5f, params.height)
+        } else if (monkey.isPetted) monkey.endPet()
+        leanToFinger(dt)
+        bubbleIn -= dt
+        if (bubbleIn <= 0f) {
+            bubbleIn = Float.NaN
+            openBubble()
+        }
+        trickIn -= dt
+        if (trickIn <= 0f) {
+            trickIn = Float.NaN
+            monkey.trick()
+        }
+    }
+
+    /** The clips of petting move the head by themselves; on top of that it follows the finger. */
+    private fun leanToFinger(dt: Float) {
+        var roll = 0f
+        var pitch = 0f
+        val nose = if (fingers.isPetting && monkey.isPetted) renderer.placeOf("nose") else null
+        if (nose != null) {
+            roll = ((fingerX - nose[0] * params.width / monkeyPx) / 0.2f).coerceIn(-1f, 1f) * LEAN_ROLL
+            pitch = ((nose[1] * params.height / monkeyPx - fingerY) / 0.25f).coerceIn(-0.5f, 1f) * LEAN_PITCH
+        }
+        val k = 1f - kotlin.math.exp(-LEAN_RATE * dt)
+        leanRoll += (roll - leanRoll) * k
+        leanPitch += (pitch - leanPitch) * k
+        renderer.lean("head", leanRoll, leanPitch)
+    }
+
     fun onTap() {
+        val spot = tapSpot
+        bubbleIn = Float.NaN
+        trickIn = Float.NaN
+        if (fingers.onTap()) {
+            bubble.close()
+            return monkey.sulk()
+        }
+        if (monkey.isSulking) return monkey.sulkMore()
         monkey.brain.onTouched()
         when {
             // this tap has just closed the bubble or the menu
@@ -254,6 +351,8 @@ class MonkeyCompanion(
                 monkey.goOn()
             }
             monkey.isAsleep -> monkey.tapAsleep()
+            // several quick taps are a game, not the wish for food
+            spot != null && monkey.answerTap(spot) -> if (!fingers.isTappingOn) bubbleIn = BUBBLE_AFTER_SEC
             monkey.isCalm -> openBubble()
             else -> {
                 renderer.playMouthClip("Face_Happy", 1200L)
@@ -263,9 +362,15 @@ class MonkeyCompanion(
     }
 
     fun onDoubleTap() {
-        if (monkey.isAsleep) return
+        bubbleIn = Float.NaN
+        trickIn = Float.NaN
+        if (fingers.onTap()) {
+            bubble.close()
+            return monkey.sulk()
+        }
+        if (monkey.isAsleep || monkey.isSulking) return
         bubble.close()
-        monkey.trick()
+        trickIn = TRICK_AFTER_SEC
     }
 
     fun onMenuClosed() {
@@ -274,7 +379,10 @@ class MonkeyCompanion(
     }
 
     fun onDragStart() {
+        fingers.onUp()
         wantsFoodList = false
+        bubbleIn = Float.NaN
+        trickIn = Float.NaN
         bubble.remove()
         flight.remove()
         monkey.onHeld()

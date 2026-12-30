@@ -112,6 +112,10 @@ internal class MonkeyCharacter(
         if (hiddenAtMs == 0L) memory.save(movement.brain)
     }
 
+    override fun onTouchDown(x: Float, y: Float) = companion.onTouchDown(x, y)
+    override fun onRub(x: Float, y: Float) = companion.onRub(x, y)
+    override fun onTouchEnd() = companion.onTouchEnd()
+
     // the monkey answers at once, without waiting for a possible second tap
     override fun onTap() = companion.onTap()
     override fun onSingleTap() = Unit

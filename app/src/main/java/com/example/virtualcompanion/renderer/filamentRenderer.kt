@@ -94,6 +94,11 @@ class FilamentRenderer(
     private var bodyChanged = false
     private var faceChanged = false
     private val jointMatrix = FloatArray(16)
+    private val viewMatrix = DoubleArray(16)
+    private val projectionMatrix = DoubleArray(16)
+    private var leanName = ""
+    private var leanRoll = 0f
+    private var leanPitch = 0f
 
     /** Name of the body clip that is playing now. */
     val currentClipName: String
@@ -325,6 +330,40 @@ class FilamentRenderer(
         tm.getTransform(instance, jointMatrix)
         val size = share.coerceAtLeast(1e-4f)
         for (column in 0..2) for (row in 0..2) jointMatrix[column * 4 + row] = if (row == column) size else 0f
+        tm.setTransform(instance, jointMatrix)
+    }
+
+    /** Where a node is seen in the view: x from the left and y from the top, each as a share of the view, or null. */
+    fun placeOf(name: String): FloatArray? {
+        val tm = engine.transformManager
+        val instance = tm.getInstance(asset?.getFirstEntityByName(name) ?: 0)
+        if (instance == 0) return null
+        tm.getWorldTransform(instance, jointMatrix)
+        camera.getViewMatrix(viewMatrix)
+        camera.getProjectionMatrix(projectionMatrix)
+        val point = doubleArrayOf(jointMatrix[12].toDouble(), jointMatrix[13].toDouble(), jointMatrix[14].toDouble(), 1.0)
+        val seen = DoubleArray(4) { row -> (0..3).sumOf { viewMatrix[it * 4 + row] * point[it] } }
+        val clip = DoubleArray(4) { row -> (0..3).sumOf { projectionMatrix[it * 4 + row] * seen[it] } }
+        if (clip[3] <= 0.0) return null
+        return floatArrayOf((0.5 + 0.5 * clip[0] / clip[3]).toFloat(), (0.5 - 0.5 * clip[1] / clip[3]).toFloat())
+    }
+
+    /** Tilts a joint on top of the clip: [roll] to the right as seen by the viewer, [pitch] backwards, in degrees. */
+    fun lean(name: String, roll: Float, pitch: Float) {
+        leanName = name
+        leanRoll = roll
+        leanPitch = pitch
+    }
+
+    private fun applyLean() {
+        if (abs(leanRoll) < 0.05f && abs(leanPitch) < 0.05f) return
+        val tm = engine.transformManager
+        val instance = tm.getInstance(asset?.getFirstEntityByName(leanName) ?: 0)
+        if (instance == 0) return
+        // every clip sets the joint anew for the next picture, so this never adds up
+        tm.getTransform(instance, jointMatrix)
+        Matrix.rotateM(jointMatrix, 0, -leanRoll, 0f, 0f, 1f)
+        Matrix.rotateM(jointMatrix, 0, -leanPitch, 1f, 0f, 0f)
         tm.setTransform(instance, jointMatrix)
     }
 
@@ -778,6 +817,7 @@ class FilamentRenderer(
         }
 
         applyInertia(anim, activeAnimTimeSec, faceSec, dtSec)
+        applyLean()
 
         // 3. Procedural walk & climb offsets (spine is layered on top of live Gentle_Idle transform)
         applyProceduralMotion(dtSec)

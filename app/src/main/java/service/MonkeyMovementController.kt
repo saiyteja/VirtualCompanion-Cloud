@@ -11,12 +11,14 @@ import kotlin.random.Random
  * top, slip, fall, land on its bottom, shake it off and wave; sit, stretch, scratch and play with its tail. What it does
  * next by itself is decided by [MonkeyBrain]. On request it eats, shows its tricks, or goes to sleep. While music plays
  * ([music]) it wears headphones and takes turns between a dance and a rest on its back. After an unlock it greets the
- * user ([onSeenAgain]), and at night it sleeps with cap and blanket.
+ * user ([onSeenAgain]), and at night it sleeps with cap and blanket. It enjoys being petted ([pet]), answers a tap on each
+ * part of its body differently ([answerTap]), and after too many taps it turns away for a while ([sulk]).
  *
  * Each stage names one clip of blue-monkey.glb. The clips stand still inside the window; this class moves the window.
  * [step] is called once per drawn picture, and [clipTime] is the only clock, so clip and window always belong together.
  * All speeds are in monkey heights, so the feet and hands stay put at every size. The numbers come from
- * glb-workspace/scripts/b2_clips.py (PATHS), b3_paths.py, b4_clips.py, b5_clips.py, b6_clips.py and b7_clips.py and must change together with the clips.
+ * glb-workspace/scripts/b2_clips.py (PATHS), b3_paths.py, b4_clips.py, b5_clips.py, b6_clips.py, b7_clips.py
+ * and b8_clips.py and must change together with the clips.
  */
 class MonkeyMovementController(
     config: MovementConfig = MovementConfig(),
@@ -96,7 +98,23 @@ class MonkeyMovementController(
         NIGHT_DOWN("Night_Down", true, false, 0.45f, 8.87f),
         SLEEP_EYE("Sleep_Eye", true, false, 0.35f, 3.38f),
         SLEEP_TURN("Sleep_Turn", true, false, 0.35f, 4.38f),
-        NIGHT_RISE("Night_Rise", true, false, 0.35f, 6.73f)
+        NIGHT_RISE("Night_Rise", true, false, 0.35f, 6.73f),
+        PET_HEAD("Pet_Head", false, true, 0.40f),
+        PET_CHEEK("Pet_Cheek", true, true, 0.40f),
+        TICKLE("Tickle", false, true, 0.25f),
+        PET_SIT("Pet_Sit", false, true, 0.45f),
+        PET_CHILL("Pet_Chill", false, true, 0.45f),
+        PET_CLING("Pet_Cling", true, true, 0.45f),
+        PET_SLEEP("Pet_Sleep", true, true, 0.60f),
+        PET_END("Pet_End", false, false, 0.35f, 1.87f),
+        NOSE_TAP("Nose_Tap", false, false, 0.08f, 1.12f),
+        EAR_TAP("Ear_Tap", true, false, 0.10f, 1.12f),
+        BELLY_TAP("Belly_Tap", false, false, 0.10f, 1.32f),
+        FOOT_TAP("Foot_Tap", true, false, 0.12f, 1.37f),
+        TAIL_TAP("Tail_Tap", false, false, 0.10f, 1.92f),
+        SULK_IN("Sulk_In", false, false, 0.15f, 1.67f),
+        SULK("Sulk", false, true, 0.25f),
+        SULK_OUT("Sulk_Out", false, false, 0.25f, 2.27f)
     }
 
     companion object {
@@ -183,6 +201,15 @@ class MonkeyMovementController(
         private const val CAP_ON_SEC = 4.74f
         private const val CAP_OFF_SEC = 4.98f
 
+        /** With the moves before and after, it is grumpy for about ten seconds. A tap meanwhile makes it last longer. */
+        private const val SULK_SEC = 7f
+        private const val SULK_MORE_SEC = 2.5f
+        private const val SULK_MOST_SEC = 14f
+
+        /** Length of the two sounds that go on while it is petted or tickled. */
+        private const val PURR_SEC = 1.6f
+        private const val LAUGH_SEC = 1.25f
+
         /** Sounds inside single moves: seconds after the start. */
         private val CUES: Map<Stage, List<Pair<Float, MonkeySound>>> = mapOf(
             Stage.EAT to listOf(
@@ -216,7 +243,14 @@ class MonkeyMovementController(
             Stage.PEEK_BOO to listOf(1.72f to MonkeySound.GIGGLE),
             Stage.JOY to listOf(0.64f to MonkeySound.TADA, 1.00f to MonkeySound.LAND, 2.95f to MonkeySound.YUM),
             Stage.NIGHT_DOWN to listOf(0.70f to MonkeySound.YAWN, 3.72f to MonkeySound.STEP, 4.76f to MonkeySound.POP, 7.05f to MonkeySound.WHOOSH),
-            Stage.NIGHT_RISE to listOf(0.62f to MonkeySound.WHOOSH, 3.10f to MonkeySound.YAWN, 5.00f to MonkeySound.POP, 5.60f to MonkeySound.STEP)
+            Stage.NIGHT_RISE to listOf(0.62f to MonkeySound.WHOOSH, 3.10f to MonkeySound.YAWN, 5.00f to MonkeySound.POP, 5.60f to MonkeySound.STEP),
+            Stage.NOSE_TAP to listOf(0.02f to MonkeySound.POP),
+            Stage.EAR_TAP to listOf(0.02f to MonkeySound.TAP),
+            Stage.BELLY_TAP to listOf(0.10f to MonkeySound.GIGGLE),
+            Stage.FOOT_TAP to listOf(0.03f to MonkeySound.JUMP, 0.50f to MonkeySound.GIGGLE, 1.16f to MonkeySound.STEP),
+            Stage.TAIL_TAP to listOf(0.06f to MonkeySound.JUMP, 0.37f to MonkeySound.LAND, 1.20f to MonkeySound.GIGGLE),
+            Stage.SULK_IN to listOf(0.41f to MonkeySound.LAND, 1.02f to MonkeySound.HUFF),
+            Stage.SULK_OUT to listOf(1.36f to MonkeySound.HELLO)
         )
 
         /** How far the monkey walks in, in monkey heights, before it does what the user wished for meanwhile. */
@@ -225,17 +259,25 @@ class MonkeyMovementController(
         /** With less drive than this it does not start with a climb, see [MonkeyBrain.drive]. */
         private const val SLEEPY = 0.35f
 
-        private val ON_WALL = setOf(Stage.CLIMB_UP, Stage.CLIMB_DOWN, Stage.CLING, Stage.REST)
-        private val SEATED = setOf(Stage.SIT_DOWN, Stage.SIT, Stage.TAIL_PLAY, Stage.DOZE)
+        private val ON_WALL = setOf(Stage.CLIMB_UP, Stage.CLIMB_DOWN, Stage.CLING, Stage.REST, Stage.PET_CLING)
+        private val SEATED = setOf(Stage.SIT_DOWN, Stage.SIT, Stage.TAIL_PLAY, Stage.DOZE, Stage.PET_SIT)
         private val DANCING = setOf(
             Stage.MUSIC_GROOVE, Stage.MUSIC_STEP, Stage.MUSIC_ARMS, Stage.MUSIC_DISCO, Stage.MUSIC_HOP,
             Stage.MUSIC_TWIST, Stage.MUSIC_SPIN, Stage.MUSIC_END
         )
         private val BEDS = setOf(Stage.BEDTIME, Stage.NIGHT_DOWN)
-        private val ASLEEP = setOf(Stage.ASLEEP, Stage.SLEEP_EYE, Stage.SLEEP_TURN)
-        private val LYING = setOf(Stage.CHILL_DOWN, Stage.CHILL, Stage.CHILL_PEEK, Stage.CHILL_WAIT, Stage.CHILL_OFF)
+        private val ASLEEP = setOf(Stage.ASLEEP, Stage.SLEEP_EYE, Stage.SLEEP_TURN, Stage.PET_SLEEP)
+        private val LYING = setOf(Stage.CHILL_DOWN, Stage.CHILL, Stage.CHILL_PEEK, Stage.CHILL_WAIT, Stage.CHILL_OFF, Stage.PET_CHILL)
         private val MUSICAL = DANCING + LYING +
                 setOf(Stage.PHONES_ON, Stage.PHONES_OFF, Stage.MUSIC_WAIT, Stage.CHILL_UP)
+
+        /** Petted while it stands. */
+        private val CUDDLED = setOf(Stage.PET_HEAD, Stage.PET_CHEEK, Stage.TICKLE)
+
+        /** All that lasts as long as the finger rubs. */
+        private val PETTED = CUDDLED + setOf(Stage.PET_SIT, Stage.PET_CHILL, Stage.PET_CLING, Stage.PET_SLEEP)
+        private val TAPPED = setOf(Stage.NOSE_TAP, Stage.EAR_TAP, Stage.BELLY_TAP, Stage.FOOT_TAP, Stage.TAIL_TAP)
+        private val SULKING = setOf(Stage.SULK_IN, Stage.SULK, Stage.SULK_OUT)
 
         /** What it does by itself and leaves at once when music starts. */
         private val FREE = setOf(
@@ -243,11 +285,15 @@ class MonkeyMovementController(
             Stage.LOOK_AROUND, Stage.WAVE, Stage.HELLO, Stage.HELLO_HOP, Stage.SIT, Stage.TAIL_PLAY, Stage.DOZE,
             Stage.CLIMB_UP, Stage.CLIMB_DOWN, Stage.REST
         )
-        private val CALM = DANCING + setOf(
+
+        /** It stands on the floor and has its whole body free to answer a tap. */
+        private val UPRIGHT = TAPPED + CUDDLED + setOf(
+            Stage.IDLE, Stage.WALK, Stage.CURIOUS, Stage.HOPE, Stage.LOVE, Stage.STRETCH, Stage.YAWN, Stage.SCRATCH_HEAD,
+            Stage.SCRATCH_BELLY, Stage.LOOK_AROUND, Stage.WAVE, Stage.HELLO, Stage.HELLO_HOP, Stage.PET_END
+        )
+        private val CALM = DANCING + UPRIGHT + setOf(
             Stage.MUSIC_WAIT, Stage.CHILL, Stage.CHILL_PEEK, Stage.CHILL_WAIT,
-            Stage.IDLE, Stage.WALK, Stage.CURIOUS, Stage.HOPE, Stage.LOVE, Stage.STRETCH, Stage.YAWN,
-            Stage.SCRATCH_HEAD, Stage.SCRATCH_BELLY, Stage.LOOK_AROUND, Stage.WAVE, Stage.HELLO, Stage.HELLO_HOP,
-            Stage.RUN, Stage.JOY, Stage.SIT, Stage.TAIL_PLAY, Stage.DOZE
+            Stage.RUN, Stage.JOY, Stage.SIT, Stage.TAIL_PLAY, Stage.DOZE, Stage.PET_SIT, Stage.PET_CHILL
         ) + ON_WALL
         private val IN_THE_AIR = setOf(Stage.FALL, Stage.DROP, Stage.HELD, Stage.BONK, Stage.SLIP, Stage.JUMP) + ON_WALL
     }
@@ -289,7 +335,19 @@ class MonkeyMovementController(
 
     /** True while the monkey stands or sits and waits for the user (bubble or menu). */
     val isWaiting: Boolean
-        get() = stage == Stage.CURIOUS || stage == Stage.HOPE || stage == Stage.CLING || waitsSeated
+        get() = stage == Stage.CURIOUS || stage == Stage.HOPE || stage == Stage.CLING || waitsSeated || looksUpNext != null
+
+    /** True while a finger pets it. */
+    val isPetted: Boolean
+        get() = stage in PETTED
+
+    /** Too many taps: it has turned away, or will as soon as it stands. */
+    val isSulking: Boolean
+        get() = stage in SULKING || Stage.SULK_IN in plan
+
+    /** Rubbing it now is petting; else, for example in the air, a moving finger simply picks it up. */
+    val mayBePetted: Boolean
+        get() = isCalm || isPetted || stage in SULKING || stage in ASLEEP || stage in BEDS
 
     val isSeated: Boolean
         get() = stage in SEATED
@@ -322,6 +380,12 @@ class MonkeyMovementController(
     private var wakesSoon = false
     private var naps = false
     private var waitsSeated = false
+
+    /** While it answers a tap: how it looks up afterwards, because the bubble is open. */
+    private var looksUpNext: Stage? = null
+    private var sulkSec = 0f
+    private var purrIn = 0f
+    private var laughIn = 0f
     private var baseX = 0f
     private var baseY = 0f
     private var glideX = 0f
@@ -368,6 +432,11 @@ class MonkeyMovementController(
     /** A bubble or menu opens: stop and look up at it. Returns false while a move must not be interrupted. */
     fun waitForUser(hoping: Boolean = false): Boolean {
         if (!isCalm) return false
+        if (stage in TAPPED) {
+            // the answer to the tap is finished first
+            looksUpNext = if (hoping) Stage.HOPE else Stage.CURIOUS
+            return true
+        }
         if (stage in SEATED || stage in LYING) {
             // it stays on the floor and only looks up
             if (waitsSeated) return true
@@ -388,6 +457,7 @@ class MonkeyMovementController(
 
     /** The bubble or menu closed without a choice. */
     fun goOn() {
+        looksUpNext = null
         if (waitsSeated) {
             waitsSeated = false
             sitSec = clipTime + brain.sitSec()
@@ -464,6 +534,78 @@ class MonkeyMovementController(
             in BEDS -> if (clipTime < STANDS_SEC) enter(Stage.IDLE) else wakesSoon = true
             else -> plan.removeAll(BEDS)
         }
+    }
+
+    // ------------------------------------------------------------ being touched
+
+    /** A finger rubs it. Must be called again and again while it does, with the part that is rubbed most. */
+    fun pet(spot: MonkeySpot, dt: Float) {
+        if (!mayBePetted) return
+        brain.onPetted(dt)
+        plan.remove(Stage.SULK_IN)
+        if (stage in BEDS || stage == Stage.SULK_OUT) return
+        // petting makes up for all the taps; if the finger goes on, the cuddle follows
+        if (stage in SULKING) return enter(Stage.SULK_OUT)
+        val next = when {
+            stage in ASLEEP -> Stage.PET_SLEEP
+            stage in SEATED -> Stage.PET_SIT
+            stage in LYING -> Stage.PET_CHILL
+            stage in ON_WALL -> Stage.PET_CLING
+            spot.part == MonkeyPart.CHEEK -> Stage.PET_CHEEK
+            spot.part == MonkeyPart.BELLY || spot.part == MonkeyPart.FOOT -> Stage.TICKLE
+            else -> Stage.PET_HEAD
+        }
+        if (stage == next && (next != Stage.PET_CHEEK || side == spot.side)) return
+        if (next == Stage.PET_CHEEK) side = spot.side
+        enter(next)
+    }
+
+    /** The finger is gone. */
+    fun endPet() {
+        when (stage) {
+            in CUDDLED -> enter(Stage.PET_END)
+            Stage.PET_SIT -> enter(Stage.SIT)
+            Stage.PET_CHILL -> enter(Stage.CHILL)
+            Stage.PET_CLING -> if (stays) enter(Stage.CLING) else startClimb()
+            Stage.PET_SLEEP -> enter(Stage.ASLEEP)
+            else -> Unit
+        }
+    }
+
+    /** One tap on this part of the body. Returns false if it is not standing free, so that only its face can answer. */
+    fun answerTap(spot: MonkeySpot): Boolean {
+        if (stage !in UPRIGHT || !isCalm) return false
+        val answer = when (spot.part) {
+            MonkeyPart.NOSE, MonkeyPart.HEAD, MonkeyPart.CHEEK -> Stage.NOSE_TAP
+            MonkeyPart.EAR -> Stage.EAR_TAP
+            MonkeyPart.BELLY -> Stage.BELLY_TAP
+            MonkeyPart.FOOT -> Stage.FOOT_TAP
+            MonkeyPart.TAIL -> Stage.TAIL_TAP
+        }
+        if (answer.sided) side = spot.side
+        enter(answer)
+        return true
+    }
+
+    /** Too many taps: it stamps its foot and turns away, as soon as it stands on the floor. */
+    fun sulk() {
+        if (isSulking) return sulkMore()
+        brain.onAnnoyed()
+        plan.clear()
+        when (stage) {
+            in ASLEEP -> enter(if (isTucked) Stage.NIGHT_RISE else Stage.WAKE)
+            in ON_WALL -> enter(Stage.DROP)
+            else -> Unit
+        }
+        plan.add(Stage.SULK_IN)
+        if (isCalm) next()
+    }
+
+    /** A tap while it is grumpy does not help. */
+    fun sulkMore() {
+        if (stage != Stage.SULK) return
+        sulkSec = min(sulkSec + SULK_MORE_SEC, SULK_MOST_SEC)
+        onSound(MonkeySound.HUFF)
     }
 
     private fun perform(vararg stages: Stage) {
@@ -657,6 +799,7 @@ class MonkeyMovementController(
         var travelY = 0f
         glide(dt)
         cues(before)
+        purr(dt)
         followMusic(dt)
         if (plan.isNotEmpty()) {
             if (stage in ON_WALL) enter(Stage.DROP)
@@ -758,6 +901,7 @@ class MonkeyMovementController(
                     land(hard = fallSpeed > HARD_LANDING_SPEED)
                 }
             }
+            Stage.SULK -> if (clipTime >= sulkSec || plan.isNotEmpty()) enter(Stage.SULK_OUT)
             Stage.EAT -> travelY = MonkeyPaths.EAT.z(clipTime)
             Stage.CHEER -> travelY = MonkeyPaths.CHEER.z(clipTime)
             Stage.FLIP -> travelY = MonkeyPaths.FLIP.z(clipTime)
@@ -770,7 +914,9 @@ class MonkeyMovementController(
             Stage.MUSIC_DISCO, Stage.MUSIC_HOP, Stage.MUSIC_TWIST, Stage.MUSIC_SPIN, Stage.MUSIC_END,
             Stage.MUSIC_WAIT, Stage.CHILL_DOWN, Stage.CHILL_PEEK, Stage.CHILL_WAIT, Stage.CHILL_OFF,
             Stage.CHILL_UP, Stage.HELLO, Stage.HELLO_HOP, Stage.PEEK, Stage.PEEK_BOO, Stage.JOY,
-            Stage.NIGHT_DOWN, Stage.SLEEP_EYE, Stage.SLEEP_TURN, Stage.NIGHT_RISE -> Unit
+            Stage.NIGHT_DOWN, Stage.SLEEP_EYE, Stage.SLEEP_TURN, Stage.NIGHT_RISE, Stage.PET_HEAD, Stage.PET_CHEEK,
+            Stage.TICKLE, Stage.PET_SIT, Stage.PET_CHILL, Stage.PET_CLING, Stage.PET_SLEEP, Stage.PET_END, Stage.NOSE_TAP,
+            Stage.EAR_TAP, Stage.BELLY_TAP, Stage.FOOT_TAP, Stage.TAIL_TAP, Stage.SULK_IN, Stage.SULK_OUT -> Unit
         }
 
         if (stage == Stage.HELD) return
@@ -781,6 +927,8 @@ class MonkeyMovementController(
             baseX = x
             when {
                 stage in BEDS || stage in ASLEEP -> enter(Stage.ASLEEP)
+                stage in TAPPED && looksUpNext != null -> enter(looksUpNext!!)
+                stage == Stage.SULK_IN -> enter(Stage.SULK)
                 stage == Stage.PEEK || stage == Stage.PEEK_BOO -> {
                     // nothing of it can be seen now, so it can start to walk from there
                     place(baseX - side * PEEK_BACK * m, floor)
@@ -1016,6 +1164,7 @@ class MonkeyMovementController(
         stageCount++
         clipTime = 0f
         waitsSeated = false
+        looksUpNext = null
         eyeAtSec = Float.NaN
         wakesAtSec = Float.NaN
         if (next == Stage.NIGHT_DOWN) isTucked = true
@@ -1054,6 +1203,7 @@ class MonkeyMovementController(
                 wakesSoon = false
                 if (next == Stage.NIGHT_DOWN) brain.onBed()
             }
+            Stage.SULK -> sulkSec = SULK_SEC
             Stage.REST -> onSound(MonkeySound.GIGGLE)
             Stage.BONK -> onSound(MonkeySound.BONK)
             Stage.SLIP -> onSound(MonkeySound.WHOOSH)
@@ -1066,7 +1216,23 @@ class MonkeyMovementController(
     }
 
     private fun onSound(sound: MonkeySound) {
-        if (!isQuiet || !brain.isNight) playSound(sound)
+        if (brain.isNight && (isQuiet || stage in PETTED || stage in TAPPED || stage in SULKING)) return
+        playSound(sound)
+    }
+
+    /** Purrs or laughs on and on while it is petted, also when the finger moves from one part to another. */
+    private fun purr(dt: Float) {
+        purrIn -= dt
+        laughIn -= dt
+        if (stage !in PETTED) return
+        if (stage == Stage.TICKLE) {
+            if (laughIn > 0f) return
+            laughIn = LAUGH_SEC
+            onSound(MonkeySound.LAUGH)
+        } else if (purrIn <= 0f) {
+            purrIn = PURR_SEC
+            onSound(MonkeySound.PURR)
+        }
     }
 
     private fun cues(before: Float) {
