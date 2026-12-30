@@ -7,6 +7,7 @@ import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.ViewConfiguration
 import kotlin.math.abs
+import kotlin.math.exp
 
 /** Turns fingers on the character window into dragging, pinching, taps and long presses. */
 internal class CompanionTouch(
@@ -14,6 +15,10 @@ internal class CompanionTouch(
     private val size: CompanionSize,
     private val character: CompanionCharacter
 ) {
+    private companion object {
+        const val CATCH_UP_MS = 70f
+    }
+
     private val params = window.params
     private val touchSlop = ViewConfiguration.get(window.context).scaledTouchSlop
 
@@ -22,6 +27,11 @@ internal class CompanionTouch(
     private var initialTouchX = 0f
     private var initialTouchY = 0f
     private var isDragging = false
+
+    /** So far the character still is behind the finger that picked it up after leaving its body. */
+    private var lagX = 0f
+    private var lagY = 0f
+    private var draggedAt = 0L
 
     private val scaleDetector = ScaleGestureDetector(
         window.context,
@@ -102,16 +112,20 @@ internal class CompanionTouch(
                 initialTouchX = event.rawX
                 initialTouchY = event.rawY
                 isDragging = false
+                character.onTouchDown(event.x, event.y)
             }
             MotionEvent.ACTION_POINTER_DOWN -> {
                 // two fingers change the size; without this the first one would still count as a long press
                 cancelTap(event)
+                character.onTouchEnd()
                 window.isTouched = true
                 isDragging = false
             }
             MotionEvent.ACTION_MOVE -> {
                 if (!character.isBusy && !scaleDetector.isInProgress && event.pointerCount == 1) {
-                    drag(event.rawX - initialTouchX, event.rawY - initialTouchY)
+                    if (isDragging || !character.onRub(event.x, event.y)) {
+                        drag(event.rawX - initialTouchX, event.rawY - initialTouchY, event.eventTime)
+                    }
                 }
             }
             MotionEvent.ACTION_POINTER_UP -> {
@@ -135,6 +149,7 @@ internal class CompanionTouch(
         val wasDragging = isDragging
         isDragging = false
         window.isTouched = false
+        character.onTouchEnd()
         if (wasDragging) character.onDragEnd()
     }
 
@@ -145,18 +160,25 @@ internal class CompanionTouch(
         cancel.recycle()
     }
 
-    private fun drag(deltaX: Float, deltaY: Float) {
+    private fun drag(deltaX: Float, deltaY: Float, time: Long) {
         if (!isDragging && (abs(deltaX) > touchSlop || abs(deltaY) > touchSlop)) {
             isDragging = true
             if (character.movesWhileTouched) {
-                // it may have walked on since the finger came down
-                initialX = params.x - deltaX.toInt()
-                initialY = params.y - deltaY.toInt()
+                // it may have walked on since the finger came down, and the finger may have rubbed it first: it catches up
+                initialX = params.x
+                initialY = params.y
+                lagX = deltaX
+                lagY = deltaY
+                draggedAt = time
             }
             character.onDragStart()
         }
         if (isDragging) {
-            keepOnScreen(initialX + deltaX.toInt(), initialY + deltaY.toInt())
+            val left = exp(-(time - draggedAt) / CATCH_UP_MS)
+            draggedAt = time
+            lagX *= left
+            lagY *= left
+            keepOnScreen(initialX + (deltaX - lagX).toInt(), initialY + (deltaY - lagY).toInt())
             window.update()
         }
     }

@@ -24,6 +24,15 @@ internal interface CompanionCharacter {
     /** Ends everything and removes all extra windows. The character cannot be used again. */
     fun stop()
 
+    /** A finger comes down on the character's window, at [x], [y] in pixels of the window. */
+    fun onTouchDown(x: Float, y: Float) = Unit
+
+    /** The finger moves. Returns true if it rubs the character, false if it may pick the character up. */
+    fun onRub(x: Float, y: Float): Boolean = false
+
+    /** The finger is gone, whatever it has done. */
+    fun onTouchEnd() = Unit
+
     /** The finger was lifted. A second tap may still follow. */
     fun onTap()
 

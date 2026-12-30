@@ -8,11 +8,9 @@ Every milestone is listed first and starts only after approval. The app is relea
 3. Behaviour: energy, mood, time of day
 4. Sounds switch, headphones and dancing
 5. Greeting, sleep and wake; test section on the settings page
-
-## Next
 6. Touch: petting, head, cheeks, belly, tail, being disturbed
 
-## After that (order can change)
+## Next (order can change)
 - Charging and battery reactions
 - Toys
 - More mouth shapes

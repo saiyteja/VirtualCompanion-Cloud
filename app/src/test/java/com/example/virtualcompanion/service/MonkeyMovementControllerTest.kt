@@ -133,7 +133,11 @@ class MonkeyMovementControllerTest {
         // what belongs to the unlocking and to the night is in MonkeyGreetingTest
         val others = setOf(
             Stage.HELD, Stage.HELLO, Stage.HELLO_HOP, Stage.PEEK, Stage.PEEK_BOO, Stage.RUN, Stage.JOY,
-            Stage.NIGHT_DOWN, Stage.SLEEP_EYE, Stage.SLEEP_TURN, Stage.NIGHT_RISE
+            Stage.NIGHT_DOWN, Stage.SLEEP_EYE, Stage.SLEEP_TURN, Stage.NIGHT_RISE,
+            // and these to being touched, see MonkeyTouchTest
+            Stage.PET_HEAD, Stage.PET_CHEEK, Stage.TICKLE, Stage.PET_SIT, Stage.PET_CHILL, Stage.PET_CLING, Stage.PET_SLEEP,
+            Stage.PET_END, Stage.NOSE_TAP, Stage.EAR_TAP, Stage.BELLY_TAP, Stage.FOOT_TAP, Stage.TAIL_TAP,
+            Stage.SULK_IN, Stage.SULK, Stage.SULK_OUT
         )
         assertEquals("never did", emptySet<Stage>(), Stage.entries.toSet() - others - all)
     }
