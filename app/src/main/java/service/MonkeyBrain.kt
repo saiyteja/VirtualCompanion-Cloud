@@ -69,8 +69,9 @@ class MonkeyBrain(
         /** While the phone is locked or the monkey is hidden, it rests: two hours make it fully awake again. */
         private const val REST_SEC = 7_200f
 
-        /** At night it goes to bed when nobody has touched it for this time. */
-        private const val BED_AFTER_SEC = 30f
+        /** At night it goes to bed when nobody has touched it for this time: soon after an unlock, later less regularly. */
+        private const val FIRST_BED_SEC = 15f
+        private const val MOST_BED_SEC = 30f
         private const val LATE_HOUR = 21
     }
 
@@ -84,18 +85,22 @@ class MonkeyBrain(
 
     private var now = 0.0
     private var aloneSec = 0f
+    private var bedAfterSec = FIRST_BED_SEC
     private val doneAt = mutableMapOf<MonkeyAct, Double>()
     private var last: MonkeyAct? = null
 
+    /** Only for testing: it believes that it is this time of day. */
+    var testTime: DayTime? = null
+
     val dayTime: DayTime
-        get() = DayTime.of(hourOfDay())
+        get() = testTime ?: DayTime.of(hourOfDay())
 
     val isNight: Boolean
         get() = dayTime == DayTime.NIGHT
 
     /** It is night and the user has left it alone. */
     val wantsToBed: Boolean
-        get() = isNight && aloneSec > BED_AFTER_SEC
+        get() = isNight && aloneSec > bedAfterSec
 
     /** How much it feels like moving: energy and time of day together. */
     val drive: Float
@@ -121,6 +126,17 @@ class MonkeyBrain(
         now += sec
         // it does not count as being left alone: the user could not see it
         aloneSec = 0f
+    }
+
+    /** The user has just unlocked the phone. */
+    fun onUnlocked() {
+        aloneSec = 0f
+        bedAfterSec = FIRST_BED_SEC
+    }
+
+    /** It goes to bed for the night. If it is woken up, it takes a little longer or shorter the next time. */
+    fun onBed() {
+        bedAfterSec = FIRST_BED_SEC + (MOST_BED_SEC - FIRST_BED_SEC) * random.nextFloat()
     }
 
     /** Must be called for every step of time in which the monkey can be seen. */
@@ -206,7 +222,7 @@ class MonkeyBrain(
             MonkeyAct.STROLL -> 0.2f + 1.3f * d
             MonkeyAct.SIT -> 0.35f + 2.6f * calm * calm
             MonkeyAct.STRETCH -> if (time == DayTime.MORNING) 1.6f else 0.45f
-            MonkeyAct.YAWN -> 1.3f * calm * calm + if (time == DayTime.NIGHT || hourOfDay() >= LATE_HOUR) 0.8f else 0f
+            MonkeyAct.YAWN -> 1.3f * calm * calm + if (time == DayTime.NIGHT || (testTime == null && hourOfDay() >= LATE_HOUR)) 0.8f else 0f
             MonkeyAct.SCRATCH_HEAD -> 0.5f
             MonkeyAct.SCRATCH_BELLY -> 0.45f
             MonkeyAct.LOOK_AROUND -> (0.35f + 0.4f * d) * (1f + boredom)

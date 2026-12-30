@@ -45,19 +45,17 @@ class MonkeyGreetingTest {
         fun after(minutes: Double, time: DayTime = DayTime.DAY, sleeps: Boolean = false) =
             MonkeyGreeting.after((minutes * 60_000).toLong(), time, hadMorning = true, sleeps)
         for (time in listOf(DayTime.MORNING, DayTime.DAY, DayTime.EVENING)) {
-            assertEquals(MonkeyGreeting.NONE, after(0.4, time))
-            assertEquals(MonkeyGreeting.SHORT, after(0.5, time))
+            assertEquals("every unlock counts", MonkeyGreeting.SHORT, after(0.0, time))
             assertEquals(MonkeyGreeting.SHORT, after(29.9, time))
             assertEquals(MonkeyGreeting.PEEK, after(30.0, time))
             assertEquals(MonkeyGreeting.PEEK, after(239.0, time))
             assertEquals(MonkeyGreeting.JOY, after(240.0, time))
         }
-        for (minutes in listOf(0.5, 5.0, 60.0, 500.0)) assertEquals(MonkeyGreeting.NIGHT, after(minutes, DayTime.NIGHT, sleeps = true))
+        for (minutes in listOf(0.0, 5.0, 60.0, 500.0)) assertEquals(MonkeyGreeting.NIGHT, after(minutes, DayTime.NIGHT, sleeps = true))
         // it was still up: it says hello first, but later it has gone to bed meanwhile
-        assertEquals(MonkeyGreeting.SHORT, after(0.5, DayTime.NIGHT))
+        assertEquals(MonkeyGreeting.SHORT, after(0.0, DayTime.NIGHT))
         assertEquals(MonkeyGreeting.SHORT, after(29.0, DayTime.NIGHT))
         assertEquals(MonkeyGreeting.NIGHT, after(30.0, DayTime.NIGHT))
-        for (sleeps in listOf(true, false)) assertEquals(MonkeyGreeting.NONE, after(0.4, DayTime.NIGHT, sleeps))
     }
 
     @Test
@@ -74,13 +72,13 @@ class MonkeyGreetingTest {
     @Test
     fun measuresFromScreenOffToUnlockAndTellsItOnce() {
         val away = AwayTime()
-        assertNull("the service has just started", away.take(5_000))
+        assertNull("the service has just started", away.take())
         away.onScreenOff(10_000)
         away.onUnlocked(310_000)
-        assertEquals(300_000L, away.take(310_500))
-        assertNull("going home from an app is no unlock", away.take(320_000))
+        assertEquals(300_000L, away.take())
+        assertNull("going home from an app is no unlock", away.take())
         away.onUnlocked(330_000)
-        assertNull(away.take(330_000))
+        assertNull(away.take())
     }
 
     @Test
@@ -91,7 +89,7 @@ class MonkeyGreetingTest {
         away.onScreenOff(100_000)
         away.onLocked()
         away.onUnlocked(200_000)
-        assertEquals(200_000L, away.take(200_000))
+        assertEquals(200_000L, away.take())
     }
 
     @Test
@@ -102,22 +100,23 @@ class MonkeyGreetingTest {
         locked.onLocked()
         locked.onScreenOff(50_000)
         locked.onUnlocked(200_000)
-        assertEquals(190_000L, locked.take(200_100))
+        assertEquals(190_000L, locked.take())
         // started again only after the unlock; the lock can lie before the last start of the phone
         val open = AwayTime()
         open.restore(-3_600_000)
         open.onUnlocked(20_000)
-        assertEquals(3_620_000L, open.take(20_000))
-        assertNull(open.take(20_001))
+        assertEquals(3_620_000L, open.take())
+        assertNull(open.take())
     }
 
     @Test
-    fun isNoWelcomeAnyMoreLongAfterTheUnlock() {
+    fun theWelcomeWaitsUntilTheUserSeesIt() {
         val away = AwayTime()
         away.onScreenOff(0)
         away.onUnlocked(600_000)
-        assertNull(away.take(661_000))
-        assertNull(away.take(661_000))
+        // an app was opened first; the home screen comes much later
+        assertEquals(600_000L, away.take())
+        assertNull(away.take())
     }
 
     // ------------------------------------------------------------ the greetings
@@ -185,15 +184,38 @@ class MonkeyGreetingTest {
     }
 
     @Test
-    fun onlyOpensOneEyeAtNightWithoutASound() {
+    fun getsUpAtNightForAShortWaveWithoutASound() {
         hour = 23
-        val m = greeted(MonkeyGreeting.NIGHT)
-        val seen = m.run(1_800f)
-        assertEquals(listOf(Stage.ASLEEP, Stage.SLEEP_EYE, Stage.ASLEEP), seen)
-        assertEquals(emptyList<MonkeySound>(), sounds)
-        assertTrue(m.isTucked && m.isNapping)
+        for (seed in 1..6) {
+            val m = greeted(MonkeyGreeting.NIGHT, seed)
+            m.brain.onUnlocked()
+            assertTrue(m.stage == Stage.ASLEEP && m.isTucked && m.hidesHair)
+            m.waitFor(Stage.WAVE, 9f)
+            m.waitFor(Stage.NIGHT_DOWN, 16f)
+            m.waitFor(Stage.ASLEEP, 10f)
+            assertEquals("sleeps on", listOf(Stage.ASLEEP), m.run(1_200f))
+            assertEquals(emptyList<MonkeySound>(), sounds)
+        }
         hour = 6
-        m.waitFor(Stage.NIGHT_RISE)
+        monkey().apply { onSeenAgain(bounds, MonkeyGreeting.NIGHT) }.waitFor(Stage.NIGHT_RISE)
+    }
+
+    @Test
+    fun saysAQuietHelloAtNightIfItWasStillUp() {
+        hour = 23
+        for (seed in 1..8) {
+            val m = greeted(MonkeyGreeting.SHORT, seed)
+            m.brain.onUnlocked()
+            val seen = m.run(2f)
+            assertTrue("$seen", seen[1] == Stage.HELLO || seen[1] == Stage.WAVE)
+            m.waitFor(Stage.NIGHT_DOWN, 20f)
+            assertEquals(emptyList<MonkeySound>(), sounds)
+            // but it answers the user
+            m.eat()
+            m.waitFor(Stage.EAT, 20f)
+            m.run(3f)
+            assertTrue(sounds.isNotEmpty())
+        }
     }
 
     // ------------------------------------------------------------ the night
@@ -205,7 +227,7 @@ class MonkeyGreetingTest {
             val m = monkey(seed)
             m.brain.onTouched()
             // whatever it does: half a minute, and then only the way to its bed
-            m.waitFor(Stage.NIGHT_DOWN, 45f)
+            m.waitFor(Stage.NIGHT_DOWN, 40f)
             sounds.clear()
             assertTrue(m.isTucked && !m.hidesHair && m.isNapping)
             m.run(4.8f)
@@ -263,18 +285,41 @@ class MonkeyGreetingTest {
     }
 
     @Test
-    fun noGreetingAfterSleepOrStayOrWithMusic() {
-        for (greeting in MonkeyGreeting.entries) {
+    fun greetsInItsPlaceAfterStayAndWithOneEyeAfterSleep() {
+        for (greeting in MonkeyGreeting.entries - MonkeyGreeting.NONE) {
             val stays = monkey().apply { stay() }
-            assertFalse(stays.onSeenAgain(bounds, greeting))
-            assertEquals(listOf(Stage.IDLE), stays.run(30f).distinct())
+            val x = stays.posX
+            assertTrue(stays.onSeenAgain(bounds, greeting))
+            assertEquals(listOf(Stage.IDLE, Stage.HELLO, Stage.IDLE), stays.run(60f))
+            assertEquals(x, stays.posX, 1f)
+
+            val clings = monkey().apply { waitFor(Stage.CLIMB_UP, 600f); run(1f); stay() }
+            assertTrue(clings.onSeenAgain(bounds, greeting))
+            assertEquals(listOf(Stage.REST, Stage.CLING), clings.run(60f))
+
             val sleeps = monkey().apply { sleep(); waitFor(Stage.ASLEEP) }
-            assertFalse(sleeps.onSeenAgain(bounds, greeting))
-            assertEquals(listOf(Stage.ASLEEP), sleeps.run(30f).distinct())
+            assertTrue(sleeps.onSeenAgain(bounds, greeting))
+            assertEquals(listOf(Stage.ASLEEP, Stage.SLEEP_EYE, Stage.ASLEEP), sleeps.run(60f))
+        }
+    }
+
+    @Test
+    fun theDanceComesFirst() {
+        for (greeting in MonkeyGreeting.entries) {
             val dances = monkey().apply { music.isPlaying = true; waitFor(Stage.MUSIC_STEP) }
             assertFalse(dances.onSeenAgain(bounds, greeting))
             assertTrue(dances.run(3f).all { it == Stage.IDLE || it.name.startsWith("MUSIC") })
         }
+    }
+
+    @Test
+    fun aTestEndsSleepAndStay() {
+        val stays = monkey().apply { stay() }
+        assertTrue(stays.onSeenAgain(bounds, MonkeyGreeting.JOY, isTest = true))
+        stays.waitFor(Stage.JOY)
+        val sleeps = monkey().apply { sleep(); waitFor(Stage.ASLEEP) }
+        assertTrue(sleeps.onSeenAgain(bounds, MonkeyGreeting.PEEK, isTest = true))
+        assertTrue(sleeps.stage.name.startsWith("PEEK"))
     }
 
     @Test

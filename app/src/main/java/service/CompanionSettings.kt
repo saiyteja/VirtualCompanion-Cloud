@@ -3,6 +3,7 @@ package com.example.virtualcompanion.service
 import android.app.AppOpsManager
 import android.content.Context
 import android.content.SharedPreferences
+import android.content.pm.ApplicationInfo
 import android.os.Build
 import android.os.Process
 
@@ -20,6 +21,9 @@ class CompanionSettings(context: Context) {
         const val KEY_MUSIC = "companion_dances"
         const val KEY_GREETS = "companion_greets"
         const val KEY_LOCKED_AT = "locked_at"
+        const val KEY_TEST_TIME = "test_time"
+        const val KEY_TEST_AWAY = "test_away_min"
+        const val KEY_TEST_RUN = "test_run"
     }
 
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -52,9 +56,31 @@ class CompanionSettings(context: Context) {
         get() = prefs.getLong(KEY_LOCKED_AT, 0L)
         set(value) = prefs.edit().putLong(KEY_LOCKED_AT, value).apply()
 
-    fun watchPlace(onChange: () -> Unit) {
+    /** The test section is only there while the app is being developed, never in a release. */
+    val hasTests = context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+
+    /** For testing: the time of day in which the monkey believes, or null for the real one. */
+    val testTime: MonkeyBrain.DayTime?
+        get() = if (hasTests) MonkeyBrain.DayTime.entries.find { it.name == prefs.getString(KEY_TEST_TIME, null) } else null
+
+    /** For testing: for how long the phone seems to have been locked, or 0 for the real time. */
+    val testAwayMin: Int
+        get() = if (hasTests) prefs.getInt(KEY_TEST_AWAY, 0) else 0
+
+    /** Sets both and lets the monkey act at once, also if nothing has changed. */
+    fun test(time: MonkeyBrain.DayTime?, awayMin: Int) = prefs.edit()
+        .putString(KEY_TEST_TIME, time?.name)
+        .putInt(KEY_TEST_AWAY, awayMin)
+        .putInt(KEY_TEST_RUN, prefs.getInt(KEY_TEST_RUN, 0) + 1)
+        .apply()
+
+    fun watchPlace(onChange: () -> Unit) = watch(KEY_PLACE, onChange)
+
+    fun watchTest(onChange: () -> Unit) = watch(KEY_TEST_RUN, onChange)
+
+    private fun watch(wanted: String, onChange: () -> Unit) {
         // Android keeps only a weak link to the listener, so it needs a field
-        val new = SharedPreferences.OnSharedPreferenceChangeListener { _, key -> if (key == KEY_PLACE) onChange() }
+        val new = SharedPreferences.OnSharedPreferenceChangeListener { _, key -> if (key == wanted) onChange() }
         prefs.registerOnSharedPreferenceChangeListener(new)
         listener = new
     }

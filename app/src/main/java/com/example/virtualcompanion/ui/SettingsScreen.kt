@@ -3,8 +3,11 @@ package com.example.virtualcompanion.ui
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,6 +23,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -40,7 +44,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.virtualcompanion.R
 import com.example.virtualcompanion.service.CompanionPlace
+import com.example.virtualcompanion.service.MonkeyBrain
 import com.example.virtualcompanion.ui.theme.VirtualCompanionTheme
+
+/** What the test section pretends: null and 0 stand for the real time of day and the real time away. */
+data class TestChoice(val time: MonkeyBrain.DayTime? = null, val awayMin: Int = 0)
 
 /** What the settings page shows. */
 data class SettingsState(
@@ -50,7 +58,9 @@ data class SettingsState(
     val greets: Boolean,
     val place: CompanionPlace,
     val mayDisplayOverApps: Boolean,
-    val hasUsageAccess: Boolean
+    val hasUsageAccess: Boolean,
+    /** Null in a release: then there is no test section. */
+    val test: TestChoice?
 )
 
 @Composable
@@ -61,6 +71,7 @@ fun SettingsScreen(
     onDancesChange: (Boolean) -> Unit,
     onGreetsChange: (Boolean) -> Unit,
     onPlaceChange: (CompanionPlace) -> Unit,
+    onTest: (TestChoice) -> Unit,
     onOpenOverlaySettings: () -> Unit,
     onOpenUsageSettings: () -> Unit
 ) {
@@ -115,16 +126,12 @@ fun SettingsScreen(
             }
         }
 
-        Text(
-            text = stringResource(R.string.place_title),
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier
-                .widthIn(max = MAX_WIDTH)
-                .fillMaxWidth()
-                .padding(start = 16.dp, top = 28.dp, bottom = 8.dp)
-                .semantics { heading() }
-        )
+        if (state.test != null) {
+            GroupTitle(R.string.test_title)
+            TestSection(state.test, onTest)
+        }
+
+        GroupTitle(R.string.place_title)
         Group(Modifier.selectableGroup()) {
             PlaceRow(CompanionPlace.EVERYWHERE, state.place, onPlaceChange)
             Line()
@@ -137,11 +144,56 @@ fun SettingsScreen(
                 PermissionCard(R.string.usage_title, R.string.usage_text, R.string.usage_button, onOpenUsageSettings)
             }
         }
-        Spacer(Modifier.height(24.dp))
+        // the companion stands at the bottom; with this room the test section can be moved away from it
+        Spacer(Modifier.height(if (state.test != null) 260.dp else 24.dp))
     }
 }
 
 private val MAX_WIDTH = 560.dp
+
+@Composable
+private fun GroupTitle(@StringRes title: Int) = Text(
+    text = stringResource(title),
+    style = MaterialTheme.typography.titleSmall,
+    color = MaterialTheme.colorScheme.onSurfaceVariant,
+    modifier = Modifier
+        .widthIn(max = MAX_WIDTH)
+        .fillMaxWidth()
+        .padding(start = 16.dp, top = 28.dp, bottom = 8.dp)
+        .semantics { heading() }
+)
+
+private val TEST_TIMES = listOf(
+    null to R.string.test_real,
+    MonkeyBrain.DayTime.MORNING to R.string.test_morning,
+    MonkeyBrain.DayTime.DAY to R.string.test_day,
+    MonkeyBrain.DayTime.EVENING to R.string.test_evening,
+    MonkeyBrain.DayTime.NIGHT to R.string.test_night
+)
+
+private val TEST_AWAY = listOf(
+    0 to R.string.test_real, 1 to R.string.test_minute, 60 to R.string.test_hour, 300 to R.string.test_hours
+)
+
+@Composable
+private fun TestSection(choice: TestChoice, onTest: (TestChoice) -> Unit) = Group {
+    Column(Modifier.padding(16.dp)) {
+        Labels(R.string.test_time, R.string.test_hint)
+        Chips(TEST_TIMES, choice.time) { onTest(choice.copy(time = it)) }
+        Labels(R.string.test_away, R.string.test_away_hint, Modifier.padding(top = 12.dp))
+        Chips(TEST_AWAY, choice.awayMin) { onTest(choice.copy(awayMin = it)) }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun <T> Chips(all: List<Pair<T, Int>>, chosen: T, onChoose: (T) -> Unit) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        for ((value, label) in all) {
+            FilterChip(value == chosen, onClick = { onChoose(value) }, label = { Text(stringResource(label)) })
+        }
+    }
+}
 
 @Composable
 private fun Group(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
@@ -233,5 +285,5 @@ private fun PermissionCard(@StringRes title: Int, @StringRes text: Int, @StringR
 @Preview
 @Composable
 private fun SettingsPreview() = VirtualCompanionTheme {
-    SettingsScreen(SettingsState(true, true, true, true, CompanionPlace.HOME_SCREEN, true, false), {}, {}, {}, {}, {}, {}, {})
+    SettingsScreen(SettingsState(true, true, true, true, CompanionPlace.HOME_SCREEN, true, false, TestChoice()), {}, {}, {}, {}, {}, {}, {}, {})
 }

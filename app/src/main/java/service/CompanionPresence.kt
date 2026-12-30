@@ -118,6 +118,6 @@ internal class CompanionPresence(
         val visible = maySee(isUnlocked, place, isHome)
         if (visible == isVisible) return
         isVisible = visible
-        onChange(visible, if (visible) away.take(now) else null)
+        onChange(visible, if (visible) away.take() else null)
     }
 }

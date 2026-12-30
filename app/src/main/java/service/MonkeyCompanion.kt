@@ -92,13 +92,13 @@ class MonkeyCompanion(
     }
 
     /** Returns true if it gives the [greeting]. */
-    fun onShown(greeting: MonkeyGreeting): Boolean {
+    fun onShown(greeting: MonkeyGreeting, isTest: Boolean = false): Boolean {
         refreshScreen()
         flight.setVisible(true)
         monkey.windowHeightPx = params.height.toFloat()
         monkey.music.isPlaying = isMusicPlaying()
         isFresh = true
-        return monkey.onSeenAgain(place.bounds, greeting)
+        return monkey.onSeenAgain(place.bounds, greeting, isTest)
     }
 
     fun detach() {
