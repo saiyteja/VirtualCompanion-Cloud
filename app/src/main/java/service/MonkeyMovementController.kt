@@ -16,13 +16,13 @@ import kotlin.random.Random
  * Each stage names one clip of blue-monkey.glb. The clips stand still inside the window; this class moves the window.
  * [step] is called once per drawn picture, and [clipTime] is the only clock, so clip and window always belong together.
  * All speeds are in monkey heights, so the feet and hands stay put at every size. The numbers come from
- * glb-workspace/scripts/b2_clips.py (PATHS), b3_paths.py, b4_clips.py, b5_clips.py and b6_clips.py and must change together with the clips.
+ * glb-workspace/scripts/b2_clips.py (PATHS), b3_paths.py, b4_clips.py, b5_clips.py, b6_clips.py and b7_clips.py and must change together with the clips.
  */
 class MonkeyMovementController(
     config: MovementConfig = MovementConfig(),
     private val random: Random = Random.Default,
     val brain: MonkeyBrain = MonkeyBrain(random),
-    private val onSound: (MonkeySound) -> Unit = {}
+    private val playSound: (MonkeySound) -> Unit = {}
 ) : MovementController(config, onOrientationChanged = { _, _ -> }) {
 
     /** [blendSec] is the time in which the pose of the stage before runs out. */
@@ -41,6 +41,7 @@ class MonkeyMovementController(
         CLIMB_DOWN("Climb_Down", true, true, 0.40f),
         CLING("Cling", true, true, 0.45f),
         BONK("Bonk", true, false, 0.12f, 0.91f),
+        SLIP("Slip", true, false, 0.12f, 1.28f),
         FALL("Fall", true, false, 0.12f, 1.0f),
         LAND("Land", false, false, 0.05f, 4.45f),
         DROP("Drop", false, true, 0.30f),
@@ -121,7 +122,15 @@ class MonkeyMovementController(
         private const val GRAVITY = 9.5f
         private const val HARD_LANDING_SPEED = 5.0f
         private const val EDGE_GRAB_SHARE = 0.12f
-        private const val SLIP_CHANCE = 0.65f
+
+        /** How a climb ends: it loses its grip on the way, or it bumps its head at the top and falls, or it climbs down. */
+        private const val SLIP_CHANCE = 0.60f
+        private const val BONK_CHANCE = 0.25f
+
+        /** It slips off somewhere between these shares of the wall, and sometimes it takes a rest before that. */
+        private const val SLIP_LOWEST = 0.50f
+        private const val SLIP_HIGHEST = 0.92f
+        private const val REST_CHANCE = 0.55f
         private const val STEP_SEC = 0.4f
         private const val PULL_SEC = 0.3f
         private const val BED_ROOM = 0.30f
@@ -160,6 +169,7 @@ class MonkeyMovementController(
         private const val GREET_AFTER_SEC = 0.35f
         private const val EYE_AFTER_SEC = 0.9f
         private const val MORNING_SLEEP_SEC = 1.8f
+        private const val NIGHT_SLEEP_SEC = 0.9f
 
         /** A second tap within this time wakes it up. */
         private const val SECOND_TAP_SEC = 15f
@@ -239,7 +249,7 @@ class MonkeyMovementController(
             Stage.SCRATCH_HEAD, Stage.SCRATCH_BELLY, Stage.LOOK_AROUND, Stage.WAVE, Stage.HELLO, Stage.HELLO_HOP,
             Stage.RUN, Stage.JOY, Stage.SIT, Stage.TAIL_PLAY, Stage.DOZE
         ) + ON_WALL
-        private val IN_THE_AIR = setOf(Stage.FALL, Stage.DROP, Stage.HELD, Stage.BONK, Stage.JUMP) + ON_WALL
+        private val IN_THE_AIR = setOf(Stage.FALL, Stage.DROP, Stage.HELD, Stage.BONK, Stage.SLIP, Stage.JUMP) + ON_WALL
     }
 
     var stage: Stage = Stage.IDLE
@@ -333,8 +343,13 @@ class MonkeyMovementController(
     private var fallSpeed = 0f
     private var fallFrom = 0f
     private var restAtY = Float.NaN
+    private var slipAtY = Float.NaN
     private var walkTo = Float.NaN
-    private var climbsDone = 0
+    private var bonksAtTop = true
+    private var wakesAtSec = Float.NaN
+
+    /** After an unlock at night it makes no sound until the user plays with it. */
+    private var isQuiet = false
     private var entering = false
     private var bounds: MovementBounds? = null
 
@@ -343,7 +358,6 @@ class MonkeyMovementController(
         place(startX, startY)
         plan.clear()
         side = 1
-        climbsDone = 0
         entering = true
         wearsPhones = false
         enter(Stage.WALK)
@@ -430,6 +444,7 @@ class MonkeyMovementController(
 
     /** A tap on the sleeping monkey: it opens one eye and turns over. The second one wakes it up. */
     fun tapAsleep() {
+        isQuiet = false
         if (stage !in ASLEEP) return wakeUp()
         if (sinceSleepTap > SECOND_TAP_SEC) {
             sinceSleepTap = 0f
@@ -452,6 +467,7 @@ class MonkeyMovementController(
     }
 
     private fun perform(vararg stages: Stage) {
+        isQuiet = false
         plan.clear()
         plan.addAll(stages)
         stays = false
@@ -465,6 +481,7 @@ class MonkeyMovementController(
 
     /** The user has started to drag the monkey. */
     fun onHeld() {
+        isQuiet = false
         plan.clear()
         stays = false
         entering = false
@@ -492,10 +509,17 @@ class MonkeyMovementController(
     /**
      * The user sees the monkey again after a while. If music plays, it is already dancing, and the turns of dance and rest
      * start from the beginning. If the music has ended meanwhile, the headphones are simply gone. Else it gives the
-     * [greeting], unless the user has sent it to sleep or told it to stay. Returns true if it greets.
+     * [greeting]. If the user has told it to stay, it says hello where it is; if the user has sent it to sleep, it only
+     * opens one eye. A test ends both. Returns true if it greets.
      */
-    fun onSeenAgain(bounds: MovementBounds, greeting: MonkeyGreeting = MonkeyGreeting.NONE): Boolean {
+    fun onSeenAgain(
+        bounds: MovementBounds, greeting: MonkeyGreeting = MonkeyGreeting.NONE, isTest: Boolean = false
+    ): Boolean {
         this.bounds = bounds
+        if (isTest) {
+            stays = false
+            naps = true
+        }
         if (entering && greeting == MonkeyGreeting.NONE) return false
         music.startAfresh()
         val mayDance = !stays && (naps || !isAsleep)
@@ -514,9 +538,26 @@ class MonkeyMovementController(
             place(posX, bounds.maxY.toFloat())
             enter(Stage.IDLE)
         }
-        if (music.isOn || !mayDance || greeting == MonkeyGreeting.NONE) return false
-        greet(bounds, greeting)
+        if (greeting == MonkeyGreeting.NONE || (music.isOn && mayDance)) return false
+        isQuiet = brain.isNight
+        if (mayDance) greet(bounds, greeting) else greetInPlace(bounds)
         return true
+    }
+
+    /** The user has told it to sleep or to stay, and it does so also while it greets. */
+    private fun greetInPlace(b: MovementBounds) {
+        when {
+            stage in ASLEEP -> eyeAtSec = clipTime + EYE_AFTER_SEC
+            isAsleep || entering || stage == Stage.HELD || stage in IN_THE_AIR && stage != Stage.CLING -> Unit
+            stage == Stage.CLING -> enter(Stage.REST)
+            else -> {
+                plan.clear()
+                place(posX.coerceIn(b.minX.toFloat(), b.maxX.toFloat()), b.maxY.toFloat())
+                plan.add(Stage.HELLO)
+                enter(Stage.IDLE)
+                idleSec = GREET_AFTER_SEC
+            }
+        }
     }
 
     private fun greet(b: MovementBounds, greeting: MonkeyGreeting) {
@@ -527,11 +568,15 @@ class MonkeyMovementController(
         when (greeting) {
             MonkeyGreeting.SHORT -> {
                 if (napped) {
-                    eyeAtSec = clipTime + EYE_AFTER_SEC
+                    // it gets up for the user
+                    if (isTucked) {
+                        enter(Stage.ASLEEP)
+                        wakesAtSec = EYE_AFTER_SEC
+                    } else plan.add(Stage.HELLO)
                     return
                 }
                 place(posX.coerceIn(b.minX.toFloat(), b.maxX.toFloat()), floor)
-                plan.add(listOf(Stage.HELLO, Stage.HELLO_HOP, Stage.WAVE).random(random))
+                plan.add((if (brain.isNight) listOf(Stage.HELLO, Stage.WAVE) else listOf(Stage.HELLO, Stage.HELLO_HOP, Stage.WAVE)).random(random))
                 enter(Stage.IDLE)
                 idleSec = GREET_AFTER_SEC
             }
@@ -554,7 +599,7 @@ class MonkeyMovementController(
                 naps = true
                 isTucked = true
                 enter(Stage.ASLEEP)
-                if (greeting == MonkeyGreeting.NIGHT) eyeAtSec = EYE_AFTER_SEC else napSec = MORNING_SLEEP_SEC
+                wakesAtSec = if (greeting == MonkeyGreeting.NIGHT) NIGHT_SLEEP_SEC else MORNING_SLEEP_SEC
             }
             MonkeyGreeting.NONE -> Unit
         }
@@ -641,7 +686,7 @@ class MonkeyMovementController(
                 else -> chillLoops++
             }
             Stage.ASLEEP -> if (clipTime >= eyeAtSec) enter(Stage.SLEEP_EYE)
-            else if (naps && clipTime >= napSec && !(isTucked && brain.isNight)) {
+            else if (clipTime >= wakesAtSec || (naps && clipTime >= napSec && !(isTucked && brain.isNight))) {
                 enter(if (isTucked) Stage.NIGHT_RISE else Stage.WAKE)
                 if (stage == Stage.NIGHT_RISE) plan.add(Stage.WAVE)
             }
@@ -680,9 +725,10 @@ class MonkeyMovementController(
                 if (beat(before, PULL_SEC)) onSound(MonkeySound.GRAB)
                 if (baseY <= top) {
                     baseY = top
-                    climbsDone++
-                    // the first climb always ends with the fall, later ones only sometimes
-                    enter(if (climbsDone == 1 || random.nextFloat() < SLIP_CHANCE) Stage.BONK else Stage.CLIMB_DOWN)
+                    enter(if (bonksAtTop) Stage.BONK else Stage.CLIMB_DOWN)
+                } else if (baseY <= slipAtY) {
+                    slipAtY = Float.NaN
+                    enter(Stage.SLIP)
                 } else if (baseY <= restAtY) {
                     restAtY = Float.NaN
                     enter(Stage.REST)
@@ -694,8 +740,8 @@ class MonkeyMovementController(
                 if (beat(before, PULL_SEC)) onSound(MonkeySound.GRAB)
                 if (baseY >= floor - JUMP_RISE * m) enter(Stage.DROP)
             }
-            Stage.REST -> if (brain.wantsToBed) enter(Stage.CLIMB_DOWN) else if (clipTime >= stage.seconds) enter(Stage.CLIMB_UP)
-            Stage.BONK -> if (clipTime >= stage.seconds) {
+            Stage.REST -> if (brain.wantsToBed) enter(Stage.CLIMB_DOWN) else if (clipTime >= stage.seconds) enter(if (stays) Stage.CLING else Stage.CLIMB_UP)
+            Stage.BONK, Stage.SLIP -> if (clipTime >= stage.seconds) {
                 fallFrom = baseY
                 enter(Stage.FALL)
             }
@@ -944,10 +990,23 @@ class MonkeyMovementController(
         enter(Stage.IDLE)
     }
 
+    /** No climb is like the one before: how it ends, how high it comes and whether it rests on the way are left to chance. */
     private fun startClimb() {
         val b = bounds
         val way = if (b == null) 0f else baseY - b.minY
-        restAtY = if (b != null && way > monkeyPx * 2f) b.minY + way * (0.25f + 0.4f * random.nextFloat()) else Float.NaN
+        restAtY = Float.NaN
+        slipAtY = Float.NaN
+        val end = random.nextFloat()
+        bonksAtTop = end < SLIP_CHANCE + BONK_CHANCE
+        // on a low wall there is no room for all this
+        if (b != null && way > monkeyPx * 2f) {
+            var highest = 1f
+            if (end < SLIP_CHANCE) {
+                highest = SLIP_LOWEST + (SLIP_HIGHEST - SLIP_LOWEST) * random.nextFloat()
+                slipAtY = baseY - way * highest
+            }
+            if (random.nextFloat() < REST_CHANCE) restAtY = baseY - way * highest * (0.3f + 0.45f * random.nextFloat())
+        }
         enter(Stage.CLIMB_UP)
     }
 
@@ -958,6 +1017,7 @@ class MonkeyMovementController(
         clipTime = 0f
         waitsSeated = false
         eyeAtSec = Float.NaN
+        wakesAtSec = Float.NaN
         if (next == Stage.NIGHT_DOWN) isTucked = true
         else if (next !in ASLEEP && next != Stage.NIGHT_RISE) isTucked = false
         if (next == Stage.PHONES_ON) wearsPhones = true
@@ -990,15 +1050,23 @@ class MonkeyMovementController(
             Stage.CHILL_DOWN -> chillSec = CHILL_SEC + CHILL_MORE_SEC * random.nextFloat() +
                     if (brain.drive < SLEEPY) CHILL_TIRED_SEC else 0f
             Stage.CHILL -> chillLoops = 1
-            Stage.BEDTIME, Stage.NIGHT_DOWN -> wakesSoon = false
+            Stage.BEDTIME, Stage.NIGHT_DOWN -> {
+                wakesSoon = false
+                if (next == Stage.NIGHT_DOWN) brain.onBed()
+            }
             Stage.REST -> onSound(MonkeySound.GIGGLE)
             Stage.BONK -> onSound(MonkeySound.BONK)
+            Stage.SLIP -> onSound(MonkeySound.WHOOSH)
             Stage.FALL -> onSound(MonkeySound.WHISTLE)
             Stage.LAND -> onSound(MonkeySound.THUD)
             Stage.LAND_SOFT -> onSound(MonkeySound.LAND)
             Stage.CURIOUS, Stage.CLING -> onSound(MonkeySound.HELLO)
             else -> Unit
         }
+    }
+
+    private fun onSound(sound: MonkeySound) {
+        if (!isQuiet || !brain.isNight) playSound(sound)
     }
 
     private fun cues(before: Float) {
@@ -1018,5 +1086,5 @@ class MonkeyMovementController(
 }
 
 private val SINGLE = MonkeyMovementController.Stage.entries.filter {
-    it.seconds > 0f && it.name !in setOf("JUMP", "REST", "BONK", "FALL")
+    it.seconds > 0f && it.name !in setOf("JUMP", "REST", "BONK", "SLIP", "FALL")
 }.toSet()

@@ -11,17 +11,19 @@ internal class MonkeyCharacter(
 ) : CompanionCharacter {
 
     private companion object {
+        const val TEST_NIGHT_MS = 8 * 3_600_000L
         val FACES = listOf("Happy", "Sad", "Surprised", "Angry", "Sleepy", "Dizzy")
     }
 
     private val params = window.params
     private val renderer = window.renderer
     private val sounds = MonkeySounds(window.context)
-    private val movement = MonkeyMovementController(onSound = sounds::play)
+    private val movement = MonkeyMovementController(playSound = sounds::play)
     private val settings = CompanionSettings(window.context)
     private val musicWatcher = MusicWatcher(window.context)
     private val memory = MonkeyMemory(window.context)
     private var hiddenAtMs = 0L
+    private var isShown = false
 
     // walks by itself and does not attack
     private val menu = CompanionMenu(
@@ -47,6 +49,8 @@ internal class MonkeyCharacter(
     override fun prepare() {
         // walks in from outside the screen
         memory.load(movement.brain)
+        movement.brain.testTime = settings.testTime
+        settings.watchTest(::onTest)
         params.x = -params.width
         params.y = window.bounds().maxY
         companion.attach()
@@ -58,13 +62,39 @@ internal class MonkeyCharacter(
         if (hiddenAtMs > 0L) movement.brain.rest((SystemClock.elapsedRealtime() - hiddenAtMs) / 1000f)
         hiddenAtMs = 0L
         musicWatcher.start()
+        isShown = true
+        if (awayMs != null) movement.brain.onUnlocked()
         val today = LocalDate.now().toEpochDay()
         val greeting = if (awayMs == null || !settings.greets) MonkeyGreeting.NONE
-        else MonkeyGreeting.after(awayMs, movement.brain.dayTime, hadMorning = memory.lastMorning == today, sleeps = movement.isAsleep)
-        if (companion.onShown(greeting) && greeting == MonkeyGreeting.MORNING) memory.lastMorning = today
+        else greetingAfter(awayMs, hadMorning = memory.lastMorning == today)
+        val isRealMorning = greeting == MonkeyGreeting.MORNING && settings.testTime == null
+        if (companion.onShown(greeting) && isRealMorning) memory.lastMorning = today
+    }
+
+    private fun greetingAfter(awayMs: Long, hadMorning: Boolean): MonkeyGreeting {
+        val testTime = settings.testTime
+        val testMs = settings.testAwayMin * 60_000L
+        return MonkeyGreeting.after(
+            awayMs = when {
+                testMs > 0L -> testMs
+                // a morning only comes after a night
+                testTime == MonkeyBrain.DayTime.MORNING -> TEST_NIGHT_MS
+                else -> awayMs
+            },
+            movement.brain.dayTime, hadMorning = hadMorning && testTime == null, sleeps = movement.isAsleep
+        )
+    }
+
+    /** The user has chosen something in the test section: it acts at once as if the phone was just unlocked. */
+    private fun onTest() {
+        movement.brain.testTime = settings.testTime
+        if (!isShown) return
+        movement.brain.onUnlocked()
+        companion.onShown(greetingAfter(0L, hadMorning = false), isTest = true)
     }
 
     override fun onHidden() {
+        isShown = false
         menu.dismiss()
         companion.onHidden()
         musicWatcher.stop()
@@ -73,6 +103,7 @@ internal class MonkeyCharacter(
     }
 
     override fun stop() {
+        settings.stopWatching()
         menu.dismiss()
         companion.detach()
         musicWatcher.stop()

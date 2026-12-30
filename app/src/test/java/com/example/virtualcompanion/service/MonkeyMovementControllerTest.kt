@@ -29,18 +29,39 @@ class MonkeyMovementControllerTest {
     }
 
     @Test
-    fun firstRoundTellsTheWholeStory() {
-        val m = monkey().apply { initialize(-125f, 1750f) }
-        val seen = m.run(18_500)
-        assertEquals(
-            listOf(
-                Stage.WALK, Stage.JUMP, Stage.CLIMB_UP, Stage.REST, Stage.CLIMB_UP,
-                Stage.BONK, Stage.FALL, Stage.LAND
-            ),
-            seen
-        )
-        assertEquals(1, sounds.count { it == MonkeySound.BONK })
-        assertTrue(sounds.contains(MonkeySound.THUD))
+    fun climbsAreIrregularAndMostEndWithAFall() {
+        val heights = mutableListOf<Float>()
+        val ends = mutableMapOf<Stage, Int>()
+        val firstRounds = mutableSetOf<List<Stage>>()
+        var rests = 0
+        for (seed in 1..200) {
+            sounds.clear()
+            val m = monkey(seed = seed).apply { initialize(-125f, 1750f) }
+            var highest = m.posY
+            val seen = mutableListOf(m.stage)
+            while (seen.size < 12 && seen.last() !in setOf(Stage.LAND, Stage.LAND_SOFT)) {
+                m.step(0.016f, bounds)
+                highest = minOf(highest, m.posY)
+                if (m.stage != seen.last()) seen += m.stage
+            }
+            assertEquals(listOf(Stage.WALK, Stage.JUMP, Stage.CLIMB_UP), seen.take(3))
+            val end = seen.first { it == Stage.SLIP || it == Stage.BONK || it == Stage.CLIMB_DOWN }
+            ends[end] = (ends[end] ?: 0) + 1
+            if (Stage.REST in seen) rests++
+            if (end != Stage.CLIMB_DOWN) {
+                assertEquals(listOf(Stage.FALL, Stage.LAND), seen.takeLast(2))
+                assertTrue(sounds.contains(MonkeySound.THUD))
+            }
+            val share = (1750f - highest) / 1800f
+            if (end == Stage.SLIP) heights += share else assertEquals(1f, share, 0.01f)
+            firstRounds += seen.toList()
+        }
+        val falls = ends.getValue(Stage.SLIP) + ends.getValue(Stage.BONK)
+        assertTrue("$ends", falls in 150..190 && ends.getValue(Stage.SLIP) in 95..145 && ends.getValue(Stage.BONK) > 25)
+        assertTrue("never below the middle: ${heights.min()}", heights.min() >= 0.5f)
+        assertTrue("${heights.min()} ${heights.max()}", heights.min() < 0.62f && heights.max() in 0.85f..0.97f)
+        assertTrue("$rests", rests in 75..145)
+        assertTrue(firstRounds.size >= 6)
     }
 
     @Test
@@ -77,6 +98,7 @@ class MonkeyMovementControllerTest {
 
     @Test
     fun staysInsideTheBoundsAndNeverLeapsForAnHour() {
+        val all = mutableSetOf<Stage>()
         for (tick in listOf(8L, 16L, 33L, 50L)) {
             val m = monkey(seed = tick.toInt()).apply { initialize(-125f, 1750f) }
             var x = m.posX
@@ -105,13 +127,15 @@ class MonkeyMovementControllerTest {
                 x = m.posX
                 y = m.posY
             }
-            // what belongs to the unlocking and to the night is in MonkeyGreetingTest
-            val others = setOf(
-                Stage.HELD, Stage.HELLO, Stage.HELLO_HOP, Stage.PEEK, Stage.PEEK_BOO, Stage.RUN, Stage.JOY,
-                Stage.NIGHT_DOWN, Stage.SLEEP_EYE, Stage.SLEEP_TURN, Stage.NIGHT_RISE
-            )
-            assertEquals("tick $tick never did", emptySet<Stage>(), Stage.entries.toSet() - others - seen.toSet())
+            all += seen
+            assertTrue("tick $tick did only ${seen.toSet()}", seen.toSet().size > 45)
         }
+        // what belongs to the unlocking and to the night is in MonkeyGreetingTest
+        val others = setOf(
+            Stage.HELD, Stage.HELLO, Stage.HELLO_HOP, Stage.PEEK, Stage.PEEK_BOO, Stage.RUN, Stage.JOY,
+            Stage.NIGHT_DOWN, Stage.SLEEP_EYE, Stage.SLEEP_TURN, Stage.NIGHT_RISE
+        )
+        assertEquals("never did", emptySet<Stage>(), Stage.entries.toSet() - others - all)
     }
 
     @Test

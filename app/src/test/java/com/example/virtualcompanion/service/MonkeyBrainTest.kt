@@ -81,11 +81,23 @@ class MonkeyBrainTest {
         assertTrue(night.getValue(MonkeyAct.YAWN) > 3 * noon.getValue(MonkeyAct.YAWN))
         for (hour in 0..23) {
             val b = brain(hour)
-            b.onTouched()
-            b.pass(29f, MonkeyEffort.AWAKE)
-            assertFalse(b.wantsToBed)
-            b.pass(2f, MonkeyEffort.AWAKE)
-            assertEquals("at $hour", hour >= 22 || hour < 6, b.wantsToBed)
+            val isNight = hour >= 22 || hour < 6
+            val times = List(30) {
+                if (it % 10 == 0) b.onUnlocked() else b.onTouched()
+                var sec = 0f
+                while (!b.wantsToBed && sec < 40f) {
+                    b.pass(0.1f, MonkeyEffort.AWAKE)
+                    sec += 0.1f
+                }
+                b.onBed()
+                sec
+            }
+            if (!isNight) assertTrue(times.all { it >= 40f })
+            else {
+                // the first time after an unlock soon, later now and then
+                for (i in 0 until 30 step 10) assertEquals(15f, times[i], 0.2f)
+                assertTrue("$times", times.all { it in 14.8f..30.2f } && times.max() - times.min() > 8f)
+            }
         }
     }
 

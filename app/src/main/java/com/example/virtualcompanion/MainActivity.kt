@@ -23,9 +23,11 @@ import androidx.core.content.ContextCompat
 import com.example.virtualcompanion.service.CompanionPlace
 import com.example.virtualcompanion.service.CompanionService
 import com.example.virtualcompanion.service.CompanionSettings
+import com.example.virtualcompanion.service.MonkeyBrain
 import com.example.virtualcompanion.service.UsageAccess
 import com.example.virtualcompanion.ui.SettingsScreen
 import com.example.virtualcompanion.ui.SettingsState
+import com.example.virtualcompanion.ui.TestChoice
 import com.example.virtualcompanion.ui.theme.VirtualCompanionTheme
 
 /** The settings page: companion and sounds on or off, where it appears, and the permissions for that. */
@@ -36,6 +38,8 @@ class MainActivity : ComponentActivity() {
     private var sounds by mutableStateOf(true)
     private var dances by mutableStateOf(true)
     private var greets by mutableStateOf(true)
+    private var testTime by mutableStateOf<MonkeyBrain.DayTime?>(null)
+    private var testAwayMin by mutableStateOf(0)
     private var mayDisplayOverApps by mutableStateOf(false)
     private var hasUsageAccess by mutableStateOf(false)
 
@@ -57,7 +61,8 @@ class MainActivity : ComponentActivity() {
             VirtualCompanionTheme {
                 SettingsScreen(
                     state = SettingsState(
-                        CompanionService.isRunning, sounds, dances, greets, place, mayDisplayOverApps, hasUsageAccess
+                        CompanionService.isRunning, sounds, dances, greets, place, mayDisplayOverApps, hasUsageAccess,
+                        if (settings.hasTests) TestChoice(testTime, testAwayMin) else null
                     ),
                     onRunningChange = { if (it) switchOn() else switchOff() },
                     onSoundsChange = {
@@ -76,6 +81,11 @@ class MainActivity : ComponentActivity() {
                         settings.place = it
                         place = it
                     },
+                    onTest = {
+                        settings.test(it.time, it.awayMin)
+                        testTime = it.time
+                        testAwayMin = it.awayMin
+                    },
                     onOpenOverlaySettings = ::openOverlaySettings,
                     onOpenUsageSettings = { openSettings(Settings.ACTION_USAGE_ACCESS_SETTINGS) }
                 )
@@ -90,6 +100,8 @@ class MainActivity : ComponentActivity() {
         sounds = settings.sounds
         dances = settings.dancesToMusic
         greets = settings.greets
+        testTime = settings.testTime
+        testAwayMin = settings.testAwayMin
         mayDisplayOverApps = Settings.canDrawOverlays(this)
         hasUsageAccess = UsageAccess.isAllowed(this)
         if (startsAfterPermission) {
