@@ -19,6 +19,7 @@ class CompanionSettings(context: Context) {
         const val KEY_SOUNDS = "companion_sounds"
         const val KEY_MUSIC = "companion_dances"
         const val KEY_GREETS = "companion_greets"
+        const val KEY_LOCKED_AT = "locked_at"
     }
 
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -42,6 +43,14 @@ class CompanionSettings(context: Context) {
     var greets: Boolean
         get() = prefs.getBoolean(KEY_GREETS, true)
         set(value) = prefs.edit().putBoolean(KEY_GREETS, value).apply()
+
+    /**
+     * Since when the phone is locked, in milliseconds since 1970, or 0 while it is unlocked. Android may end the app while
+     * the phone is locked, and the companion should still know how long the user was away.
+     */
+    var lockedAt: Long
+        get() = prefs.getLong(KEY_LOCKED_AT, 0L)
+        set(value) = prefs.edit().putLong(KEY_LOCKED_AT, value).apply()
 
     fun watchPlace(onChange: () -> Unit) {
         // Android keeps only a weak link to the listener, so it needs a field

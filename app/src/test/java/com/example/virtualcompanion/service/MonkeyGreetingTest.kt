@@ -42,27 +42,31 @@ class MonkeyGreetingTest {
 
     @Test
     fun theTimeAwayDecides() {
-        fun after(minutes: Double, time: DayTime = DayTime.DAY, had: Boolean = true) =
-            MonkeyGreeting.after((minutes * 60_000).toLong(), time, had)
+        fun after(minutes: Double, time: DayTime = DayTime.DAY, sleeps: Boolean = false) =
+            MonkeyGreeting.after((minutes * 60_000).toLong(), time, hadMorning = true, sleeps)
         for (time in listOf(DayTime.MORNING, DayTime.DAY, DayTime.EVENING)) {
-            assertEquals(MonkeyGreeting.NONE, after(1.9, time))
-            assertEquals(MonkeyGreeting.SHORT, after(2.0, time))
+            assertEquals(MonkeyGreeting.NONE, after(0.4, time))
+            assertEquals(MonkeyGreeting.SHORT, after(0.5, time))
             assertEquals(MonkeyGreeting.SHORT, after(29.9, time))
             assertEquals(MonkeyGreeting.PEEK, after(30.0, time))
             assertEquals(MonkeyGreeting.PEEK, after(239.0, time))
             assertEquals(MonkeyGreeting.JOY, after(240.0, time))
         }
-        for (minutes in listOf(2.0, 60.0, 500.0)) assertEquals(MonkeyGreeting.NIGHT, after(minutes, DayTime.NIGHT, false))
-        assertEquals(MonkeyGreeting.NONE, after(1.0, DayTime.NIGHT, false))
+        for (minutes in listOf(0.5, 5.0, 60.0, 500.0)) assertEquals(MonkeyGreeting.NIGHT, after(minutes, DayTime.NIGHT, sleeps = true))
+        // it was still up: it says hello first, but later it has gone to bed meanwhile
+        assertEquals(MonkeyGreeting.SHORT, after(0.5, DayTime.NIGHT))
+        assertEquals(MonkeyGreeting.SHORT, after(29.0, DayTime.NIGHT))
+        assertEquals(MonkeyGreeting.NIGHT, after(30.0, DayTime.NIGHT))
+        for (sleeps in listOf(true, false)) assertEquals(MonkeyGreeting.NONE, after(0.4, DayTime.NIGHT, sleeps))
     }
 
     @Test
     fun wakesUpOnceEveryMorning() {
         val night = 7 * 3_600_000L
-        assertEquals(MonkeyGreeting.MORNING, MonkeyGreeting.after(night, DayTime.MORNING, hadMorning = false))
-        assertEquals(MonkeyGreeting.JOY, MonkeyGreeting.after(night, DayTime.MORNING, hadMorning = true))
-        assertEquals(MonkeyGreeting.SHORT, MonkeyGreeting.after(600_000L, DayTime.MORNING, hadMorning = false))
-        assertEquals("slept until noon", MonkeyGreeting.JOY, MonkeyGreeting.after(night, DayTime.DAY, hadMorning = false))
+        assertEquals(MonkeyGreeting.MORNING, MonkeyGreeting.after(night, DayTime.MORNING, hadMorning = false, sleeps = false))
+        assertEquals(MonkeyGreeting.JOY, MonkeyGreeting.after(night, DayTime.MORNING, hadMorning = true, sleeps = false))
+        assertEquals(MonkeyGreeting.SHORT, MonkeyGreeting.after(600_000L, DayTime.MORNING, hadMorning = false, sleeps = false))
+        assertEquals("slept until noon", MonkeyGreeting.JOY, MonkeyGreeting.after(night, DayTime.DAY, hadMorning = false, sleeps = false))
     }
 
     // ------------------------------------------------------------ the time away
@@ -88,6 +92,23 @@ class MonkeyGreetingTest {
         away.onLocked()
         away.onUnlocked(200_000)
         assertEquals(200_000L, away.take(200_000))
+    }
+
+    @Test
+    fun knowsTheTimeAwayAlsoAfterAndroidHadEndedTheApp() {
+        // started again while the phone is still locked
+        val locked = AwayTime()
+        locked.restore(10_000)
+        locked.onLocked()
+        locked.onScreenOff(50_000)
+        locked.onUnlocked(200_000)
+        assertEquals(190_000L, locked.take(200_100))
+        // started again only after the unlock; the lock can lie before the last start of the phone
+        val open = AwayTime()
+        open.restore(-3_600_000)
+        open.onUnlocked(20_000)
+        assertEquals(3_620_000L, open.take(20_000))
+        assertNull(open.take(20_001))
     }
 
     @Test
@@ -183,7 +204,8 @@ class MonkeyGreetingTest {
         for (seed in 1..6) {
             val m = monkey(seed)
             m.brain.onTouched()
-            m.waitFor(Stage.NIGHT_DOWN, 200f)
+            // whatever it does: half a minute, and then only the way to its bed
+            m.waitFor(Stage.NIGHT_DOWN, 45f)
             sounds.clear()
             assertTrue(m.isTucked && !m.hidesHair && m.isNapping)
             m.run(4.8f)

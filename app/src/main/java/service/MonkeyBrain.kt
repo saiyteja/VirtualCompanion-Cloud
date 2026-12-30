@@ -70,7 +70,7 @@ class MonkeyBrain(
         private const val REST_SEC = 7_200f
 
         /** At night it goes to bed when nobody has touched it for this time. */
-        private const val BED_AFTER_SEC = 60f
+        private const val BED_AFTER_SEC = 30f
         private const val LATE_HOUR = 21
     }
 

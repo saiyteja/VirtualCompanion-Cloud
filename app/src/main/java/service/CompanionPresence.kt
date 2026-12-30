@@ -79,6 +79,10 @@ internal class CompanionPresence(
         settings.watchPlace(::update)
         ops.startWatchingMode(AppOpsManager.OPSTR_GET_USAGE_STATS, context.packageName, accessListener)
         isUnlocked = power.isInteractive && !keyguard.isKeyguardLocked
+        val lockedAt = settings.lockedAt
+        if (lockedAt > 0L) {
+            away.restore(SystemClock.elapsedRealtime() - (System.currentTimeMillis() - lockedAt).coerceAtLeast(0L))
+        }
         update()
     }
 
@@ -88,6 +92,15 @@ internal class CompanionPresence(
         ops.stopWatchingMode(accessListener)
         homeScreen.stop()
         handler.removeCallbacksAndMessages(null)
+        // switched off by the user: then there is nobody to greet
+        settings.lockedAt = 0L
+    }
+
+    private fun rememberLock(now: Long) {
+        val isSaved = settings.lockedAt > 0L
+        val offAt = away.offAt
+        if (isUnlocked && isSaved) settings.lockedAt = 0L
+        else if (!isUnlocked && !isSaved && offAt != null) settings.lockedAt = System.currentTimeMillis() - (now - offAt)
     }
 
     private fun update() {
@@ -101,6 +114,7 @@ internal class CompanionPresence(
         }
         val now = SystemClock.elapsedRealtime()
         if (isUnlocked) away.onUnlocked(now) else away.onLocked()
+        rememberLock(now)
         val visible = maySee(isUnlocked, place, isHome)
         if (visible == isVisible) return
         isVisible = visible

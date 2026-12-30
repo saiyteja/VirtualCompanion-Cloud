@@ -82,9 +82,9 @@ class MonkeyBrainTest {
         for (hour in 0..23) {
             val b = brain(hour)
             b.onTouched()
-            b.pass(30f, MonkeyEffort.AWAKE)
+            b.pass(29f, MonkeyEffort.AWAKE)
             assertFalse(b.wantsToBed)
-            b.pass(40f, MonkeyEffort.AWAKE)
+            b.pass(2f, MonkeyEffort.AWAKE)
             assertEquals("at $hour", hour >= 22 || hour < 6, b.wantsToBed)
         }
     }

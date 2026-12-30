@@ -60,7 +60,7 @@ internal class MonkeyCharacter(
         musicWatcher.start()
         val today = LocalDate.now().toEpochDay()
         val greeting = if (awayMs == null || !settings.greets) MonkeyGreeting.NONE
-        else MonkeyGreeting.after(awayMs, movement.brain.dayTime, hadMorning = memory.lastMorning == today)
+        else MonkeyGreeting.after(awayMs, movement.brain.dayTime, hadMorning = memory.lastMorning == today, sleeps = movement.isAsleep)
         if (companion.onShown(greeting) && greeting == MonkeyGreeting.MORNING) memory.lastMorning = today
     }
 
