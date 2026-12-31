@@ -34,6 +34,14 @@ class ScreenSizeTest {
     }
 
     @Test
+    fun standsOnTheEdgeOfTheScreenUnlessThereAreButtons() {
+        fun feet(screen: ScreenSize) =
+            screen.boundsFor(CompanionModel.BLUE_MONKEY, 600, 552, 3f).maxY + 552 * (1f - MonkeyMovementController.SPACE_BELOW_FEET)
+        assertEquals("the thin line for gestures", 2400f, feet(ScreenSize(1080, 2400, 130, 60, floorInset = 0)), 1f)
+        assertEquals("a bar with three buttons", 2256f, feet(ScreenSize(1080, 2400, 130, 144, floorInset = 144)), 1f)
+    }
+
+    @Test
     fun feetOfTheMonkeyAreNeverBelowTheScreen() {
         // high status bar with a camera and a thin gesture bar, as on many phones
         for (screen in listOf(ScreenSize(1080, 2400, 130, 48), ScreenSize(1440, 3168, 160, 0), ScreenSize(720, 1480, 48, 48))) {

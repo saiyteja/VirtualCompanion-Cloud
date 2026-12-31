@@ -45,7 +45,10 @@ internal class CompanionTouch(
 
             override fun onScaleEnd(detector: ScaleGestureDetector) = size.save()
         }
-    )
+    ).apply {
+        // else a tap with a stroke after it, as in petting, would change the size with one finger
+        isQuickScaleEnabled = false
+    }
 
     private val gestureDetector = GestureDetector(
         window.context,
