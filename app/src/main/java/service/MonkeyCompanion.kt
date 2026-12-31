@@ -91,6 +91,7 @@ internal class MonkeyCompanion(
     private var showsHair: Boolean? = null
     private var isFresh = false
     private var turnedSec = 0f
+    private var needed = WindowCut.WHOLE
 
     private val fingers = MonkeyFingers()
     private val body = MonkeyBodyMap { name -> renderer.placeOf(name)?.let { it[0] * params.width to it[1] * params.height } }
@@ -179,7 +180,7 @@ internal class MonkeyCompanion(
             renderer.setNodeVisible(PHONES, monkey.wearsPhones)
         }
         renderer.clipTimeSec = monkey.clipTime
-        cutWindow(started)
+        cutWindow(started, dt)
         moveWindow()
         effects(stageTime, monkey.clipTime)
         stageTime = monkey.clipTime
@@ -204,13 +205,14 @@ internal class MonkeyCompanion(
     }
 
     /** The window is only as large as the body in this move, so that the screen beside it can be touched. */
-    private fun cutWindow(started: Boolean) {
+    private fun cutWindow(started: Boolean, dt: Float) {
         val isUndressing = !monkey.isTucked && nightSize > 0f
         // two fingers find more room on the whole window
         val room = if (window.isTouched || isUndressing) WindowCut.WHOLE else MonkeyRoom.of(monkey.clip, monkey.wearsPhones)
         // at the start of a move it is still in the pose of the move before
         if (started) turnedSec = 0f
-        window.cut = if (turnedSec < monkey.stage.blendSec + CUT_AFTER_SEC) window.cut + room else room
+        needed = if (turnedSec < monkey.stage.blendSec + CUT_AFTER_SEC) needed + room else room
+        window.cut.step(needed, dt)
         window.isTouchable = !monkey.isInTheWay
     }
 

@@ -158,6 +158,31 @@ class MonkeyKeyboardTest {
     }
 
     @Test
+    fun theEdgesOfTheWindowSlideAndAlwaysLeaveEnoughRoom() {
+        val cut = SlidingCut()
+        val r = Random(3)
+        val clips = Stage.entries.map { MonkeyRoom.of(it.clipName + if (it.sided) "_R" else "", wearsPhones = false) }
+        repeat(300) {
+            val needed = clips.random(r)
+            var t = 0f
+            var resized = 0
+            while (t < 4f) {
+                val (left, top, width) = listOf(cut.left, cut.top, cut.width)
+                cut.step(needed, 1 / 60f)
+                t += 1 / 60f
+                assertTrue("gives room soon", abs(cut.left - left) <= 0.0101f && abs(cut.top - top) <= 0.0101f)
+                if (cut.width != width) resized++
+                assertTrue("right", cut.left + cut.width >= needed.right - 0.0011f)
+                assertTrue("bottom", cut.top + cut.height >= 1f - 0.0011f)
+                if (t > 0.6f) assertTrue("left and top", cut.left <= needed.left + 1e-4f && cut.top <= needed.top + 1e-4f)
+            }
+            assertTrue("resized $resized times", resized <= 2)
+            assertTrue("$cut", needed.left - cut.left < 0.05f && needed.top - cut.top < 0.05f)
+            assertTrue(cut.left + cut.width - needed.right < 0.05f && cut.top + cut.height < 1.001f)
+        }
+    }
+
+    @Test
     fun theWindowIsNarrowInCalmMovesAndNeverTooSmall() {
         val standing = MonkeyRoom.of("Idle", wearsPhones = false)
         assertTrue(standing.right - standing.left < 0.62f)

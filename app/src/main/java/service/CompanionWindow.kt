@@ -8,7 +8,6 @@ import android.view.WindowManager
 import android.widget.FrameLayout
 import com.example.virtualcompanion.renderer.FilamentRenderer
 import kotlin.math.ceil
-import kotlin.math.floor
 
 /** Log name of the companion parts that belong to the service. */
 internal const val LOG_TAG = "CompanionService"
@@ -60,21 +59,11 @@ internal class CompanionSize(context: Context) {
     }
 }
 
-/** The part of the character's window that is really needed, as shares of it. The bottom always is. */
-data class WindowCut(val left: Float, val right: Float, val top: Float) {
-    companion object {
-        val WHOLE = WindowCut(0f, 1f, 0f)
-    }
-
-    /** Large enough for both. */
-    operator fun plus(other: WindowCut) = WindowCut(minOf(left, other.left), maxOf(right, other.right), minOf(top, other.top))
-}
-
 /**
  * The floating window of the character together with its 3D picture. All parts of the companion share it.
  *
  * [params] is the place of the whole picture. Android keeps every touch away from the app below that hits the window, also
- * beside the body. So the real window is only [cut] out of it, and the picture inside is moved so that it stays in its place.
+ * beside the body. So the real window is only a [cut] of it, and the picture inside is moved so that it stays in its place.
  */
 internal class CompanionWindow(
     val context: Context,
@@ -112,7 +101,7 @@ internal class CompanionWindow(
     private var shiftX = 0
     private var shiftY = 0
 
-    var cut = WindowCut.WHOLE
+    val cut = SlidingCut()
 
     /** Lets all touches through to the app below. Android wants the window to be slightly transparent for that. */
     var isTouchable = true
@@ -160,9 +149,8 @@ internal class CompanionWindow(
 
     /** Returns false if the real window is already as it should be. */
     private fun fit(): Boolean {
-        val left = floor(cut.left * params.width).toInt()
-        val right = ceil(cut.right * params.width).toInt()
-        val top = floor(cut.top * params.height).toInt()
+        val left = (cut.left * params.width).toInt()
+        val top = (cut.top * params.height).toInt()
         val inside = picture.layoutParams
         if (inside.width != params.width || inside.height != params.height) {
             inside.width = params.width
@@ -179,8 +167,8 @@ internal class CompanionWindow(
         val old = WindowManager.LayoutParams().apply { copyFrom(real) }
         real.x = params.x + left
         real.y = params.y + top
-        real.width = right - left
-        real.height = params.height - top
+        real.width = ceil(cut.width * params.width).toInt()
+        real.height = ceil(cut.height * params.height).toInt()
         // softly, a little with every picture
         real.alpha = if (isTouchable) minOf(params.alpha, real.alpha + FADE_STEP) else maxOf(LET_THROUGH_OPACITY, real.alpha - FADE_STEP)
         val through = WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
