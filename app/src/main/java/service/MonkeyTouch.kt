@@ -69,17 +69,34 @@ class MonkeyBodyMap(private val joint: (String) -> Pair<Float, Float>?) {
 }
 
 /**
- * Tells rubbing from dragging and counts quick taps. A finger that moves on the body rubs it; as soon as it leaves the
- * body it picks the monkey up. All lengths are in monkey heights.
+ * Tells rubbing from dragging and counts quick taps. A moving finger rubs; it picks the monkey up only when it has left the
+ * body and is far from where it came down, see [picksUp]. Short strokes after each other are one long petting. All lengths
+ * are in monkey heights.
  */
 class MonkeyFingers {
     companion object {
         /** So long and so far a finger has to rub before it counts, so that picking up does not start a cuddle. */
-        const val RUB_SEC = 0.4f
-        const val RUB_WAY = 0.15f
+        const val RUB_SEC = 0.3f
+        const val RUB_WAY = 0.10f
 
-        /** While it is being petted the finger may slip off this far without picking it up. */
+        /** After a long press the menu is open; only clear rubbing closes it again, not a finger that trembles. */
+        const val RUB_WAY_MENU = 0.25f
+
+        /** A finger that has moved further than this, in dp, neither taps nor presses. */
+        const val REST_DP = 5f
+
+        /** The finger may slip off this far and still touches the monkey. */
         const val SLIP_OFF = 0.11f
+
+        /** Only a finger that is so far from where it came down picks the monkey up; while it pets, it has to be further. */
+        const val PICK_UP_WAY = 0.5f
+        const val PICK_UP_WAY_PETTING = 0.7f
+
+        /** The same for a very small monkey: a finger does not become smaller with it. */
+        const val PICK_UP_DP = 56f
+
+        /** The finger may be lifted for this time between two strokes. */
+        const val PAUSE_SEC = 0.7f
 
         /** So many taps, each within this time after the one before, are too many. */
         const val MANY_TAPS = 5
@@ -97,7 +114,7 @@ class MonkeyFingers {
         private const val CLEARLY = 0.25f
     }
 
-    /** True from the moment the rubbing counts until the finger is lifted. */
+    /** True from the moment the rubbing counts until the finger has been gone for [PAUSE_SEC]. */
     var isPetting = false
         private set
 
@@ -109,8 +126,12 @@ class MonkeyFingers {
     var petSec = 0f
         private set
 
-    private var isDown = false
+    /** True while the finger is on the monkey. */
+    var isDown = false
+        private set
+    private var goneSec = 0f
     private var way = 0f
+    private var neededWay = RUB_WAY
     private var rubSec = 0f
     private var stillSec = 0f
     private var lastX = Float.NaN
@@ -121,13 +142,20 @@ class MonkeyFingers {
     private var sinceTap = Float.MAX_VALUE
 
     fun onDown() {
-        reset()
         isDown = true
+        stillSec = 0f
+        lastX = Float.NaN
+        lastY = Float.NaN
     }
 
-    /** The finger moves on the body, above [spot]. */
-    fun onRub(x: Float, y: Float, spot: MonkeySpot) {
-        if (!isDown) return
+    /** Whether a finger that is [way] away from where it came down may pick the monkey up. [oneDp] is in monkey heights. */
+    fun picksUp(isOnBody: Boolean, way: Float, oneDp: Float): Boolean =
+        !isOnBody && way > maxOf(if (isPetting) PICK_UP_WAY_PETTING else PICK_UP_WAY, PICK_UP_DP * oneDp)
+
+    /** The finger moves above [spot], or a little beside the body, which counts as the part before. */
+    fun onRub(x: Float, y: Float, touched: MonkeySpot?) {
+        val spot = touched ?: under
+        if (!isDown || spot == null) return
         if (!lastX.isNaN()) way += hypot(x - lastX, y - lastY)
         lastX = x
         lastY = y
@@ -135,8 +163,21 @@ class MonkeyFingers {
         stillSec = 0f
     }
 
-    /** The finger is gone, or it has picked the monkey up. Returns true if this ends the petting. */
-    fun onUp(): Boolean = isPetting.also { reset() }
+    /** The menu has opened under the finger. */
+    fun onLongPress() {
+        reset()
+        isDown = true
+        neededWay = RUB_WAY_MENU
+    }
+
+    /** The finger is lifted. If it soon comes back, the petting goes on. */
+    fun onUp() {
+        isDown = false
+        goneSec = 0f
+    }
+
+    /** The petting ends at once, for example because the finger has picked the monkey up. */
+    fun stop() = reset()
 
     /** Returns true if this was one tap too many. */
     fun onTap(): Boolean {
@@ -147,15 +188,15 @@ class MonkeyFingers {
         return true
     }
 
-    /** True if the last tap came quickly after another one. */
-    val isTappingOn: Boolean
-        get() = taps > 1
-
     /** One step of time. Returns true if a heart is due. */
     fun step(dt: Float): Boolean {
         sinceTap += dt
-        val now = under
-        if (!isDown || now == null) return false
+        val now = under ?: return false
+        if (!isDown) {
+            goneSec += dt
+            if (goneSec >= PAUSE_SEC) reset()
+            return false
+        }
         stillSec += dt
         if (stillSec < STILL_SEC) rubSec += dt
         // back and forth over the whole head should not change the pose all the time
@@ -166,7 +207,7 @@ class MonkeyFingers {
         val best = share.maxBy { it.value }
         if (best.value > (share[spot] ?: 0f) + CLEARLY) spot = best.key
         if (!isPetting) {
-            isPetting = rubSec >= RUB_SEC && way >= RUB_WAY
+            isPetting = rubSec >= RUB_SEC && way >= neededWay
             return false
         }
         val before = petSec
@@ -181,9 +222,11 @@ class MonkeyFingers {
         spot = null
         under = null
         way = 0f
+        neededWay = RUB_WAY
         rubSec = 0f
         petSec = 0f
         stillSec = 0f
+        goneSec = 0f
         lastX = Float.NaN
         lastY = Float.NaN
         share.clear()

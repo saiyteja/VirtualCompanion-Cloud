@@ -8,7 +8,6 @@ import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.Typeface
 import android.util.Log
-import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
 import android.view.animation.DecelerateInterpolator
@@ -168,7 +167,7 @@ internal class ClassicEffects(private val window: CompanionWindow) {
                     WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             PixelFormat.TRANSLUCENT
         ).apply {
-            gravity = Gravity.TOP or Gravity.START
+            fromScreenCorner()
             x = character.x + (character.width * xRatio).toInt()
             y = character.y + (character.height * yRatio).toInt()
         }

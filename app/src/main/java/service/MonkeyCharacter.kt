@@ -38,7 +38,7 @@ internal class MonkeyCharacter(
 
     private val companion: MonkeyCompanion = MonkeyCompanion(
         window.context, window.wm, window.view, params, renderer, movement, sounds,
-        screen = ::screen, isMenuOpen = { menu.isOpen },
+        screen = ::screen, isMenuOpen = { menu.isOpen }, closeMenu = { menu.dismiss() },
         isMusicPlaying = { musicWatcher.isPlaying && settings.dancesToMusic }
     )
     private var faceIndex = 0
@@ -113,14 +113,16 @@ internal class MonkeyCharacter(
     }
 
     override fun onTouchDown(x: Float, y: Float) = companion.onTouchDown(x, y)
-    override fun onRub(x: Float, y: Float) = companion.onRub(x, y)
+    override fun onRub(x: Float, y: Float, wayPx: Float) = companion.onRub(x, y, wayPx)
     override fun onTouchEnd() = companion.onTouchEnd()
 
     // the monkey answers at once, without waiting for a possible second tap
     override fun onTap() = companion.onTap()
     override fun onSingleTap() = Unit
     override fun onDoubleTap() = companion.onDoubleTap()
-    override fun onLongPress() = menu.show()
+    override fun onLongPress() {
+        if (companion.onLongPress()) menu.show()
+    }
 
     override fun onDragStart() {
         menu.dismiss()

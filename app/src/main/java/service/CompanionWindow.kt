@@ -2,7 +2,6 @@ package com.example.virtualcompanion.service
 
 import android.content.Context
 import android.graphics.PixelFormat
-import android.view.Gravity
 import android.view.TextureView
 import android.view.View
 import android.view.WindowManager
@@ -66,7 +65,7 @@ internal class CompanionWindow(
                     WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             PixelFormat.TRANSLUCENT
         ).apply {
-            gravity = Gravity.TOP or Gravity.START
+            fromScreenCorner()
             alpha = 1.0f
         }
     }

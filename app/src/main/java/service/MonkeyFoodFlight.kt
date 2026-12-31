@@ -4,7 +4,6 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.PixelFormat
 import android.util.Log
-import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
 import android.widget.ImageView
@@ -40,7 +39,7 @@ class MonkeyFoodFlight(private val context: Context, private val windowManager: 
                     WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             PixelFormat.TRANSLUCENT
         ).apply {
-            gravity = Gravity.TOP or Gravity.START
+            fromScreenCorner()
             this.x = (x - side / 2f).toInt()
             this.y = (y - side / 2f).toInt()
             title = "Monkey food"

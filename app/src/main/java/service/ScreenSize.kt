@@ -2,8 +2,24 @@ package com.example.virtualcompanion.service
 
 import android.os.Build
 import android.util.DisplayMetrics
+import android.view.Gravity
 import android.view.WindowInsets
 import android.view.WindowManager
+
+/**
+ * Lets x and y of a floating window count from the upper left corner of the screen, like [ScreenSize] does. Without this
+ * Android counts from below the status bar and the camera, and the character would stand too low by their height.
+ */
+internal fun WindowManager.LayoutParams.fromScreenCorner() = apply {
+    gravity = Gravity.TOP or Gravity.START
+    flags = flags or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        fitInsetsTypes = 0
+        layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+    } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+    }
+}
 
 /** Size of the screen and the height of the system bars, in pixels. Before Android 11 the bars are not known (0). */
 data class ScreenSize(val width: Int, val height: Int, val topInset: Int, val bottomInset: Int) {
@@ -12,7 +28,8 @@ data class ScreenSize(val width: Int, val height: Int, val topInset: Int, val bo
         fun of(wm: WindowManager): ScreenSize {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 val metrics = wm.currentWindowMetrics
-                val insets = metrics.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.systemBars())
+                val insets = metrics.windowInsets
+                    .getInsetsIgnoringVisibility(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
                 return ScreenSize(metrics.bounds.width(), metrics.bounds.height(), insets.top, insets.bottom)
             }
             @Suppress("DEPRECATION")
@@ -21,7 +38,10 @@ data class ScreenSize(val width: Int, val height: Int, val topInset: Int, val bo
         }
     }
 
-    /** The places a character window of this size may take, so that the body itself meets the edges of the screen. */
+    /**
+     * The places a character window of this size may take, so that the body itself meets the sides of the screen and the
+     * system bars.
+     */
     fun boundsFor(model: CompanionModel, windowWidthPx: Int, windowHeightPx: Int, density: Float): MovementBounds {
         // Deeper side inset for the orange creature so hands and feet reach the left and right screen edges
         val edgePaddingPx = when {
@@ -35,13 +55,13 @@ data class ScreenSize(val width: Int, val height: Int, val topInset: Int, val bo
             model.isOrange -> (4f * density).toInt()
             else -> (16f * density).toInt()
         }
-        // The monkey's head meets the top edge of the screen
+        // The monkey's head meets the status bar
         val topPaddingPx =
             if (model.isMonkey) (windowHeightPx * MonkeyMovementController.SPACE_ABOVE_HEAD).toInt() else edgePaddingPx
 
         val minX = -edgePaddingPx
         val maxX = (width - windowWidthPx + edgePaddingPx).coerceAtLeast(minX)
-        val minY = -topPaddingPx
+        val minY = topInset - topPaddingPx
         val maxY = (height - bottomInset - windowHeightPx - bottomLiftPx).coerceAtLeast(minY)
         return MovementBounds(minX, maxX, minY, maxY)
     }
