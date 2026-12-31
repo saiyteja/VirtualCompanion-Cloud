@@ -23,6 +23,7 @@ import androidx.core.content.ContextCompat
 import com.example.virtualcompanion.service.CompanionPlace
 import com.example.virtualcompanion.service.CompanionService
 import com.example.virtualcompanion.service.CompanionSettings
+import com.example.virtualcompanion.service.CompanionSizeChoice
 import com.example.virtualcompanion.service.MonkeyBrain
 import com.example.virtualcompanion.service.UsageAccess
 import com.example.virtualcompanion.ui.SettingsScreen
@@ -38,6 +39,7 @@ class MainActivity : ComponentActivity() {
     private var sounds by mutableStateOf(true)
     private var dances by mutableStateOf(true)
     private var greets by mutableStateOf(true)
+    private var size by mutableStateOf<CompanionSizeChoice?>(null)
     private var testTime by mutableStateOf<MonkeyBrain.DayTime?>(null)
     private var testAwayMin by mutableStateOf(0)
     private var mayDisplayOverApps by mutableStateOf(false)
@@ -61,7 +63,8 @@ class MainActivity : ComponentActivity() {
             VirtualCompanionTheme {
                 SettingsScreen(
                     state = SettingsState(
-                        CompanionService.isRunning, sounds, dances, greets, place, mayDisplayOverApps, hasUsageAccess,
+                        CompanionService.isRunning, sounds, dances, greets, size, place, mayDisplayOverApps,
+                        hasUsageAccess,
                         if (settings.hasTests) TestChoice(testTime, testAwayMin) else null
                     ),
                     onRunningChange = { if (it) switchOn() else switchOff() },
@@ -76,6 +79,10 @@ class MainActivity : ComponentActivity() {
                     onGreetsChange = {
                         settings.greets = it
                         greets = it
+                    },
+                    onSizeChange = {
+                        settings.sizeDp = it.dp
+                        size = it
                     },
                     onPlaceChange = {
                         settings.place = it
@@ -100,6 +107,9 @@ class MainActivity : ComponentActivity() {
         sounds = settings.sounds
         dances = settings.dancesToMusic
         greets = settings.greets
+        size = settings.sizeChoice
+        // it can be pinched while this page is open
+        settings.watchSize { size = settings.sizeChoice }
         testTime = settings.testTime
         testAwayMin = settings.testAwayMin
         mayDisplayOverApps = Settings.canDrawOverlays(this)
@@ -108,6 +118,11 @@ class MainActivity : ComponentActivity() {
             startsAfterPermission = false
             if (mayDisplayOverApps) switchOn()
         }
+    }
+
+    override fun onPause() {
+        settings.stopWatching()
+        super.onPause()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

@@ -253,6 +253,15 @@ class MonkeyMovementController(
             Stage.SULK_OUT to listOf(1.36f to MonkeySound.HELLO)
         )
 
+        /** How much faster than usual it makes room for the keyboard. */
+        private val HURRY: Map<Stage, Float> = mapOf(
+            Stage.JUMP to 1.8f, Stage.CLIMB_UP to 2f, Stage.SIT_UP to 2f, Stage.CHILL_UP to 2f, Stage.WAKE to 2.4f,
+            Stage.NIGHT_RISE to 3f, Stage.LAND to 2.5f, Stage.LAND_SOFT to 1.5f,
+            // only when it is just coming in from the side
+            Stage.WALK to 2.2f
+        )
+        private val WAY_UP = HURRY.keys + Stage.RUN
+
         /** How far the monkey walks in, in monkey heights, before it does what the user wished for meanwhile. */
         private const val WALK_IN = 0.6f
 
@@ -376,6 +385,18 @@ class MonkeyMovementController(
         get() = plan.contains(Stage.EAT)
 
     private val plan = ArrayDeque<Stage>()
+
+    /** The keyboard is open: it hurries up the nearest wall and stays at the top until the keyboard is closed again. */
+    var staysUp: Boolean = false
+        set(value) {
+            if (field == value) return
+            field = value
+            if (value) leaveTheFloor() else if (stage == Stage.CLING) enter(Stage.CLIMB_DOWN)
+        }
+
+    /** On its way up from the keyboard: the user may already be typing, so it lets the fingers through. */
+    val isInTheWay: Boolean
+        get() = staysUp && stage in WAY_UP && plan.isEmpty()
     private var stays = false
     private var wakesSoon = false
     private var naps = false
@@ -779,13 +800,15 @@ class MonkeyMovementController(
         return x != posX || y != posY
     }
 
-    fun step(dt: Float, bounds: MovementBounds) {
+    fun step(passed: Float, bounds: MovementBounds) {
         this.bounds = bounds
-        if (dt <= 0f) return
+        if (passed <= 0f) return
+        if (staysUp) makeRoom(bounds)
+        val dt = passed * if (staysUp && plan.isEmpty()) HURRY[stage] ?: 1f else 1f
         val before = clipTime
         clipTime += dt
         brain.pass(
-            dt, when (stage) {
+            passed, when (stage) {
                 in ASLEEP -> MonkeyEffort.ASLEEP
                 Stage.DOZE -> MonkeyEffort.DOZING
                 Stage.SIT, Stage.TAIL_PLAY, Stage.CHILL, Stage.CHILL_PEEK, Stage.CHILL_WAIT -> MonkeyEffort.SITTING
@@ -868,14 +891,14 @@ class MonkeyMovementController(
                 if (beat(before, PULL_SEC)) onSound(MonkeySound.GRAB)
                 if (baseY <= top) {
                     baseY = top
-                    enter(if (bonksAtTop) Stage.BONK else Stage.CLIMB_DOWN)
+                    enter(if (staysUp) Stage.CLING else if (bonksAtTop) Stage.BONK else Stage.CLIMB_DOWN)
                 } else if (baseY <= slipAtY) {
                     slipAtY = Float.NaN
                     enter(Stage.SLIP)
                 } else if (baseY <= restAtY) {
                     restAtY = Float.NaN
                     enter(Stage.REST)
-                } else if (brain.wantsToBed) enter(Stage.CLIMB_DOWN)
+                } else if (brain.wantsToBed && !staysUp) enter(Stage.CLIMB_DOWN)
             }
             Stage.CLIMB_DOWN -> {
                 baseX = edgeX(bounds)
@@ -883,7 +906,7 @@ class MonkeyMovementController(
                 if (beat(before, PULL_SEC)) onSound(MonkeySound.GRAB)
                 if (baseY >= floor - JUMP_RISE * m) enter(Stage.DROP)
             }
-            Stage.REST -> if (brain.wantsToBed) enter(Stage.CLIMB_DOWN) else if (clipTime >= stage.seconds) enter(if (stays) Stage.CLING else Stage.CLIMB_UP)
+            Stage.REST -> if (brain.wantsToBed && !staysUp) enter(Stage.CLIMB_DOWN) else if (clipTime >= stage.seconds) enter(if (stays) Stage.CLING else Stage.CLIMB_UP)
             Stage.BONK, Stage.SLIP -> if (clipTime >= stage.seconds) {
                 fallFrom = baseY
                 enter(Stage.FALL)
@@ -1012,6 +1035,41 @@ class MonkeyMovementController(
         )
     }
 
+    // ------------------------------------------------------------ the keyboard
+
+    /** The keyboard has just opened: only a meal that has begun is finished first. */
+    private fun leaveTheFloor() {
+        if (!willEat) plan.clear()
+        restAtY = Float.NaN
+        slipAtY = Float.NaN
+        bonksAtTop = false
+        when (stage) {
+            Stage.ASLEEP, Stage.SLEEP_EYE, Stage.SLEEP_TURN, Stage.PET_SLEEP ->
+                enter(if (isTucked) Stage.NIGHT_RISE else Stage.WAKE)
+            in BEDS -> wakeUp()
+            Stage.CLIMB_DOWN, Stage.REST -> enter(Stage.CLIMB_UP)
+            Stage.CLING -> if (stays) startClimb()
+            else -> Unit
+        }
+    }
+
+    /** Whatever it does on the floor, it soon stops and runs to the nearest wall. */
+    private fun makeRoom(b: MovementBounds) {
+        if (plan.isNotEmpty() || entering || waitsSeated || mode == MovementMode.WALK_ONLY) return
+        when {
+            stage in ON_WALL || stage in PETTED || stage in TAPPED || stage in ASLEEP -> Unit
+            stage == Stage.CURIOUS || stage == Stage.HOPE || (stage == Stage.RUN && walkTo.isNaN()) -> Unit
+            !isCalm && stage != Stage.SULK -> Unit
+            stage in SEATED -> enter(Stage.SIT_UP)
+            stage in LYING -> enter(Stage.CHILL_UP)
+            else -> {
+                side = if (baseX - b.minX < b.maxX - baseX) -1 else 1
+                walkTo = Float.NaN
+                enter(if (abs(edgeX(b) - baseX) < 0.05f * monkeyPx) Stage.JUMP else Stage.RUN)
+            }
+        }
+    }
+
     // ------------------------------------------------------------ music
 
     private fun followMusic(dt: Float) {
@@ -1040,7 +1098,7 @@ class MonkeyMovementController(
 
     /** Leaves everyday life when music starts, and takes the headphones off if they are still on afterwards. */
     private fun changeForMusic() {
-        if (entering || waitsSeated || plan.isNotEmpty() || (stage in ASLEEP && !naps)) return
+        if (entering || waitsSeated || plan.isNotEmpty() || (stage in ASLEEP && !naps) || staysUp) return
         if (stays) {
             if (wearsPhones && !music.isOn && stage == Stage.IDLE) enter(Stage.PHONES_OFF)
             return
@@ -1068,7 +1126,7 @@ class MonkeyMovementController(
         Stage.CHILL_DOWN, Stage.CHILL_PEEK -> enter(if (chillSec > 0f) Stage.CHILL else Stage.CHILL_UP)
         Stage.CHILL_OFF -> enter(Stage.CHILL_UP)
         Stage.PHONES_ON, Stage.CHILL_UP -> when {
-            !wearsPhones || stays -> enter(Stage.IDLE)
+            !wearsPhones || stays || staysUp -> enter(Stage.IDLE)
             !music.isOn -> enter(Stage.PHONES_OFF)
             else -> startDance()
         }
@@ -1144,6 +1202,10 @@ class MonkeyMovementController(
         val way = if (b == null) 0f else baseY - b.minY
         restAtY = Float.NaN
         slipAtY = Float.NaN
+        if (staysUp) {
+            bonksAtTop = false
+            return enter(Stage.CLIMB_UP)
+        }
         val end = random.nextFloat()
         bonksAtTop = end < SLIP_CHANCE + BONK_CHANCE
         // on a low wall there is no room for all this
@@ -1210,7 +1272,7 @@ class MonkeyMovementController(
             Stage.FALL -> onSound(MonkeySound.WHISTLE)
             Stage.LAND -> onSound(MonkeySound.THUD)
             Stage.LAND_SOFT -> onSound(MonkeySound.LAND)
-            Stage.CURIOUS, Stage.CLING -> onSound(MonkeySound.HELLO)
+            Stage.CURIOUS, Stage.CLING -> if (!staysUp) onSound(MonkeySound.HELLO)
             else -> Unit
         }
     }

@@ -44,6 +44,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.virtualcompanion.R
 import com.example.virtualcompanion.service.CompanionPlace
+import com.example.virtualcompanion.service.CompanionSizeChoice
 import com.example.virtualcompanion.service.MonkeyBrain
 import com.example.virtualcompanion.ui.theme.VirtualCompanionTheme
 
@@ -56,6 +57,8 @@ data class SettingsState(
     val sounds: Boolean,
     val dances: Boolean,
     val greets: Boolean,
+    /** Null if the user has made a size of their own by pinching. */
+    val size: CompanionSizeChoice?,
     val place: CompanionPlace,
     val mayDisplayOverApps: Boolean,
     val hasUsageAccess: Boolean,
@@ -70,6 +73,7 @@ fun SettingsScreen(
     onSoundsChange: (Boolean) -> Unit,
     onDancesChange: (Boolean) -> Unit,
     onGreetsChange: (Boolean) -> Unit,
+    onSizeChange: (CompanionSizeChoice) -> Unit,
     onPlaceChange: (CompanionPlace) -> Unit,
     onTest: (TestChoice) -> Unit,
     onOpenOverlaySettings: () -> Unit,
@@ -115,6 +119,11 @@ fun SettingsScreen(
             SwitchRow(R.string.dances, R.string.dances_hint, state.dances, onDancesChange)
             Line()
             SwitchRow(R.string.sounds, R.string.sounds_hint, state.sounds, onSoundsChange)
+            Line()
+            Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 6.dp)) {
+                Labels(R.string.size, R.string.size_hint)
+                Chips(SIZES, state.size, onSizeChange)
+            }
         }
 
         AnimatedVisibility(!state.mayDisplayOverApps) {
@@ -163,6 +172,12 @@ private fun GroupTitle(@StringRes title: Int) = Text(
         .semantics { heading() }
 )
 
+private val SIZES = listOf(
+    CompanionSizeChoice.SMALL to R.string.size_small,
+    CompanionSizeChoice.NORMAL to R.string.size_normal,
+    CompanionSizeChoice.LARGE to R.string.size_large
+)
+
 private val TEST_TIMES = listOf(
     null to R.string.test_real,
     MonkeyBrain.DayTime.MORNING to R.string.test_morning,
@@ -187,7 +202,7 @@ private fun TestSection(choice: TestChoice, onTest: (TestChoice) -> Unit) = Grou
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun <T> Chips(all: List<Pair<T, Int>>, chosen: T, onChoose: (T) -> Unit) {
+private fun <T> Chips(all: List<Pair<T, Int>>, chosen: T?, onChoose: (T) -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         for ((value, label) in all) {
             FilterChip(value == chosen, onClick = { onChoose(value) }, label = { Text(stringResource(label)) })
@@ -285,5 +300,5 @@ private fun PermissionCard(@StringRes title: Int, @StringRes text: Int, @StringR
 @Preview
 @Composable
 private fun SettingsPreview() = VirtualCompanionTheme {
-    SettingsScreen(SettingsState(true, true, true, true, CompanionPlace.HOME_SCREEN, true, false, TestChoice()), {}, {}, {}, {}, {}, {}, {}, {})
+    SettingsScreen(SettingsState(true, true, true, true, CompanionSizeChoice.NORMAL, CompanionPlace.HOME_SCREEN, true, false, TestChoice()), {}, {}, {}, {}, {}, {}, {}, {}, {})
 }
