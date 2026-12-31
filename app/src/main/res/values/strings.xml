@@ -11,17 +11,19 @@
     <string name="greets_hint">A hello every time you unlock your phone</string>
     <string name="dances">Dance to music</string>
     <string name="dances_hint">Headphones on and dance while music plays. It never uses the microphone</string>
+    <string name="battery">Battery reactions</string>
+    <string name="battery_hint">It is happy about the charger and looks tired when the battery is low</string>
     <string name="sounds">Sounds</string>
     <string name="sounds_hint">Always quiet when your phone is on silent or music plays</string>
     <string name="overlay_title">One permission is needed</string>
     <string name="overlay_text">Android asks you to allow \"Display over other apps\". Without it your companion cannot walk on the screen.</string>
     <string name="overlay_button">Open Android settings</string>
-    <!-- Only while the app is being developed -->
     <string name="size">Size</string>
     <string name="size_hint">You can also pinch your companion with two fingers</string>
     <string name="size_small">Small</string>
     <string name="size_normal">Normal</string>
     <string name="size_large">Large</string>
+    <!-- Only while the app is being developed -->
     <string name="test_title">For testing</string>
     <string name="test_time">Time of day</string>
     <string name="test_hint">Tap one and your companion acts at once. It stays chosen for every unlock until you tap Real</string>
@@ -35,6 +37,13 @@
     <string name="test_minute">1 minute</string>
     <string name="test_hour">1 hour</string>
     <string name="test_hours">5 hours</string>
+    <string name="test_battery">Battery</string>
+    <string name="test_battery_hint">It pretends this until you tap Real. Try 10 %, then Plugged in</string>
+    <string name="test_plugged_in">Plugged in</string>
+    <string name="test_full">Full</string>
+    <string name="test_unplugged">Unplugged</string>
+    <string name="test_low">20 %</string>
+    <string name="test_very_low">10 %</string>
     <string name="place_title">Where it appears</string>
     <string name="place_everywhere">Over all apps</string>
     <string name="place_everywhere_hint">It stays with you whatever you do</string>

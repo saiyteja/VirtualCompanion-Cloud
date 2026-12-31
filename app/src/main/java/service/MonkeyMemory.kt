@@ -9,6 +9,7 @@ internal class MonkeyMemory(context: Context) {
         const val KEY_MOOD = "monkey_mood"
         const val KEY_SAVED_AT = "monkey_saved_at"
         const val KEY_MORNING = "monkey_morning"
+        const val KEY_BATTERY = "monkey_battery"
     }
 
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -24,6 +25,11 @@ internal class MonkeyMemory(context: Context) {
     var lastMorning: Long
         get() = prefs.getLong(KEY_MORNING, 0L)
         set(value) = prefs.edit().putLong(KEY_MORNING, value).apply()
+
+    /** What it has already said about the battery, see [MonkeyBattery.saved]. */
+    var battery: Int
+        get() = prefs.getInt(KEY_BATTERY, MonkeyBattery.UNKNOWN)
+        set(value) = prefs.edit().putInt(KEY_BATTERY, value).apply()
 
     fun save(brain: MonkeyBrain) = prefs.edit()
         .putFloat(KEY_ENERGY, brain.energy)

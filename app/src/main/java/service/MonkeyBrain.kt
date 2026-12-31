@@ -25,6 +25,9 @@ enum class MonkeyAct(
     DANCE(100f, 0.020f),
     NAP(240f, 0f),
 
+    /** Only while the phone is charged: plays with a small battery. */
+    CHARGE(360f, 0f),
+
     // while it sits
     TAIL_PLAY(60f, 0.005f, isSeated = true),
     DOZE(20f, 0f, isSeated = true),
@@ -78,6 +81,13 @@ class MonkeyBrain(
         /** Half a minute of petting makes it completely happy. */
         private const val PET_MOOD_PER_SEC = 0.015f
         private const val ANNOYED = 0.35f
+
+        /** What the cable gives back after a nearly empty battery. */
+        private const val CHARGED = 0.40f
+
+        /** With a nearly empty battery it sits down and yawns a little more often. It never becomes slower. */
+        private const val SITS_MORE = 1.8f
+        private const val YAWNS_MORE = 0.5f
     }
 
     /** 0 = very tired, 1 = wide awake. */
@@ -96,6 +106,12 @@ class MonkeyBrain(
 
     /** Only for testing: it believes that it is this time of day. */
     var testTime: DayTime? = null
+
+    /** The phone is being charged. */
+    var isCharging = false
+
+    /** The battery of the phone is nearly empty. */
+    var isBatteryLow = false
 
     val dayTime: DayTime
         get() = testTime ?: DayTime.of(hourOfDay())
@@ -180,6 +196,15 @@ class MonkeyBrain(
         energy = (energy + 0.25f).coerceAtMost(1f)
     }
 
+    /** The cable is in. It is not company, so it does not keep the monkey from its bed. */
+    fun onPluggedIn(wasNearlyEmpty: Boolean) {
+        // not the small battery right after the big joy
+        doneAt[MonkeyAct.CHARGE] = now
+        if (!wasNearlyEmpty) return
+        energy = (energy + CHARGED).coerceAtMost(1f)
+        mood = (mood + 0.15f).coerceAtMost(1f)
+    }
+
     /** Music has started a dance. Dancing makes happy, but it is not company. */
     fun onMusic() {
         mood = (mood + 0.04f).coerceAtMost(1f)
@@ -232,9 +257,10 @@ class MonkeyBrain(
         return when (act) {
             MonkeyAct.CLIMB -> 3.2f * d.pow(1.3f)
             MonkeyAct.STROLL -> 0.2f + 1.3f * d
-            MonkeyAct.SIT -> 0.35f + 2.6f * calm * calm
+            MonkeyAct.SIT -> (0.35f + 2.6f * calm * calm) * if (isBatteryLow) SITS_MORE else 1f
             MonkeyAct.STRETCH -> if (time == DayTime.MORNING) 1.6f else 0.45f
-            MonkeyAct.YAWN -> 1.3f * calm * calm + if (time == DayTime.NIGHT || (testTime == null && hourOfDay() >= LATE_HOUR)) 0.8f else 0f
+            MonkeyAct.YAWN -> 1.3f * calm * calm + (if (isBatteryLow) YAWNS_MORE else 0f) +
+                    if (time == DayTime.NIGHT || (testTime == null && hourOfDay() >= LATE_HOUR)) 0.8f else 0f
             MonkeyAct.SCRATCH_HEAD -> 0.5f
             MonkeyAct.SCRATCH_BELLY -> 0.45f
             MonkeyAct.LOOK_AROUND -> (0.35f + 0.4f * d) * (1f + boredom)
@@ -244,6 +270,7 @@ class MonkeyBrain(
             MonkeyAct.DANCE -> 1.7f * d * joy
             // at night it goes to bed instead, see wantsToBed
             MonkeyAct.NAP -> if (time == DayTime.NIGHT) 0f else 3f * ((TIRED - energy) / TIRED).coerceAtLeast(0f)
+            MonkeyAct.CHARGE -> if (isCharging) 0.8f else 0f
             MonkeyAct.TAIL_PLAY -> 0.3f + 0.9f * joy * (0.4f + 0.6f * d)
             MonkeyAct.DOZE -> 2.2f * calm.pow(2)
             MonkeyAct.GET_UP -> 0.35f + 1.8f * d

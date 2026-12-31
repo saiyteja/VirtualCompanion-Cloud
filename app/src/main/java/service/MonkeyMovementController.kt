@@ -12,13 +12,14 @@ import kotlin.random.Random
  * next by itself is decided by [MonkeyBrain]. On request it eats, shows its tricks, or goes to sleep. While music plays
  * ([music]) it wears headphones and takes turns between a dance and a rest on its back. After an unlock it greets the
  * user ([onSeenAgain]), and at night it sleeps with cap and blanket. It enjoys being petted ([pet]), answers a tap on each
- * part of its body differently ([answerTap]), and after too many taps it turns away for a while ([sulk]).
+ * part of its body differently ([answerTap]), and after too many taps it turns away for a while ([sulk]). It also answers
+ * to the battery of the phone ([react]), but never becomes slower with it.
  *
  * Each stage names one clip of blue-monkey.glb. The clips stand still inside the window; this class moves the window.
  * [step] is called once per drawn picture, and [clipTime] is the only clock, so clip and window always belong together.
  * All speeds are in monkey heights, so the feet and hands stay put at every size. The numbers come from
- * glb-workspace/scripts/b2_clips.py (PATHS), b3_paths.py, b4_clips.py, b5_clips.py, b6_clips.py, b7_clips.py
- * and b8_clips.py and must change together with the clips.
+ * glb-workspace/scripts/b2_clips.py (PATHS), b3_paths.py, b4_clips.py, b5_clips.py, b6_clips.py, b7_clips.py,
+ * b8_clips.py and b10_clips.py and must change together with the clips.
  */
 class MonkeyMovementController(
     config: MovementConfig = MovementConfig(),
@@ -114,7 +115,11 @@ class MonkeyMovementController(
         TAIL_TAP("Tail_Tap", false, false, 0.10f, 1.92f),
         SULK_IN("Sulk_In", false, false, 0.15f, 1.67f),
         SULK("Sulk", false, true, 0.25f),
-        SULK_OUT("Sulk_Out", false, false, 0.25f, 2.27f)
+        SULK_OUT("Sulk_Out", false, false, 0.25f, 2.27f),
+        CHARGE_IN("Charge_In", false, false, 0.25f, 2.72f),
+        CHARGE_TOY("Charge_Toy", false, false, 0.35f, 5.32f),
+        BATTERY_LOW("Battery_Low", false, false, 0.35f, 5.52f),
+        SALUTE("Salute", false, false, 0.25f, 1.72f)
     }
 
     companion object {
@@ -250,7 +255,14 @@ class MonkeyMovementController(
             Stage.FOOT_TAP to listOf(0.03f to MonkeySound.JUMP, 0.50f to MonkeySound.GIGGLE, 1.16f to MonkeySound.STEP),
             Stage.TAIL_TAP to listOf(0.06f to MonkeySound.JUMP, 0.37f to MonkeySound.LAND, 1.20f to MonkeySound.GIGGLE),
             Stage.SULK_IN to listOf(0.41f to MonkeySound.LAND, 1.02f to MonkeySound.HUFF),
-            Stage.SULK_OUT to listOf(1.36f to MonkeySound.HELLO)
+            Stage.SULK_OUT to listOf(1.36f to MonkeySound.HELLO),
+            Stage.CHARGE_IN to listOf(0.28f to MonkeySound.POWER, 1.20f to MonkeySound.LAND),
+            Stage.CHARGE_TOY to listOf(
+                0.45f to MonkeySound.POP, 1.35f to MonkeySound.TAP, 1.80f to MonkeySound.TAP, 2.25f to MonkeySound.TAP,
+                2.74f to MonkeySound.YUM
+            ),
+            Stage.BATTERY_LOW to listOf(1.62f to MonkeySound.SIGH, 2.32f to MonkeySound.POP),
+            Stage.SALUTE to listOf(0.34f to MonkeySound.HELLO)
         )
 
         /** How much faster than usual it makes room for the keyboard. */
@@ -295,8 +307,26 @@ class MonkeyMovementController(
             Stage.CLIMB_UP, Stage.CLIMB_DOWN, Stage.REST
         )
 
+        /** What it does because of the battery. Like everyday life, all of it can be interrupted at once. */
+        private val POWERED = setOf(Stage.CHARGE_IN, Stage.CHARGE_TOY, Stage.BATTERY_LOW, Stage.SALUTE)
+
+        /** From here it answers to the battery at once; everything else it finishes first. */
+        private val HAS_TIME = setOf(
+            Stage.IDLE, Stage.WALK, Stage.STRETCH, Stage.YAWN, Stage.SCRATCH_HEAD, Stage.SCRATCH_BELLY,
+            Stage.LOOK_AROUND, Stage.SIT, Stage.TAIL_PLAY, Stage.DOZE, Stage.CHARGE_TOY
+        )
+
+        private val CLIMBING = setOf(Stage.CLIMB_UP, Stage.CLIMB_DOWN, Stage.REST)
+
+        /** With a nearly empty battery its eyelids hang here; whatever is fun or needs big eyes keeps the usual look. */
+        private val HEAVY_EYED = setOf(
+            Stage.IDLE, Stage.WALK, Stage.STRETCH, Stage.YAWN, Stage.SCRATCH_HEAD, Stage.SCRATCH_BELLY, Stage.LOOK_AROUND,
+            Stage.SIT_DOWN, Stage.SIT, Stage.TAIL_PLAY, Stage.DOZE, Stage.SIT_UP,
+            Stage.JUMP, Stage.CLIMB_UP, Stage.CLIMB_DOWN, Stage.REST, Stage.CLING, Stage.LAND_SOFT
+        )
+
         /** It stands on the floor and has its whole body free to answer a tap. */
-        private val UPRIGHT = TAPPED + CUDDLED + setOf(
+        private val UPRIGHT = TAPPED + CUDDLED + POWERED + setOf(
             Stage.IDLE, Stage.WALK, Stage.CURIOUS, Stage.HOPE, Stage.LOVE, Stage.STRETCH, Stage.YAWN, Stage.SCRATCH_HEAD,
             Stage.SCRATCH_BELLY, Stage.LOOK_AROUND, Stage.WAVE, Stage.HELLO, Stage.HELLO_HOP, Stage.PET_END
         )
@@ -357,6 +387,10 @@ class MonkeyMovementController(
     /** Rubbing it now is petting; else, for example in the air, a moving finger simply picks it up. */
     val mayBePetted: Boolean
         get() = isCalm || isPetted || stage in SULKING || stage in ASLEEP || stage in BEDS
+
+    /** The eyelids may hang a little now, if there is a reason to be tired. */
+    val mayLookTired: Boolean
+        get() = stage in HEAVY_EYED
 
     val isSeated: Boolean
         get() = stage in SEATED
@@ -555,6 +589,43 @@ class MonkeyMovementController(
             in BEDS -> if (clipTime < STANDS_SEC) enter(Stage.IDLE) else wakesSoon = true
             else -> plan.removeAll(BEDS)
         }
+    }
+
+    // ------------------------------------------------------------ the battery of the phone
+
+    /**
+     * Something has happened to the battery. Answers with a short move if it has time now. It is never woken up by this, does
+     * not stop dancing, and stays where the user has told it to stay.
+     */
+    fun react(event: BatteryEvent): BatteryAnswer {
+        if (entering || isPetted || isSulking || isWaiting && stage != Stage.CLING) return BatteryAnswer.LATER
+        // the user is typing
+        if (staysUp) return BatteryAnswer.LATER
+        val answer = when {
+            stage in ASLEEP && plan.isEmpty() && !wakesAtSec.isFinite() -> BatteryAnswer.QUIET
+            stage in DANCING || stage in LYING || stage == Stage.MUSIC_WAIT -> BatteryAnswer.QUIET
+            stage == Stage.CLING -> if (stays) BatteryAnswer.QUIET else BatteryAnswer.LATER
+            stage in HAS_TIME && plan.isEmpty() && !wearsPhones -> BatteryAnswer.MOVE
+            // the user has just held the cable in the hand and should not wait for the end of a climb
+            stage in CLIMBING && event.isCable -> BatteryAnswer.MOVE
+            else -> return BatteryAnswer.LATER
+        }
+        // without a move there is nothing to see of the others, so they wait until it has time
+        if (answer == BatteryAnswer.QUIET && !event.isCable) return BatteryAnswer.LATER
+        if (event == BatteryEvent.PLUGGED_IN || event == BatteryEvent.RELIEVED) brain.onPluggedIn(event == BatteryEvent.RELIEVED)
+        if (answer != BatteryAnswer.MOVE) return answer
+        // late in the evening nobody wants to hear that
+        if (brain.isNight) isQuiet = true
+        when (event) {
+            BatteryEvent.PLUGGED_IN -> plan.add(Stage.CHARGE_IN)
+            BatteryEvent.RELIEVED -> plan.addAll(listOf(Stage.CHARGE_IN, Stage.FLIP))
+            BatteryEvent.FULL -> plan.add(Stage.CHEER)
+            BatteryEvent.UNPLUGGED -> plan.add(Stage.SALUTE)
+            BatteryEvent.LOW -> plan.add(Stage.YAWN)
+            BatteryEvent.VERY_LOW -> plan.add(Stage.BATTERY_LOW)
+        }
+        if (stage in CLIMBING) enter(Stage.DROP) else next()
+        return answer
     }
 
     // ------------------------------------------------------------ being touched
@@ -939,7 +1010,8 @@ class MonkeyMovementController(
             Stage.CHILL_UP, Stage.HELLO, Stage.HELLO_HOP, Stage.PEEK, Stage.PEEK_BOO, Stage.JOY,
             Stage.NIGHT_DOWN, Stage.SLEEP_EYE, Stage.SLEEP_TURN, Stage.NIGHT_RISE, Stage.PET_HEAD, Stage.PET_CHEEK,
             Stage.TICKLE, Stage.PET_SIT, Stage.PET_CHILL, Stage.PET_CLING, Stage.PET_SLEEP, Stage.PET_END, Stage.NOSE_TAP,
-            Stage.EAR_TAP, Stage.BELLY_TAP, Stage.FOOT_TAP, Stage.TAIL_TAP, Stage.SULK_IN, Stage.SULK_OUT -> Unit
+            Stage.EAR_TAP, Stage.BELLY_TAP, Stage.FOOT_TAP, Stage.TAIL_TAP, Stage.SULK_IN, Stage.SULK_OUT,
+            Stage.CHARGE_IN, Stage.CHARGE_TOY, Stage.BATTERY_LOW, Stage.SALUTE -> Unit
         }
 
         if (stage == Stage.HELD) return
@@ -1011,6 +1083,7 @@ class MonkeyMovementController(
             MonkeyAct.SCRATCH_BELLY -> enter(Stage.SCRATCH_BELLY)
             MonkeyAct.LOOK_AROUND -> enter(Stage.LOOK_AROUND)
             MonkeyAct.WAVE -> enter(Stage.WAVE)
+            MonkeyAct.CHARGE -> enter(Stage.CHARGE_TOY)
             MonkeyAct.FLIP -> doNow(Stage.FLIP)
             MonkeyAct.CARTWHEEL -> doNow(Stage.CARTWHEEL)
             MonkeyAct.DANCE -> doNow(Stage.DANCE)
@@ -1278,7 +1351,7 @@ class MonkeyMovementController(
     }
 
     private fun onSound(sound: MonkeySound) {
-        if (brain.isNight && (isQuiet || stage in PETTED || stage in TAPPED || stage in SULKING)) return
+        if (brain.isNight && (isQuiet || stage in PETTED || stage in TAPPED || stage in SULKING || stage in POWERED)) return
         playSound(sound)
     }
 

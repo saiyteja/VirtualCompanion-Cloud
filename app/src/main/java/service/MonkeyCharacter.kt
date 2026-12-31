@@ -23,6 +23,12 @@ internal class MonkeyCharacter(
     private val musicWatcher = MusicWatcher(window.context)
     private val keyboard = KeyboardWatcher(window.context, window.wm) { companion.onKeyboard(it) }
     private val memory = MonkeyMemory(window.context)
+    private val battery = MonkeyBattery(memory.battery) { memory.battery = it }
+    private val batteryWatcher = BatteryWatcher(window.context, ::onBattery)
+
+    // one instance can watch for one thing only
+    private val batterySettings = CompanionSettings(window.context)
+    private var realBattery: BatteryReading? = null
     private var hiddenAtMs = 0L
     private var isShown = false
 
@@ -40,7 +46,8 @@ internal class MonkeyCharacter(
     private val companion: MonkeyCompanion = MonkeyCompanion(
         window, movement, sounds,
         screen = ::screen, isMenuOpen = { menu.isOpen }, closeMenu = { menu.dismiss() },
-        isMusicPlaying = { musicWatcher.isPlaying && settings.dancesToMusic }
+        isMusicPlaying = { musicWatcher.isPlaying && settings.dancesToMusic },
+        battery = battery
     )
     private var faceIndex = 0
 
@@ -52,6 +59,8 @@ internal class MonkeyCharacter(
         memory.load(movement.brain)
         movement.brain.testTime = settings.testTime
         settings.watchTest(::onTest)
+        battery.isOn = settings.reactsToBattery
+        batterySettings.watchBattery(onSwitch = { battery.isOn = settings.reactsToBattery }, onTest = ::onBatteryTest)
         params.x = -params.width
         params.y = window.bounds().maxY
         companion.attach()
@@ -60,7 +69,10 @@ internal class MonkeyCharacter(
     }
 
     override fun onShown(awayMs: Long?) {
-        if (hiddenAtMs > 0L) movement.brain.rest((SystemClock.elapsedRealtime() - hiddenAtMs) / 1000f)
+        val hiddenSec = if (hiddenAtMs > 0L) (SystemClock.elapsedRealtime() - hiddenAtMs) / 1000f else Float.MAX_VALUE
+        if (hiddenAtMs > 0L) movement.brain.rest(hiddenSec)
+        battery.onSeenAgain(hiddenSec)
+        batteryWatcher.start()
         hiddenAtMs = 0L
         musicWatcher.start()
         keyboard.start()
@@ -95,8 +107,28 @@ internal class MonkeyCharacter(
         companion.onShown(greetingAfter(0L, hadMorning = false), isTest = true)
     }
 
+    private fun onBattery(reading: BatteryReading) {
+        realBattery = reading
+        val test = settings.testBattery
+        battery.onReading(if (test == null) reading else pretended(test))
+    }
+
+    private fun pretended(test: BatteryTest) =
+        BatteryReading(test.percent ?: battery.percent.takeIf { it >= 0 } ?: realBattery?.percent ?: 50, test.isPlugged)
+
+    /** The user has chosen something for the battery in the test section. */
+    private fun onBatteryTest() {
+        val test = settings.testBattery
+        if (test != null) battery.pretend(pretended(test), test.event)
+        else realBattery?.let {
+            battery.onSeenAgain(Float.MAX_VALUE)
+            battery.onReading(it)
+        }
+    }
+
     override fun onHidden() {
         isShown = false
+        batteryWatcher.stop()
         menu.dismiss()
         companion.onHidden()
         musicWatcher.stop()
@@ -107,6 +139,8 @@ internal class MonkeyCharacter(
 
     override fun stop() {
         settings.stopWatching()
+        batterySettings.stopWatching()
+        batteryWatcher.stop()
         menu.dismiss()
         companion.detach()
         musicWatcher.stop()
