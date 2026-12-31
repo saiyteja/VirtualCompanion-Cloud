@@ -173,7 +173,7 @@ class FeedOverlayController(
                     WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH,
             PixelFormat.TRANSLUCENT
         ).apply {
-            gravity = Gravity.TOP or Gravity.START
+            fromScreenCorner()
             x = trayX
             y = trayY
         }
@@ -234,7 +234,7 @@ class FeedOverlayController(
                             WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
                     PixelFormat.TRANSLUCENT
                 ).apply {
-                    gravity = Gravity.TOP or Gravity.START
+                    fromScreenCorner()
                     x = event.rawX.toInt() - halfFoodPx
                     y = event.rawY.toInt() - halfFoodPx
                 }

@@ -8,7 +8,6 @@ import android.graphics.Path
 import android.graphics.PixelFormat
 import android.graphics.Shader
 import android.graphics.Typeface
-import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
 import kotlin.math.PI
@@ -61,7 +60,7 @@ class MonkeySky(private val context: Context, private val windowManager: WindowM
                     WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             PixelFormat.TRANSLUCENT
         ).apply {
-            gravity = Gravity.TOP or Gravity.START
+            fromScreenCorner()
             x = -EXTRA
             y = -EXTRA
             alpha = MAX_OPACITY

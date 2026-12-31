@@ -10,6 +10,16 @@ Every milestone is listed first and starts only after approval. The app is relea
 5. Greeting, sleep and wake; test section on the settings page
 6. Touch: petting, head, cheeks, belly, tail, being disturbed
 
+## Known problems, to be fixed later
+- After pinching in the middle of the screen the character stays there when the fingers are lifted; it should come down
+
+## To fix later (found on the real phone)
+- After pinching to a new size in the middle of the screen, the monkey stays in the air; it should drop to the floor
+- With the keyboard open it walks around at the bottom and is in the way; it should climb up and stay at the top until
+  the keyboard closes
+- Size: a way back to the normal size, or a choice of small, normal and large
+- The empty corners of its window (beside the ears, behind its back) should let touches through to the app below
+
 ## Next (order can change)
 - Charging and battery reactions
 - Toys

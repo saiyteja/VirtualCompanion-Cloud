@@ -100,18 +100,79 @@ class MonkeyTouchTest {
     }
 
     @Test
-    fun rubbingCountsAfterHalfASecondAndHeartsFollowAfterFour() {
+    fun rubbingCountsAfterAShortMomentAndHeartsFollowAfterFour() {
         val fingers = MonkeyFingers()
         fingers.onDown()
-        fingers.rub(0.3f)
+        fingers.rub(0.2f)
         assertFalse("picking up is as short as this", fingers.isPetting)
-        fingers.rub(0.3f)
+        fingers.rub(0.2f)
         assertTrue(fingers.isPetting)
         assertEquals(0, fingers.rub(3.5f))
         assertTrue(fingers.rub(3f) in 3..6)
-        assertTrue(fingers.onUp())
+        fingers.onUp()
+        repeat(30) { assertFalse("no hearts without a finger", fingers.step(0.016f)) }
+        assertTrue("the finger may come back", fingers.isPetting)
+        repeat(20) { fingers.step(0.016f) }
         assertFalse(fingers.isPetting)
-        assertFalse("only once", fingers.onUp())
+    }
+
+    @Test
+    fun shortStrokesAreOnePetting() {
+        val fingers = MonkeyFingers()
+        var hearts = 0
+        repeat(16) { stroke ->
+            fingers.onDown()
+            hearts += fingers.rub(0.15f, from = 0.25f)
+            if (stroke > 3) assertTrue("stroke $stroke", fingers.isPetting)
+            fingers.onUp()
+            repeat(20) { fingers.step(0.016f) }
+        }
+        assertEquals("only the time with a finger counts", 0, hearts)
+        fingers.stop()
+        assertFalse("picked up: over at once", fingers.isPetting)
+    }
+
+    @Test
+    fun onlyAFingerThatIsFarAwayPicksItUp() {
+        val oneDp = 1f / 150f
+        val fingers = MonkeyFingers()
+        fingers.onDown()
+        assertFalse("a small rub beside the body", fingers.picksUp(isOnBody = false, way = 0.3f, oneDp = oneDp))
+        assertFalse("a long way on the body", fingers.picksUp(isOnBody = true, way = 0.9f, oneDp = oneDp))
+        assertTrue(fingers.picksUp(isOnBody = false, way = 0.55f, oneDp = oneDp))
+        assertFalse("a small monkey needs a real move too", fingers.picksUp(isOnBody = false, way = 0.55f, oneDp = 1f / 68f))
+        fingers.rub(1f)
+        assertFalse("while petting it is even harder", fingers.picksUp(isOnBody = false, way = 0.65f, oneDp = oneDp))
+        assertTrue(fingers.picksUp(isOnBody = false, way = 0.75f, oneDp = oneDp))
+    }
+
+    @Test
+    fun aTremblingFingerDoesNotCloseTheMenuButRubbingDoes() {
+        val fingers = MonkeyFingers()
+        fingers.onDown()
+        fingers.rub(0.2f)
+        fingers.onLongPress()
+        repeat(60) { fingers.onRub(if (it % 2 == 0) 0f else 0.002f, 0f, head); fingers.step(0.016f) }
+        assertFalse(fingers.isPetting)
+        fingers.rub(0.8f)
+        assertTrue(fingers.isPetting)
+        // and the next time a short way is enough again
+        fingers.stop()
+        fingers.onDown()
+        fingers.rub(0.4f)
+        assertTrue(fingers.isPetting)
+    }
+
+    @Test
+    fun rubbingOnBesideTheBodyCountsAsThePartBefore() {
+        val fingers = MonkeyFingers()
+        fingers.onDown()
+        fingers.onRub(0f, 0f, null)
+        assertNull("it has not touched anything yet", fingers.spot)
+        fingers.rub(0.5f, cheek(1))
+        repeat(20) { fingers.onRub(0.3f + 0.01f * it, 0f, null); fingers.step(0.016f) }
+        assertTrue(fingers.isPetting)
+        assertEquals(cheek(1), fingers.spot)
     }
 
     @Test
@@ -121,7 +182,6 @@ class MonkeyTouchTest {
         fingers.onRub(0f, 0f, head)
         repeat(200) { fingers.step(0.016f) }
         assertFalse(fingers.isPetting)
-        assertFalse(fingers.onUp())
     }
 
     @Test
@@ -139,10 +199,9 @@ class MonkeyTouchTest {
     fun fiveQuickTapsAreTooMany() {
         val fingers = MonkeyFingers()
         repeat(4) { assertFalse(fingers.onTap()); fingers.step(0.2f) }
-        assertTrue(fingers.isTappingOn)
         assertTrue(fingers.onTap())
         // slow ones never are
-        repeat(20) { fingers.step(1f); assertFalse(fingers.onTap()); assertFalse(fingers.isTappingOn) }
+        repeat(20) { fingers.step(1f); assertFalse(fingers.onTap()) }
     }
 
     // ------------------------------------------------------------ petting

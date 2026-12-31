@@ -13,7 +13,6 @@ import android.graphics.Typeface
 import android.os.SystemClock
 import android.util.Log
 import android.view.Choreographer
-import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
@@ -91,7 +90,7 @@ class MonkeyBubble(
                     WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             PixelFormat.TRANSLUCENT
         ).apply {
-            gravity = Gravity.TOP or Gravity.START
+            fromScreenCorner()
             x = left.toInt()
             y = top.toInt()
             title = "Monkey bubble"

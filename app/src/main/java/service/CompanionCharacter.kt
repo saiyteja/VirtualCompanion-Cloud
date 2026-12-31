@@ -27,8 +27,11 @@ internal interface CompanionCharacter {
     /** A finger comes down on the character's window, at [x], [y] in pixels of the window. */
     fun onTouchDown(x: Float, y: Float) = Unit
 
-    /** The finger moves. Returns true if it rubs the character, false if it may pick the character up. */
-    fun onRub(x: Float, y: Float): Boolean = false
+    /**
+     * The finger moves; it is now [wayPx] away from where it came down on the screen. Returns true if it only rubs the
+     * character, false if it may pick the character up.
+     */
+    fun onRub(x: Float, y: Float, wayPx: Float): Boolean = false
 
     /** The finger is gone, whatever it has done. */
     fun onTouchEnd() = Unit

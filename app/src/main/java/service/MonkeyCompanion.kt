@@ -22,6 +22,7 @@ class MonkeyCompanion(
     private val sounds: MonkeySounds,
     private val screen: () -> Screen,
     private val isMenuOpen: () -> Boolean,
+    private val closeMenu: () -> Unit,
     private val isMusicPlaying: () -> Boolean
 ) : MonkeyBubble.Listener {
 
@@ -49,9 +50,6 @@ class MonkeyCompanion(
 
         /** The picture stays this long after the catch, until the food in the hands has surely reached the screen. */
         private const val HAND_OVER_SEC = 0.05f
-
-        /** After a tap the monkey answers first, then the bubble opens. */
-        private const val BUBBLE_AFTER_SEC = 0.45f
 
         /** A double tap asks for a trick; if a third tap follows within this time, it was not meant like that. */
         private const val TRICK_AFTER_SEC = 0.30f
@@ -94,7 +92,7 @@ class MonkeyCompanion(
     private val fingers = MonkeyFingers()
     private val body = MonkeyBodyMap { name -> renderer.placeOf(name)?.let { it[0] * params.width to it[1] * params.height } }
     private var tapSpot: MonkeySpot? = null
-    private var bubbleIn = Float.NaN
+    private var farthestPx = 0f
     private var trickIn = Float.NaN
     private var fingerX = 0f
     private var fingerY = 0f
@@ -107,8 +105,9 @@ class MonkeyCompanion(
     /** While the monkey is hidden [onFrame] is not called, so everything waits where it was. */
     fun onHidden() {
         wantsFoodList = false
-        bubbleIn = Float.NaN
         trickIn = Float.NaN
+        fingers.stop()
+        if (monkey.isPetted) monkey.endPet()
         if (bubble.isOpen) monkey.goOn()
         bubble.remove()
         flight.setVisible(false)
@@ -140,7 +139,7 @@ class MonkeyCompanion(
         monkey.music.isPlaying = isMusicPlaying()
         monkey.windowHeightPx = params.height.toFloat()
         if (isMenuOpen() && !monkey.isWaiting && !monkey.isAsleep) monkey.waitForUser()
-        if (wantsFoodList && monkey.isCalm) openBubble(foodsAtOnce = true)
+        if (wantsFoodList && monkey.isCalm) openFoodList()
         touch(dt)
         monkey.step(dt, place.bounds)
 
@@ -274,23 +273,36 @@ class MonkeyCompanion(
 
     fun onTouchDown(x: Float, y: Float) {
         fingers.onDown()
+        farthestPx = 0f
         tapSpot = body.spotAt(x, y, monkeyPx, EDGE_SLACK)
     }
 
-    /** The finger moves. Returns true while it only rubs the monkey, false when it may pick it up. */
-    fun onRub(x: Float, y: Float): Boolean {
-        // a long press has opened the menu: moving on picks the monkey up
-        if (isMenuOpen() || !monkey.mayBePetted) return false
-        val spot = body.spotAt(x, y, monkeyPx, if (fingers.isPetting) MonkeyFingers.SLIP_OFF else EDGE_SLACK) ?: return false
+    /** The finger moves, [wayPx] from where it came down. Returns true while it only rubs, false when it may pick the monkey up. */
+    fun onRub(x: Float, y: Float, wayPx: Float): Boolean {
+        farthestPx = maxOf(farthestPx, wayPx)
+        val spot = body.spotAt(x, y, monkeyPx, MonkeyFingers.SLIP_OFF)
+        if (fingers.picksUp(spot != null, wayPx / monkeyPx, density / monkeyPx)) return false
         fingerX = x / monkeyPx
         fingerY = y / monkeyPx
-        fingers.onRub(fingerX, fingerY, spot)
+        if (monkey.mayBePetted) fingers.onRub(fingerX, fingerY, spot)
         return true
     }
 
-    fun onTouchEnd() {
-        if (fingers.onUp()) monkey.endPet()
+    fun onTouchEnd() = fingers.onUp()
+
+    /** The finger rests on it. Returns false if it rather rubs, so that the menu must not open. */
+    fun onLongPress(): Boolean {
+        if (isRubbed) return false
+        fingers.onLongPress()
+        return true
     }
+
+    /** True while it is petted, also between two strokes, and as soon as a finger does more than tap or press. */
+    private val isRubbed: Boolean
+        get() = fingers.isPetting || farthestPx > MonkeyFingers.REST_DP * density
+
+    private val density: Float
+        get() = view.resources.displayMetrics.density
 
     private val monkeyPx: Float
         get() = params.height * MonkeyMovementController.HEIGHT_IN_WINDOW
@@ -300,17 +312,12 @@ class MonkeyCompanion(
         val heartIsDue = fingers.step(dt)
         val spot = fingers.spot
         if (fingers.isPetting && spot != null) {
-            bubbleIn = Float.NaN
             if (bubble.isOpen) bubble.close()
+            if (isMenuOpen()) closeMenu()
             monkey.pet(spot, dt)
             if (heartIsDue && monkey.isPetted) heart(params.x + params.width * 0.5f, params.height)
         } else if (monkey.isPetted) monkey.endPet()
         leanToFinger(dt)
-        bubbleIn -= dt
-        if (bubbleIn <= 0f) {
-            bubbleIn = Float.NaN
-            openBubble()
-        }
         trickIn -= dt
         if (trickIn <= 0f) {
             trickIn = Float.NaN
@@ -322,7 +329,7 @@ class MonkeyCompanion(
     private fun leanToFinger(dt: Float) {
         var roll = 0f
         var pitch = 0f
-        val nose = if (fingers.isPetting && monkey.isPetted) renderer.placeOf("nose") else null
+        val nose = if (fingers.isPetting && fingers.isDown && monkey.isPetted) renderer.placeOf("nose") else null
         if (nose != null) {
             roll = ((fingerX - nose[0] * params.width / monkeyPx) / 0.2f).coerceIn(-1f, 1f) * LEAN_ROLL
             pitch = ((nose[1] * params.height / monkeyPx - fingerY) / 0.25f).coerceIn(-0.5f, 1f) * LEAN_PITCH
@@ -334,8 +341,9 @@ class MonkeyCompanion(
     }
 
     fun onTap() {
+        // a very short stroke
+        if (isRubbed) return
         val spot = tapSpot
-        bubbleIn = Float.NaN
         trickIn = Float.NaN
         if (fingers.onTap()) {
             bubble.close()
@@ -351,10 +359,7 @@ class MonkeyCompanion(
                 monkey.goOn()
             }
             monkey.isAsleep -> monkey.tapAsleep()
-            // several quick taps are a game, not the wish for food
-            spot != null && monkey.answerTap(spot) -> if (!fingers.isTappingOn) bubbleIn = BUBBLE_AFTER_SEC
-            monkey.isCalm -> openBubble()
-            else -> {
+            spot != null && !monkey.answerTap(spot) -> {
                 renderer.playMouthClip("Face_Happy", 1200L)
                 sounds.play(MonkeySound.GIGGLE)
             }
@@ -362,7 +367,7 @@ class MonkeyCompanion(
     }
 
     fun onDoubleTap() {
-        bubbleIn = Float.NaN
+        if (isRubbed) return
         trickIn = Float.NaN
         if (fingers.onTap()) {
             bubble.close()
@@ -379,9 +384,8 @@ class MonkeyCompanion(
     }
 
     fun onDragStart() {
-        fingers.onUp()
+        fingers.stop()
         wantsFoodList = false
-        bubbleIn = Float.NaN
         trickIn = Float.NaN
         bubble.remove()
         flight.remove()
@@ -395,6 +399,7 @@ class MonkeyCompanion(
     }
 
     fun onResized() {
+        fingers.stop()
         bubble.remove()
         refreshScreen()
         monkey.windowHeightPx = params.height.toFloat()
@@ -407,16 +412,16 @@ class MonkeyCompanion(
         wantsFoodList = true
     }
 
-    private fun openBubble(foodsAtOnce: Boolean = false) {
+    private fun openFoodList() {
         wantsFoodList = false
-        if (!monkey.waitForUser(hoping = foodsAtOnce)) return
+        if (!monkey.waitForUser(hoping = true)) return
         refreshScreen()
         val h = params.height
         val crown = 0.10f + if (monkey.isLying) LYING_LOWER else if (monkey.isSeated) SEATED_LOWER else 0f
         bubble.open(
             params.x + params.width / 2f, params.y + h * crown,
             params.y + h * 0.97f,
-            place.width, place.topInset, foodsAtOnce
+            place.width, place.topInset, foodsAtOnce = true
         )
     }
 

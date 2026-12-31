@@ -1,6 +1,7 @@
 package com.example.virtualcompanion.service
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** The places a character may take on a phone with 1080 x 2400 pixels, a window of 600 x 552 and density 3. */
@@ -12,24 +13,40 @@ class ScreenSizeTest {
 
     @Test
     fun dogKeepsSomeDistanceFromTheBottom() =
-        assertEquals(MovementBounds(minX = -90, maxX = 570, minY = -90, maxY = 1740), bounds(CompanionModel.CORGI))
+        assertEquals(MovementBounds(minX = -90, maxX = 570, minY = 0, maxY = 1740), bounds(CompanionModel.CORGI))
 
     @Test
     fun everyOrangeCreatureReachesTheSidesAndStandsOnTheBottom() {
         for (model in CompanionModel.entries.filter { it.isOrange }) {
-            assertEquals(MovementBounds(minX = -144, maxX = 624, minY = -144, maxY = 1776), bounds(model))
+            assertEquals(MovementBounds(minX = -144, maxX = 624, minY = -54, maxY = 1776), bounds(model))
         }
     }
 
     @Test
-    fun monkeyTouchesAllFourEdges() {
+    fun monkeyTouchesTheSidesAndTheSystemBars() {
         val side = (600 * MonkeyMovementController.SIDE_PADDING).toInt()
         val below = (552 * MonkeyMovementController.SPACE_BELOW_FEET).toInt()
         val above = (552 * MonkeyMovementController.SPACE_ABOVE_HEAD).toInt()
         assertEquals(
-            MovementBounds(minX = -side, maxX = 480 + side, minY = -above, maxY = 1788 + below),
+            MovementBounds(minX = -side, maxX = 480 + side, minY = 90 - above, maxY = 1788 + below),
             bounds(CompanionModel.BLUE_MONKEY)
         )
+    }
+
+    @Test
+    fun feetOfTheMonkeyAreNeverBelowTheScreen() {
+        // high status bar with a camera and a thin gesture bar, as on many phones
+        for (screen in listOf(ScreenSize(1080, 2400, 130, 48), ScreenSize(1440, 3168, 160, 0), ScreenSize(720, 1480, 48, 48))) {
+            for (height in listOf(200, 552, 900)) {
+                val b = screen.boundsFor(CompanionModel.BLUE_MONKEY, height, height, 3f)
+                val feet = b.maxY + height * (1f - MonkeyMovementController.SPACE_BELOW_FEET)
+                val crown = feet - height * MonkeyMovementController.HEIGHT_IN_WINDOW
+                assertTrue("$screen feet $feet", feet <= screen.height - screen.bottomInset + 1f)
+                assertTrue("$screen stands on the bar", feet >= screen.height - screen.bottomInset - 1f)
+                assertTrue("$screen crown $crown", crown > screen.topInset)
+                assertEquals(screen.topInset.toFloat(), b.minY + height * MonkeyMovementController.SPACE_ABOVE_HEAD, 1f)
+            }
+        }
     }
 
     @Test

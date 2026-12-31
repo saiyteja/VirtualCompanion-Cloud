@@ -8,6 +8,7 @@ import android.view.ScaleGestureDetector
 import android.view.ViewConfiguration
 import kotlin.math.abs
 import kotlin.math.exp
+import kotlin.math.hypot
 
 /** Turns fingers on the character window into dragging, pinching, taps and long presses. */
 internal class CompanionTouch(
@@ -123,8 +124,10 @@ internal class CompanionTouch(
             }
             MotionEvent.ACTION_MOVE -> {
                 if (!character.isBusy && !scaleDetector.isInProgress && event.pointerCount == 1) {
-                    if (isDragging || !character.onRub(event.x, event.y)) {
-                        drag(event.rawX - initialTouchX, event.rawY - initialTouchY, event.eventTime)
+                    val deltaX = event.rawX - initialTouchX
+                    val deltaY = event.rawY - initialTouchY
+                    if (isDragging || !character.onRub(event.x, event.y, hypot(deltaX, deltaY))) {
+                        drag(deltaX, deltaY, event.eventTime)
                     }
                 }
             }
