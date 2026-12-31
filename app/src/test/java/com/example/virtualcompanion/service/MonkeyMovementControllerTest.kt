@@ -122,6 +122,9 @@ class MonkeyMovementControllerTest {
                     5 -> m.goOn()
                     else -> { m.wakeUp(); m.goOn() }
                 }
+                // the cable goes in and out, whatever it is doing
+                m.brain.isCharging = ms % 600_000 < 300_000
+                if (ms < 3_600_000 && wishes.nextInt(60_000 / tick.toInt()) == 0) m.react(BatteryEvent.entries.random(wishes))
                 assertTrue(m.posX in -125f..600f && m.posY in -70.5f..1750f)
                 assertTrue("leap in ${m.stage}", abs(m.posX - x) <= limit && abs(m.posY - y) <= limit)
                 x = m.posX

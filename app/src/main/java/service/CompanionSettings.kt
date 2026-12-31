@@ -14,6 +14,15 @@ internal const val PREFS_NAME = "virtual_companion_prefs"
 /** Where the user wants to see the companion. */
 enum class CompanionPlace { EVERYWHERE, HOME_SCREEN }
 
+/** What the battery can pretend for testing. */
+enum class BatteryTest(val event: BatteryEvent, val isPlugged: Boolean, val percent: Int? = null) {
+    PLUGGED_IN(BatteryEvent.PLUGGED_IN, true),
+    FULL(BatteryEvent.FULL, true, 100),
+    UNPLUGGED(BatteryEvent.UNPLUGGED, false),
+    LOW(BatteryEvent.LOW, false, 20),
+    VERY_LOW(BatteryEvent.VERY_LOW, false, 10)
+}
+
 /** Choices of the settings page. They are only kept on this phone. */
 class CompanionSettings(context: Context) {
     private companion object {
@@ -21,11 +30,14 @@ class CompanionSettings(context: Context) {
         const val KEY_SOUNDS = "companion_sounds"
         const val KEY_MUSIC = "companion_dances"
         const val KEY_GREETS = "companion_greets"
+        const val KEY_BATTERY = "companion_battery"
         const val KEY_LOCKED_AT = "locked_at"
         const val KEY_SIZE_DP = "companion_size_dp"
         const val KEY_TEST_TIME = "test_time"
         const val KEY_TEST_AWAY = "test_away_min"
         const val KEY_TEST_RUN = "test_run"
+        const val KEY_TEST_BATTERY = "test_battery"
+        const val KEY_TEST_BATTERY_RUN = "test_battery_run"
     }
 
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -49,6 +61,11 @@ class CompanionSettings(context: Context) {
     var greets: Boolean
         get() = prefs.getBoolean(KEY_GREETS, true)
         set(value) = prefs.edit().putBoolean(KEY_GREETS, value).apply()
+
+    /** Whether it answers to the charging cable and to a full or empty battery. */
+    var reactsToBattery: Boolean
+        get() = prefs.getBoolean(KEY_BATTERY, true)
+        set(value) = prefs.edit().putBoolean(KEY_BATTERY, value).apply()
 
     /** Height of the companion in dp: one of [CompanionSizeChoice] or any other that was made by pinching. */
     var sizeDp: Float
@@ -85,15 +102,29 @@ class CompanionSettings(context: Context) {
         .putInt(KEY_TEST_RUN, prefs.getInt(KEY_TEST_RUN, 0) + 1)
         .apply()
 
+    /** For testing: what the battery pretends, or null for the real one. */
+    val testBattery: BatteryTest?
+        get() = if (hasTests) BatteryTest.entries.find { it.name == prefs.getString(KEY_TEST_BATTERY, null) } else null
+
+    /** The monkey answers to it at once, also if it is the same again. */
+    fun testBattery(test: BatteryTest?) = prefs.edit()
+        .putString(KEY_TEST_BATTERY, test?.name)
+        .putInt(KEY_TEST_BATTERY_RUN, prefs.getInt(KEY_TEST_BATTERY_RUN, 0) + 1)
+        .apply()
+
     fun watchPlace(onChange: () -> Unit) = watch(KEY_PLACE, onChange)
 
     fun watchSize(onChange: () -> Unit) = watch(KEY_SIZE_DP, onChange)
 
     fun watchTest(onChange: () -> Unit) = watch(KEY_TEST_RUN, onChange)
 
-    private fun watch(wanted: String, onChange: () -> Unit) {
+    fun watchBattery(onSwitch: () -> Unit, onTest: () -> Unit) = watch(mapOf(KEY_BATTERY to onSwitch, KEY_TEST_BATTERY_RUN to onTest))
+
+    private fun watch(wanted: String, onChange: () -> Unit) = watch(mapOf(wanted to onChange))
+
+    private fun watch(wanted: Map<String, () -> Unit>) {
         // Android keeps only a weak link to the listener, so it needs a field
-        val new = SharedPreferences.OnSharedPreferenceChangeListener { _, key -> if (key == wanted) onChange() }
+        val new = SharedPreferences.OnSharedPreferenceChangeListener { _, key -> wanted[key]?.invoke() }
         prefs.registerOnSharedPreferenceChangeListener(new)
         listener = new
     }

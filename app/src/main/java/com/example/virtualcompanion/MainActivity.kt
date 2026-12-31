@@ -20,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
+import com.example.virtualcompanion.service.BatteryTest
 import com.example.virtualcompanion.service.CompanionPlace
 import com.example.virtualcompanion.service.CompanionService
 import com.example.virtualcompanion.service.CompanionSettings
@@ -39,9 +40,11 @@ class MainActivity : ComponentActivity() {
     private var sounds by mutableStateOf(true)
     private var dances by mutableStateOf(true)
     private var greets by mutableStateOf(true)
+    private var battery by mutableStateOf(true)
     private var size by mutableStateOf<CompanionSizeChoice?>(null)
     private var testTime by mutableStateOf<MonkeyBrain.DayTime?>(null)
     private var testAwayMin by mutableStateOf(0)
+    private var testBattery by mutableStateOf<BatteryTest?>(null)
     private var mayDisplayOverApps by mutableStateOf(false)
     private var hasUsageAccess by mutableStateOf(false)
 
@@ -63,9 +66,9 @@ class MainActivity : ComponentActivity() {
             VirtualCompanionTheme {
                 SettingsScreen(
                     state = SettingsState(
-                        CompanionService.isRunning, sounds, dances, greets, size, place, mayDisplayOverApps,
-                        hasUsageAccess,
-                        if (settings.hasTests) TestChoice(testTime, testAwayMin) else null
+                        CompanionService.isRunning, sounds, dances, greets, battery, size, place,
+                        mayDisplayOverApps, hasUsageAccess,
+                        if (settings.hasTests) TestChoice(testTime, testAwayMin, testBattery) else null
                     ),
                     onRunningChange = { if (it) switchOn() else switchOff() },
                     onSoundsChange = {
@@ -80,6 +83,10 @@ class MainActivity : ComponentActivity() {
                         settings.greets = it
                         greets = it
                     },
+                    onBatteryChange = {
+                        settings.reactsToBattery = it
+                        battery = it
+                    },
                     onSizeChange = {
                         settings.sizeDp = it.dp
                         size = it
@@ -92,6 +99,10 @@ class MainActivity : ComponentActivity() {
                         settings.test(it.time, it.awayMin)
                         testTime = it.time
                         testAwayMin = it.awayMin
+                    },
+                    onBatteryTest = {
+                        settings.testBattery(it)
+                        testBattery = it
                     },
                     onOpenOverlaySettings = ::openOverlaySettings,
                     onOpenUsageSettings = { openSettings(Settings.ACTION_USAGE_ACCESS_SETTINGS) }
@@ -107,11 +118,13 @@ class MainActivity : ComponentActivity() {
         sounds = settings.sounds
         dances = settings.dancesToMusic
         greets = settings.greets
+        battery = settings.reactsToBattery
         size = settings.sizeChoice
         // it can be pinched while this page is open
         settings.watchSize { size = settings.sizeChoice }
         testTime = settings.testTime
         testAwayMin = settings.testAwayMin
+        testBattery = settings.testBattery
         mayDisplayOverApps = Settings.canDrawOverlays(this)
         hasUsageAccess = UsageAccess.isAllowed(this)
         if (startsAfterPermission) {

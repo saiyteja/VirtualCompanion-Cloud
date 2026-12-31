@@ -99,6 +99,8 @@ class FilamentRenderer(
     private var leanName = ""
     private var leanRoll = 0f
     private var leanPitch = 0f
+    private var tweaks: List<JointTweak> = emptyList()
+    private var tweakShare = 0f
 
     /** Name of the body clip that is playing now. */
     val currentClipName: String
@@ -353,6 +355,30 @@ class FilamentRenderer(
         leanName = name
         leanRoll = roll
         leanPitch = pitch
+    }
+
+    /** A small change of a joint on top of the clip: its height as a share, how far it moves down, and a turn to the left in degrees. */
+    class JointTweak(val name: String, val height: Float = 1f, val down: Float = 0f, val turn: Float = 0f)
+
+    /** Uses this [share] of the changes from now on: 0 = none, 1 = all of it. */
+    fun tweak(all: List<JointTweak>, share: Float) {
+        tweaks = all
+        tweakShare = share
+    }
+
+    private fun applyTweaks() {
+        if (tweakShare < 0.005f) return
+        val tm = engine.transformManager
+        for (t in tweaks) {
+            val instance = tm.getInstance(asset?.getFirstEntityByName(t.name) ?: 0)
+            if (instance == 0) continue
+            // like the lean it never adds up
+            tm.getTransform(instance, jointMatrix)
+            jointMatrix[13] -= t.down * tweakShare
+            if (t.turn != 0f) Matrix.rotateM(jointMatrix, 0, t.turn * tweakShare, 0f, 0f, 1f)
+            Matrix.scaleM(jointMatrix, 0, 1f, 1f + (t.height - 1f) * tweakShare, 1f)
+            tm.setTransform(instance, jointMatrix)
+        }
     }
 
     private fun applyLean() {
@@ -818,6 +844,7 @@ class FilamentRenderer(
 
         applyInertia(anim, activeAnimTimeSec, faceSec, dtSec)
         applyLean()
+        applyTweaks()
 
         // 3. Procedural walk & climb offsets (spine is layered on top of live Gentle_Idle transform)
         applyProceduralMotion(dtSec)

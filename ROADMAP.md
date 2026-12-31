@@ -9,6 +9,8 @@ Every milestone is listed first and starts only after approval. The app is relea
 4. Sounds switch, headphones and dancing
 5. Greeting, sleep and wake; test section on the settings page
 6. Touch: petting, head, cheeks, belly, tail, being disturbed
+7. Charging and battery reactions: charger in and out (only then the battery with its percentage is shown), full, 20 %
+   and 10 %, a small toy battery now and then while charging. It looks tired at 10 % but never becomes slower
 
 ## Fixed after trying it on the real phone
 - After pinching to a new size in the air the monkey drops to the floor
@@ -18,7 +20,6 @@ Every milestone is listed first and starts only after approval. The app is relea
   a rectangle: small corners below the ears still belong to the monkey
 
 ## Next (order can change)
-- Charging and battery reactions
 - Toys
 - More mouth shapes
 - Optional phone events, such as headphones connected or the phone shaken

@@ -18,7 +18,8 @@ internal class MonkeyCompanion(
     private val screen: () -> Screen,
     private val isMenuOpen: () -> Boolean,
     private val closeMenu: () -> Unit,
-    private val isMusicPlaying: () -> Boolean
+    private val isMusicPlaying: () -> Boolean,
+    private val battery: MonkeyBattery
 ) : MonkeyBubble.Listener {
 
     /** Size of the screen, height of the status bar and the places the monkey window may take. */
@@ -45,6 +46,9 @@ internal class MonkeyCompanion(
         private const val SEATED_LOWER = 0.13f
         private const val LYING_LOWER = 0.27f
 
+        /** Middle of the head while it stands. */
+        private const val HEAD_Y = 0.31f
+
         /** The picture stays this long after the catch, until the food in the hands has surely reached the screen. */
         private const val HAND_OVER_SEC = 0.05f
 
@@ -57,6 +61,23 @@ internal class MonkeyCompanion(
         private const val LEAN_RATE = 7f
         private const val EDGE_SLACK = 0.02f
 
+        /** After it has appeared the user first sees where it is, then it answers to the battery. */
+        private const val BATTERY_AFTER_SEC = 0.8f
+
+        /** The tired look comes in this time and goes twice as fast. */
+        private const val TIRED_IN_SEC = 0.4f
+
+        /** The upper eyelids hang and the outer ends of the eyebrows sink. */
+        private val TIRED = listOf(
+            FilamentRenderer.JointTweak("eyeO_L", height = 0.6f, down = 0.036f),
+            FilamentRenderer.JointTweak("eyeO_R", height = 0.6f, down = 0.036f),
+            FilamentRenderer.JointTweak("brow_L", down = 0.02f, turn = -16f),
+            FilamentRenderer.JointTweak("brow_R", down = 0.02f, turn = 16f)
+        )
+
+        /** At a low battery it is tired only for this long. */
+        private const val TIRED_ONCE_SEC = 9f
+
         /** Share of the change time for each joint: body 1, face a short moment, effects none. */
         fun jointBlend(name: String): Float = when {
             name.startsWith("eye") || name.startsWith("brow") || name.startsWith("mouth") || name.startsWith("blush") -> 0.4f
@@ -64,6 +85,8 @@ internal class MonkeyCompanion(
             name.startsWith("star") || name.startsWith("dust") || name.startsWith("line") ||
                     name.startsWith("phones") || name.startsWith("spark") || name.startsWith("bite") || name.startsWith("crumb") ||
                     MonkeyFood.entries.any { name.startsWith(it.file) } -> 0f
+            // if it is disturbed, the small battery shrinks away
+            name == "cell" || name.startsWith("bar_") || name == "bolt" -> 0.5f
             else -> 1f
         }
     }
@@ -102,6 +125,9 @@ internal class MonkeyCompanion(
     private var fingerY = 0f
     private var leanRoll = 0f
     private var leanPitch = 0f
+    private var shownSec = 0f
+    private var tiredForSec = 0f
+    private var tiredLook = 0f
 
     /** The keyboard has opened or closed. */
     fun onKeyboard(isOpen: Boolean) {
@@ -130,6 +156,7 @@ internal class MonkeyCompanion(
         monkey.windowHeightPx = params.height.toFloat()
         monkey.music.isPlaying = isMusicPlaying()
         isFresh = true
+        shownSec = 0f
         return monkey.onSeenAgain(place.bounds, greeting, isTest)
     }
 
@@ -150,6 +177,7 @@ internal class MonkeyCompanion(
         if (isMenuOpen() && !monkey.isWaiting && !monkey.isAsleep) monkey.waitForUser()
         if (wantsFoodList && monkey.isCalm) openFoodList()
         touch(dt)
+        followBattery(dt)
         monkey.step(dt, place.bounds)
 
         val started = shownStage != monkey.stageCount
@@ -186,7 +214,32 @@ internal class MonkeyCompanion(
         stageTime = monkey.clipTime
         turnedSec += dt
         fly(dt)
+        if (sky.hasBadge) {
+            val lower = if (monkey.isLying || monkey.isAsleep) LYING_LOWER else if (monkey.isSeated) SEATED_LOWER else 0f
+            sky.placeBadge(
+                params.x + params.width * 0.5f, params.y + params.height * (HEAD_Y + lower), monkeyPx, place.width
+            )
+        }
         sky.step(dt)
+    }
+
+    /** Lets the monkey answer to the cable and to a full or empty battery, but never while the user is doing something with it. */
+    private fun followBattery(dt: Float) {
+        battery.step(dt)
+        shownSec += dt
+        tiredForSec -= dt
+        monkey.brain.isCharging = battery.isCharging
+        monkey.brain.isBatteryLow = battery.isTired
+        val event = battery.event
+        val userIsBusy = window.isTouched || fingers.isPetting || isMenuOpen() || bubble.isOpen || wantsFoodList || !trickIn.isNaN()
+        if (event != null && shownSec > BATTERY_AFTER_SEC && !userIsBusy && monkey.react(event) != BatteryAnswer.LATER) {
+            battery.onTold(event)
+            if (event.isCable) sky.badge(battery.percent, isCharging = battery.isPlugged)
+            tiredForSec = if (event == BatteryEvent.LOW) TIRED_ONCE_SEC else 0f
+        }
+        val isTired = (battery.isTired || tiredForSec > 0f) && monkey.mayLookTired
+        tiredLook = (tiredLook + (if (isTired) dt else -2f * dt) / TIRED_IN_SEC).coerceIn(0f, 1f)
+        renderer.tweak(TIRED, tiredLook)
     }
 
     private fun dressForNight(dt: Float) {
