@@ -4,7 +4,6 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.Log
-import android.view.TextureView
 import android.view.WindowManager
 import com.example.virtualcompanion.renderer.FilamentRenderer
 
@@ -12,12 +11,8 @@ import com.example.virtualcompanion.renderer.FilamentRenderer
  * Brings the parts of the blue monkey together: movement, clips, sounds, touch, bubble, flying food and sky. All of it advances
  * in [onFrame], which the renderer calls once for every picture it draws, so window, body and effects share one clock.
  */
-class MonkeyCompanion(
-    context: Context,
-    private val windowManager: WindowManager,
-    private val view: TextureView,
-    private val params: WindowManager.LayoutParams,
-    private val renderer: FilamentRenderer,
+internal class MonkeyCompanion(
+    private val window: CompanionWindow,
     private val monkey: MonkeyMovementController,
     private val sounds: MonkeySounds,
     private val screen: () -> Screen,
@@ -42,6 +37,8 @@ class MonkeyCompanion(
 
         /** If its sleep ends in the middle, cap and blanket shrink within this time. */
         private const val UNDRESS_SEC = 0.28f
+        /** So long after the change to a new move the window becomes narrower. */
+        private const val CUT_AFTER_SEC = 0.2f
         private const val SCREEN_CHECK_SEC = 0.5f
 
         /** The crown is this much lower while the monkey sits, as a share of the window height. */
@@ -71,6 +68,11 @@ class MonkeyCompanion(
         }
     }
 
+    private val context: Context = window.context
+    private val windowManager: WindowManager = window.wm
+    private val params: WindowManager.LayoutParams = window.params
+    private val renderer: FilamentRenderer = window.renderer
+
     private val pictures: Map<MonkeyFood, Bitmap> = MonkeyFood.entries.associateWith { food ->
         context.assets.open("monkey_food/${food.file}.webp").use { BitmapFactory.decodeStream(it) }
     }
@@ -88,6 +90,8 @@ class MonkeyCompanion(
     private var nightSize = -1f
     private var showsHair: Boolean? = null
     private var isFresh = false
+    private var turnedSec = 0f
+    private var needed = WindowCut.WHOLE
 
     private val fingers = MonkeyFingers()
     private val body = MonkeyBodyMap { name -> renderer.placeOf(name)?.let { it[0] * params.width to it[1] * params.height } }
@@ -98,6 +102,11 @@ class MonkeyCompanion(
     private var fingerY = 0f
     private var leanRoll = 0f
     private var leanPitch = 0f
+
+    /** The keyboard has opened or closed. */
+    fun onKeyboard(isOpen: Boolean) {
+        monkey.staysUp = isOpen
+    }
 
     /** Must be called before the monkey's own window is added, because the sky belongs behind it. */
     fun attach() = sky.attach(place.width, place.height)
@@ -171,9 +180,11 @@ class MonkeyCompanion(
             renderer.setNodeVisible(PHONES, monkey.wearsPhones)
         }
         renderer.clipTimeSec = monkey.clipTime
-        if (monkey.stage != MonkeyMovementController.Stage.HELD) moveWindow()
+        cutWindow(started, dt)
+        moveWindow()
         effects(stageTime, monkey.clipTime)
         stageTime = monkey.clipTime
+        turnedSec += dt
         fly(dt)
         sky.step(dt)
     }
@@ -193,14 +204,25 @@ class MonkeyCompanion(
         }
     }
 
+    /** The window is only as large as the body in this move, so that the screen beside it can be touched. */
+    private fun cutWindow(started: Boolean, dt: Float) {
+        val isUndressing = !monkey.isTucked && nightSize > 0f
+        // two fingers find more room on the whole window
+        val room = if (window.isTouched || isUndressing) WindowCut.WHOLE else MonkeyRoom.of(monkey.clip, monkey.wearsPhones)
+        // at the start of a move it is still in the pose of the move before
+        if (started) turnedSec = 0f
+        needed = if (turnedSec < monkey.stage.blendSec + CUT_AFTER_SEC) needed + room else room
+        window.cut.step(needed, dt)
+        window.isTouchable = !monkey.isInTheWay
+    }
+
     private fun moveWindow() {
-        val x = Math.round(monkey.posX)
-        val y = Math.round(monkey.posY)
-        if (x == params.x && y == params.y) return
-        params.x = x
-        params.y = y
+        if (monkey.stage != MonkeyMovementController.Stage.HELD) {
+            params.x = Math.round(monkey.posX)
+            params.y = Math.round(monkey.posY)
+        }
         try {
-            windowManager.updateViewLayout(view, params)
+            window.update()
         } catch (e: Exception) {
             Log.e(TAG, "Failed to move the monkey", e)
         }
@@ -302,7 +324,7 @@ class MonkeyCompanion(
         get() = fingers.isPetting || farthestPx > MonkeyFingers.REST_DP * density
 
     private val density: Float
-        get() = view.resources.displayMetrics.density
+        get() = window.density
 
     private val monkeyPx: Float
         get() = params.height * MonkeyMovementController.HEIGHT_IN_WINDOW

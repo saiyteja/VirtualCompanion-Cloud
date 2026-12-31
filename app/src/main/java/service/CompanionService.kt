@@ -33,6 +33,7 @@ class CompanionService : Service() {
     private var character: CompanionCharacter? = null
     private var touch: CompanionTouch? = null
     private var presence: CompanionPresence? = null
+    private val sizeSettings by lazy { CompanionSettings(this) }
 
     override fun onCreate() {
         super.onCreate()
@@ -64,6 +65,7 @@ class CompanionService : Service() {
 
             newCharacter.prepare()
             touch = CompanionTouch(newWindow, size, newCharacter).also { it.attach() }
+            sizeSettings.watchSize { touch?.applySize() }
             newWindow.add()
             presence = CompanionPresence(this, CompanionSettings(this), ::setVisible).also { it.start() }
         } catch (e: Exception) {
@@ -112,6 +114,7 @@ class CompanionService : Service() {
     }
 
     private fun removeCharacter() {
+        sizeSettings.stopWatching()
         presence?.stop()
         presence = null
         touch = null

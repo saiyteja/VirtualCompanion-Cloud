@@ -14,7 +14,7 @@ import android.view.animation.OvershootInterpolator
  */
 internal class ClassicAnimations(private val window: CompanionWindow) {
 
-    private val view: View = window.view
+    private val view: View = window.picture
     private val density: Float
         get() = window.density
 

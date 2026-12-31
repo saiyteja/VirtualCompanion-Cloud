@@ -21,6 +21,7 @@ internal class MonkeyCharacter(
     private val movement = MonkeyMovementController(playSound = sounds::play)
     private val settings = CompanionSettings(window.context)
     private val musicWatcher = MusicWatcher(window.context)
+    private val keyboard = KeyboardWatcher(window.context, window.wm) { companion.onKeyboard(it) }
     private val memory = MonkeyMemory(window.context)
     private var hiddenAtMs = 0L
     private var isShown = false
@@ -37,7 +38,7 @@ internal class MonkeyCharacter(
     )
 
     private val companion: MonkeyCompanion = MonkeyCompanion(
-        window.context, window.wm, window.view, params, renderer, movement, sounds,
+        window, movement, sounds,
         screen = ::screen, isMenuOpen = { menu.isOpen }, closeMenu = { menu.dismiss() },
         isMusicPlaying = { musicWatcher.isPlaying && settings.dancesToMusic }
     )
@@ -62,6 +63,7 @@ internal class MonkeyCharacter(
         if (hiddenAtMs > 0L) movement.brain.rest((SystemClock.elapsedRealtime() - hiddenAtMs) / 1000f)
         hiddenAtMs = 0L
         musicWatcher.start()
+        keyboard.start()
         isShown = true
         if (awayMs != null) movement.brain.onUnlocked()
         val today = LocalDate.now().toEpochDay()
@@ -98,6 +100,7 @@ internal class MonkeyCharacter(
         menu.dismiss()
         companion.onHidden()
         musicWatcher.stop()
+        keyboard.stop()
         hiddenAtMs = SystemClock.elapsedRealtime()
         memory.save(movement.brain)
     }
@@ -107,6 +110,7 @@ internal class MonkeyCharacter(
         menu.dismiss()
         companion.detach()
         musicWatcher.stop()
+        keyboard.stop()
         sounds.release()
         // while it is hidden the values were saved already
         if (hiddenAtMs == 0L) memory.save(movement.brain)

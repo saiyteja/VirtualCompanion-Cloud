@@ -5,10 +5,15 @@ import android.graphics.PixelFormat
 import android.view.TextureView
 import android.view.View
 import android.view.WindowManager
+import android.widget.FrameLayout
 import com.example.virtualcompanion.renderer.FilamentRenderer
+import kotlin.math.ceil
 
 /** Log name of the companion parts that belong to the service. */
 internal const val LOG_TAG = "CompanionService"
+
+/** The sizes the user can choose on the settings page; by pinching every size between is possible too. */
+enum class CompanionSizeChoice(val dp: Float) { SMALL(150f), NORMAL(220f), LARGE(300f) }
 
 /** Height of the character in dp as the user chose it by pinching, and the window size that belongs to it. */
 internal class CompanionSize(context: Context) {
@@ -17,16 +22,16 @@ internal class CompanionSize(context: Context) {
         const val WIDTH_RATIO = 1.0f
         const val HEIGHT_RATIO = 0.92f
 
-        private const val KEY_SIZE_DP = "companion_size_dp"
-        private const val DEFAULT_SIZE_DP = 220f
         private const val MIN_SIZE_DP = 100f
         private const val MAX_SIZE_DP = 360f
     }
 
     private val density = context.resources.displayMetrics.density
-    private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    private val settings = CompanionSettings(context)
 
-    private var sizeDp = prefs.getFloat(KEY_SIZE_DP, DEFAULT_SIZE_DP).coerceIn(MIN_SIZE_DP, MAX_SIZE_DP)
+    private var sizeDp = saved()
+
+    private fun saved() = settings.sizeDp.coerceIn(MIN_SIZE_DP, MAX_SIZE_DP)
 
     val widthPx: Int
         get() = (sizeDp * density * WIDTH_RATIO).toInt().coerceAtLeast(1)
@@ -41,20 +46,39 @@ internal class CompanionSize(context: Context) {
         return true
     }
 
-    fun save() = prefs.edit().putFloat(KEY_SIZE_DP, sizeDp).apply()
+    fun save() {
+        settings.sizeDp = sizeDp
+    }
+
+    /** The user may have chosen another size on the settings page. Returns false if nothing has changed. */
+    fun load(): Boolean {
+        val newSizeDp = saved()
+        if (newSizeDp == sizeDp) return false
+        sizeDp = newSizeDp
+        return true
+    }
 }
 
-/** The floating window of the character together with its 3D picture. All parts of the companion share it. */
+/**
+ * The floating window of the character together with its 3D picture. All parts of the companion share it.
+ *
+ * [params] is the place of the whole picture. Android keeps every touch away from the app below that hits the window, also
+ * beside the body. So the real window is only a [cut] of it, and the picture inside is moved so that it stays in its place.
+ */
 internal class CompanionWindow(
     val context: Context,
     val wm: WindowManager,
     val model: CompanionModel,
-    val view: TextureView,
+    val picture: TextureView,
     val params: WindowManager.LayoutParams,
     val renderer: FilamentRenderer
 ) {
     companion object {
         private const val FADE_IN_MS = 220L
+
+        /** Since Android 12 touches only reach another app through a window that covers it no more than 80 %. */
+        private const val LET_THROUGH_OPACITY = 0.78f
+        private const val FADE_STEP = 0.02f
 
         fun createParams(size: CompanionSize) = WindowManager.LayoutParams(
             size.widthPx,
@@ -69,6 +93,18 @@ internal class CompanionWindow(
             alpha = 1.0f
         }
     }
+
+    /** The real window. It must not be moved directly, but with [params] and [update]. */
+    val view: View = FrameLayout(context).apply { addView(picture, params.width, params.height) }
+    private val real = WindowManager.LayoutParams().apply { copyFrom(params) }
+
+    private var shiftX = 0
+    private var shiftY = 0
+
+    val cut = SlidingCut()
+
+    /** Lets all touches through to the app below. Android wants the window to be slightly transparent for that. */
+    var isTouchable = true
 
     private var isAdded = false
 
@@ -87,7 +123,8 @@ internal class CompanionWindow(
     /** Gives the window to Android, still hidden. */
     fun add() {
         view.visibility = View.GONE
-        wm.addView(view, params)
+        fit()
+        wm.addView(view, real)
         isAdded = true
     }
 
@@ -105,8 +142,39 @@ internal class CompanionWindow(
         view.visibility = View.GONE
     }
 
-    /** Brings a new position or size from [params] to the screen. */
-    fun update() = wm.updateViewLayout(view, params)
+    /** Brings a new position or size from [params], a new [cut] and [isTouchable] to the screen. */
+    fun update() {
+        if (fit() && isAdded) wm.updateViewLayout(view, real)
+    }
+
+    /** Returns false if the real window is already as it should be. */
+    private fun fit(): Boolean {
+        val left = (cut.left * params.width).toInt()
+        val top = (cut.top * params.height).toInt()
+        val inside = picture.layoutParams
+        if (inside.width != params.width || inside.height != params.height) {
+            inside.width = params.width
+            inside.height = params.height
+            picture.layoutParams = inside
+        }
+        // only if it changes, because the older characters move the picture too
+        if (left != shiftX || top != shiftY) {
+            shiftX = left
+            shiftY = top
+            picture.translationX = -left.toFloat()
+            picture.translationY = -top.toFloat()
+        }
+        val old = WindowManager.LayoutParams().apply { copyFrom(real) }
+        real.x = params.x + left
+        real.y = params.y + top
+        real.width = ceil(cut.width * params.width).toInt()
+        real.height = ceil(cut.height * params.height).toInt()
+        // softly, a little with every picture
+        real.alpha = if (isTouchable) minOf(params.alpha, real.alpha + FADE_STEP) else maxOf(LET_THROUGH_OPACITY, real.alpha - FADE_STEP)
+        val through = WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+        real.flags = if (isTouchable) real.flags and through.inv() else real.flags or through
+        return old.copyFrom(real) != 0
+    }
 
     fun remove() {
         if (!isAdded) return

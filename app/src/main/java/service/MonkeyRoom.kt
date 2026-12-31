@@ -1,0 +1,106 @@
+package com.example.virtualcompanion.service
+
+/**
+ * How much of its window the monkey needs in each clip, a little room included. Measured in blue-monkey.glb by
+ * glb-workspace/scripts/b9_frames.py; clips that are not in the list need the whole window.
+ */
+object MonkeyRoom {
+    /** The headphones stand out so far beside the ears. */
+    private const val PHONES = 0.03f
+
+    private val ROOM = mapOf(
+        "Idle" to WindowCut(0.21f, 0.80f, 0.06f),
+        "Walk_R" to WindowCut(0.20f, 0.77f, 0.03f),
+        "Walk_L" to WindowCut(0.23f, 0.80f, 0.02f),
+        "Jump_R" to WindowCut(0.17f, 0.87f, 0.00f),
+        "Jump_L" to WindowCut(0.13f, 0.83f, 0.00f),
+        "Climb_Up_R" to WindowCut(0.19f, 0.86f, 0.00f),
+        "Climb_Up_L" to WindowCut(0.14f, 0.81f, 0.00f),
+        "Climb_Down_R" to WindowCut(0.19f, 0.86f, 0.00f),
+        "Climb_Down_L" to WindowCut(0.14f, 0.81f, 0.00f),
+        "Cling_R" to WindowCut(0.23f, 0.89f, 0.00f),
+        "Cling_L" to WindowCut(0.11f, 0.77f, 0.00f),
+        "Rest_R" to WindowCut(0.22f, 0.85f, 0.00f),
+        "Rest_L" to WindowCut(0.15f, 0.78f, 0.00f),
+        "Bonk_R" to WindowCut(0.13f, 0.86f, 0.04f),
+        "Bonk_L" to WindowCut(0.14f, 0.87f, 0.02f),
+        "Fall_R" to WindowCut(0.08f, 0.88f, 0.00f),
+        "Fall_L" to WindowCut(0.12f, 0.92f, 0.00f),
+        "Drop" to WindowCut(0.18f, 0.80f, 0.00f),
+        "Land_Soft" to WindowCut(0.08f, 0.92f, 0.03f),
+        "Held" to WindowCut(0.19f, 0.81f, 0.01f),
+        "Curious" to WindowCut(0.21f, 0.79f, 0.09f),
+        "Hope" to WindowCut(0.21f, 0.79f, 0.08f),
+        "Love" to WindowCut(0.16f, 0.84f, 0.04f),
+        "Dance" to WindowCut(0.17f, 0.83f, 0.04f),
+        "Bedtime_R" to WindowCut(0.10f, 0.94f, 0.05f),
+        "Bedtime_L" to WindowCut(0.06f, 0.90f, 0.05f),
+        "Asleep_R" to WindowCut(0.01f, 0.94f, 0.35f),
+        "Asleep_L" to WindowCut(0.06f, 0.99f, 0.35f),
+        "Wake_R" to WindowCut(0.10f, 0.94f, 0.00f),
+        "Wake_L" to WindowCut(0.06f, 0.90f, 0.00f),
+        "Stretch" to WindowCut(0.16f, 0.83f, 0.03f),
+        "Yawn" to WindowCut(0.18f, 0.82f, 0.05f),
+        "Scratch_Head" to WindowCut(0.22f, 0.85f, 0.05f),
+        "Scratch_Belly" to WindowCut(0.22f, 0.78f, 0.05f),
+        "Look_Around" to WindowCut(0.22f, 0.79f, 0.02f),
+        "Wave" to WindowCut(0.14f, 0.79f, 0.05f),
+        "Sit_Down" to WindowCut(0.13f, 0.87f, 0.04f),
+        "Sit" to WindowCut(0.20f, 0.79f, 0.20f),
+        "Doze" to WindowCut(0.21f, 0.80f, 0.18f),
+        "Tail_Play" to WindowCut(0.09f, 0.88f, 0.21f),
+        "Sit_Up" to WindowCut(0.20f, 0.80f, 0.00f),
+        "Phones_On" to WindowCut(0.08f, 0.93f, 0.00f),
+        "Music_Groove" to WindowCut(0.19f, 0.81f, 0.05f),
+        "Music_Step" to WindowCut(0.09f, 0.92f, 0.03f),
+        "Music_Disco" to WindowCut(0.09f, 0.91f, 0.04f),
+        "Music_Hop" to WindowCut(0.18f, 0.83f, 0.02f),
+        "Music_Twist" to WindowCut(0.16f, 0.84f, 0.05f),
+        "Music_Spin" to WindowCut(0.16f, 0.86f, 0.00f),
+        "Music_Wait" to WindowCut(0.27f, 0.82f, 0.10f),
+        "Phones_Off" to WindowCut(0.13f, 0.90f, 0.00f),
+        "Chill_Down" to WindowCut(0.10f, 0.94f, 0.04f),
+        "Chill" to WindowCut(0.12f, 0.94f, 0.36f),
+        "Chill_Peek" to WindowCut(0.12f, 0.94f, 0.36f),
+        "Chill_Wait" to WindowCut(0.11f, 0.94f, 0.37f),
+        "Chill_Off" to WindowCut(0.00f, 0.94f, 0.30f),
+        "Hello" to WindowCut(0.21f, 0.85f, 0.05f),
+        "Peek_L" to WindowCut(0.16f, 1.00f, 0.05f),
+        "Peek_Boo_R" to WindowCut(0.00f, 0.86f, 0.04f),
+        "Peek_Boo_L" to WindowCut(0.17f, 1.00f, 0.04f),
+        "Run_R" to WindowCut(0.16f, 0.85f, 0.01f),
+        "Run_L" to WindowCut(0.15f, 0.83f, 0.00f),
+        "Sleep_Eye_R" to WindowCut(0.00f, 0.94f, 0.35f),
+        "Sleep_Eye_L" to WindowCut(0.06f, 1.00f, 0.35f),
+        "Sleep_Turn_R" to WindowCut(0.00f, 0.94f, 0.34f),
+        "Sleep_Turn_L" to WindowCut(0.06f, 1.00f, 0.34f),
+        "Slip_R" to WindowCut(0.11f, 0.87f, 0.01f),
+        "Slip_L" to WindowCut(0.13f, 0.89f, 0.00f),
+        "Pet_Head" to WindowCut(0.18f, 0.82f, 0.08f),
+        "Tickle" to WindowCut(0.11f, 0.89f, 0.06f),
+        "Pet_Sit" to WindowCut(0.21f, 0.80f, 0.21f),
+        "Pet_Chill" to WindowCut(0.12f, 0.94f, 0.35f),
+        "Pet_End" to WindowCut(0.22f, 0.83f, 0.06f),
+        "Nose_Tap" to WindowCut(0.22f, 0.78f, 0.06f),
+        "Belly_Tap" to WindowCut(0.20f, 0.81f, 0.05f),
+        "Tail_Tap" to WindowCut(0.20f, 0.80f, 0.00f),
+        "Sulk" to WindowCut(0.26f, 0.79f, 0.08f),
+        "Sulk_Out" to WindowCut(0.21f, 0.80f, 0.05f),
+        "Pet_Cheek_R" to WindowCut(0.27f, 0.88f, 0.12f),
+        "Pet_Cheek_L" to WindowCut(0.12f, 0.73f, 0.08f),
+        "Pet_Cling_R" to WindowCut(0.22f, 0.88f, 0.02f),
+        "Pet_Cling_L" to WindowCut(0.12f, 0.77f, 0.01f),
+        "Pet_Sleep_R" to WindowCut(0.00f, 0.94f, 0.36f),
+        "Pet_Sleep_L" to WindowCut(0.06f, 1.00f, 0.36f),
+        "Ear_Tap_R" to WindowCut(0.17f, 0.78f, 0.06f),
+        "Ear_Tap_L" to WindowCut(0.22f, 0.84f, 0.06f),
+        "Foot_Tap_R" to WindowCut(0.17f, 0.78f, 0.04f),
+        "Foot_Tap_L" to WindowCut(0.22f, 0.83f, 0.03f)
+    )
+
+    fun of(clip: String, wearsPhones: Boolean): WindowCut {
+        val room = ROOM[clip] ?: return WindowCut.WHOLE
+        if (!wearsPhones) return room
+        return WindowCut((room.left - PHONES).coerceAtLeast(0f), (room.right + PHONES).coerceAtMost(1f), room.top)
+    }
+}

@@ -29,6 +29,9 @@ internal class CompanionTouch(
     private var initialTouchY = 0f
     private var isDragging = false
 
+    /** One finger has picked the character up, and it was not put down yet; maybe two fingers change its size now. */
+    private var isHeld = false
+
     /** So far the character still is behind the finger that picked it up after leaving its body. */
     private var lagX = 0f
     private var lagY = 0f
@@ -82,6 +85,18 @@ internal class CompanionTouch(
         true
     }
 
+    /** A size chosen on the settings page: the feet stay where they are. */
+    fun applySize() {
+        if (!size.load()) return
+        params.y -= size.heightPx - params.height
+        params.x -= (size.widthPx - params.width) / 2
+        params.width = size.widthPx
+        params.height = size.heightPx
+        keepOnScreen(params.x, params.y)
+        character.onResized()
+        window.update()
+    }
+
     /** The new size grows around the middle of the window and stays on the screen. */
     private fun resize() {
         val oldWidthPx = params.width
@@ -102,11 +117,12 @@ internal class CompanionTouch(
     }
 
     private fun onTouch(event: MotionEvent) {
-        scaleDetector.onTouchEvent(event)
-
-        if (event.pointerCount == 1 && !scaleDetector.isInProgress) {
-            gestureDetector.onTouchEvent(event)
-        }
+        // counted on the screen, because the window moves and changes its width under the finger
+        val onScreen = MotionEvent.obtain(event)
+        onScreen.offsetLocation(event.rawX - event.x, event.rawY - event.y)
+        scaleDetector.onTouchEvent(onScreen)
+        if (event.pointerCount == 1 && !scaleDetector.isInProgress) gestureDetector.onTouchEvent(onScreen)
+        onScreen.recycle()
 
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
@@ -116,7 +132,8 @@ internal class CompanionTouch(
                 initialTouchX = event.rawX
                 initialTouchY = event.rawY
                 isDragging = false
-                character.onTouchDown(event.x, event.y)
+                isHeld = false
+                character.onTouchDown(event.rawX - params.x, event.rawY - params.y)
             }
             MotionEvent.ACTION_POINTER_DOWN -> {
                 // two fingers change the size; without this the first one would still count as a long press
@@ -129,7 +146,7 @@ internal class CompanionTouch(
                 if (!character.isBusy && !scaleDetector.isInProgress && event.pointerCount == 1) {
                     val deltaX = event.rawX - initialTouchX
                     val deltaY = event.rawY - initialTouchY
-                    if (isDragging || !character.onRub(event.x, event.y, hypot(deltaX, deltaY))) {
+                    if (isDragging || !character.onRub(event.rawX - params.x, event.rawY - params.y, hypot(deltaX, deltaY))) {
                         drag(deltaX, deltaY, event.eventTime)
                     }
                 }
@@ -152,11 +169,12 @@ internal class CompanionTouch(
 
     /** The finger is gone, or the character disappears under it. */
     fun release() {
-        val wasDragging = isDragging
+        val wasHeld = isHeld
         isDragging = false
+        isHeld = false
         window.isTouched = false
         character.onTouchEnd()
-        if (wasDragging) character.onDragEnd()
+        if (wasHeld) character.onDragEnd()
     }
 
     private fun cancelTap(event: MotionEvent) {
@@ -169,6 +187,7 @@ internal class CompanionTouch(
     private fun drag(deltaX: Float, deltaY: Float, time: Long) {
         if (!isDragging && (abs(deltaX) > touchSlop || abs(deltaY) > touchSlop)) {
             isDragging = true
+            isHeld = true
             if (character.movesWhileTouched) {
                 // it may have walked on since the finger came down, and the finger may have rubbed it first: it catches up
                 initialX = params.x

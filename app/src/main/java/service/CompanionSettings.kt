@@ -6,6 +6,7 @@ import android.content.SharedPreferences
 import android.content.pm.ApplicationInfo
 import android.os.Build
 import android.os.Process
+import kotlin.math.abs
 
 /** Name of the file in which Android keeps the choices of the user. */
 internal const val PREFS_NAME = "virtual_companion_prefs"
@@ -21,6 +22,7 @@ class CompanionSettings(context: Context) {
         const val KEY_MUSIC = "companion_dances"
         const val KEY_GREETS = "companion_greets"
         const val KEY_LOCKED_AT = "locked_at"
+        const val KEY_SIZE_DP = "companion_size_dp"
         const val KEY_TEST_TIME = "test_time"
         const val KEY_TEST_AWAY = "test_away_min"
         const val KEY_TEST_RUN = "test_run"
@@ -47,6 +49,15 @@ class CompanionSettings(context: Context) {
     var greets: Boolean
         get() = prefs.getBoolean(KEY_GREETS, true)
         set(value) = prefs.edit().putBoolean(KEY_GREETS, value).apply()
+
+    /** Height of the companion in dp: one of [CompanionSizeChoice] or any other that was made by pinching. */
+    var sizeDp: Float
+        get() = prefs.getFloat(KEY_SIZE_DP, CompanionSizeChoice.NORMAL.dp)
+        set(value) = prefs.edit().putFloat(KEY_SIZE_DP, value).apply()
+
+    /** The choice that fits to [sizeDp], or null if it was made by pinching. */
+    val sizeChoice: CompanionSizeChoice?
+        get() = CompanionSizeChoice.entries.find { abs(it.dp - sizeDp) < 1f }
 
     /**
      * Since when the phone is locked, in milliseconds since 1970, or 0 while it is unlocked. Android may end the app while
@@ -75,6 +86,8 @@ class CompanionSettings(context: Context) {
         .apply()
 
     fun watchPlace(onChange: () -> Unit) = watch(KEY_PLACE, onChange)
+
+    fun watchSize(onChange: () -> Unit) = watch(KEY_SIZE_DP, onChange)
 
     fun watchTest(onChange: () -> Unit) = watch(KEY_TEST_RUN, onChange)
 

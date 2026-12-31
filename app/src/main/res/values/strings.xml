@@ -17,6 +17,11 @@
     <string name="overlay_text">Android asks you to allow \"Display over other apps\". Without it your companion cannot walk on the screen.</string>
     <string name="overlay_button">Open Android settings</string>
     <!-- Only while the app is being developed -->
+    <string name="size">Size</string>
+    <string name="size_hint">You can also pinch your companion with two fingers</string>
+    <string name="size_small">Small</string>
+    <string name="size_normal">Normal</string>
+    <string name="size_large">Large</string>
     <string name="test_title">For testing</string>
     <string name="test_time">Time of day</string>
     <string name="test_hint">Tap one and your companion acts at once. It stays chosen for every unlock until you tap Real</string>
