@@ -31,7 +31,11 @@ enum class MonkeySound(val file: String, val volume: Float) {
     LAUGH("laugh", 0.22f),
     HUFF("huff", 0.28f),
     POWER("power", 0.26f),
-    SIGH("sigh", 0.24f)
+    SIGH("sigh", 0.24f),
+    BOUNCE("bounce", 0.30f),
+    BLOW("blow", 0.20f),
+    BLIP("blip", 0.24f),
+    BURST("burst", 0.45f)
 }
 
 /**

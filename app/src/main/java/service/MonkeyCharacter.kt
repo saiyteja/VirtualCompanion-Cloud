@@ -28,6 +28,7 @@ internal class MonkeyCharacter(
 
     // one instance can watch for one thing only
     private val batterySettings = CompanionSettings(window.context)
+    private val toySettings = CompanionSettings(window.context)
     private var realBattery: BatteryReading? = null
     private var hiddenAtMs = 0L
     private var isShown = false
@@ -61,6 +62,8 @@ internal class MonkeyCharacter(
         settings.watchTest(::onTest)
         battery.isOn = settings.reactsToBattery
         batterySettings.watchBattery(onSwitch = { battery.isOn = settings.reactsToBattery }, onTest = ::onBatteryTest)
+        movement.brain.mayTakeToys = settings.takesToys
+        toySettings.watchToys(onSwitch = { movement.brain.mayTakeToys = settings.takesToys }, onTest = ::onToyTest)
         params.x = -params.width
         params.y = window.bounds().maxY
         companion.attach()
@@ -126,6 +129,11 @@ internal class MonkeyCharacter(
         }
     }
 
+    /** The user has tapped a toy in the test section: the monkey takes it at once. */
+    private fun onToyTest() {
+        if (isShown) settings.testToy?.let { companion.onToy(it) }
+    }
+
     override fun onHidden() {
         isShown = false
         batteryWatcher.stop()
@@ -140,6 +148,7 @@ internal class MonkeyCharacter(
     override fun stop() {
         settings.stopWatching()
         batterySettings.stopWatching()
+        toySettings.stopWatching()
         batteryWatcher.stop()
         menu.dismiss()
         companion.detach()
@@ -180,7 +189,7 @@ internal class MonkeyCharacter(
             MenuOption.LOVE -> movement.love()
             MenuOption.FEED -> companion.askForFood()
             MenuOption.SLEEP -> movement.sleep()
-            MenuOption.PLAY -> movement.play()
+            MenuOption.PLAY -> companion.askForToy()
             MenuOption.EXPRESSIONS -> showNextFace()
             MenuOption.IDLE -> movement.stay()
             else -> Unit

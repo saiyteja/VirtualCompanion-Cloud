@@ -13,13 +13,14 @@ import kotlin.random.Random
  * ([music]) it wears headphones and takes turns between a dance and a rest on its back. After an unlock it greets the
  * user ([onSeenAgain]), and at night it sleeps with cap and blanket. It enjoys being petted ([pet]), answers a tap on each
  * part of its body differently ([answerTap]), and after too many taps it turns away for a while ([sulk]). It also answers
- * to the battery of the phone ([react]), but never becomes slower with it.
+ * to the battery of the phone ([react]), but never becomes slower with it. With a toy ([playWith]) it waits for orders of
+ * [MonkeyPlay], which knows where the toy is.
  *
  * Each stage names one clip of blue-monkey.glb. The clips stand still inside the window; this class moves the window.
  * [step] is called once per drawn picture, and [clipTime] is the only clock, so clip and window always belong together.
  * All speeds are in monkey heights, so the feet and hands stay put at every size. The numbers come from
  * glb-workspace/scripts/b2_clips.py (PATHS), b3_paths.py, b4_clips.py, b5_clips.py, b6_clips.py, b7_clips.py,
- * b8_clips.py and b10_clips.py and must change together with the clips.
+ * b8_clips.py, b10_clips.py and b11_clips.py and must change together with the clips.
  */
 class MonkeyMovementController(
     config: MovementConfig = MovementConfig(),
@@ -119,7 +120,16 @@ class MonkeyMovementController(
         CHARGE_IN("Charge_In", false, false, 0.25f, 2.72f),
         CHARGE_TOY("Charge_Toy", false, false, 0.35f, 5.32f),
         BATTERY_LOW("Battery_Low", false, false, 0.35f, 5.52f),
-        SALUTE("Salute", false, false, 0.25f, 1.72f)
+        SALUTE("Salute", false, false, 0.25f, 1.72f),
+        READY("Ready", false, true, 0.25f),
+        KICK("Kick", true, false, 0.14f, 1.23f),
+        BALL_PICK("Ball_Pick", false, false, 0.18f, 1.88f),
+        BALL_CARRY("Ball_Carry", true, true, 0.25f),
+        BALL_THROW("Ball_Throw", true, false, 0.15f, 1.28f),
+        HEADER("Header", false, false, 0.14f, 1.18f),
+        BALLOON_BLOW("Balloon_Blow", false, false, 0.30f, 3.98f),
+        BUBBLE_BLOW("Bubble_Blow", false, false, 0.30f, 4.43f),
+        STARTLE("Startle", false, false, 0.06f, 2.73f)
     }
 
     companion object {
@@ -262,7 +272,15 @@ class MonkeyMovementController(
                 2.74f to MonkeySound.YUM
             ),
             Stage.BATTERY_LOW to listOf(1.62f to MonkeySound.SIGH, 2.32f to MonkeySound.POP),
-            Stage.SALUTE to listOf(0.34f to MonkeySound.HELLO)
+            Stage.SALUTE to listOf(0.34f to MonkeySound.HELLO),
+            Stage.BALL_PICK to listOf(1.05f to MonkeySound.YUM),
+            Stage.BALL_THROW to listOf(0.40f to MonkeySound.WHOOSH),
+            Stage.HEADER to listOf(0.28f to MonkeySound.JUMP, 0.68f to MonkeySound.STEP),
+            Stage.BALLOON_BLOW to listOf(
+                0.62f to MonkeySound.BLOW, 1.30f to MonkeySound.BLOW, 1.98f to MonkeySound.BLOW, 3.20f to MonkeySound.HELLO
+            ),
+            Stage.BUBBLE_BLOW to listOf(1.10f to MonkeySound.BLOW, 2.10f to MonkeySound.BLOW, 3.10f to MonkeySound.BLOW),
+            Stage.STARTLE to listOf(0.10f to MonkeySound.JUMP, 1.12f to MonkeySound.LAUGH)
         )
 
         /** How much faster than usual it makes room for the keyboard. */
@@ -316,6 +334,14 @@ class MonkeyMovementController(
             Stage.LOOK_AROUND, Stage.SIT, Stage.TAIL_PLAY, Stage.DOZE, Stage.CHARGE_TOY
         )
 
+        /** With these it begins to play. */
+        private val PLAY_STARTS = setOf(Stage.READY, Stage.BALLOON_BLOW, Stage.BUBBLE_BLOW)
+        private val PLAYING = PLAY_STARTS +
+                setOf(Stage.KICK, Stage.BALL_PICK, Stage.BALL_CARRY, Stage.BALL_THROW, Stage.HEADER, Stage.STARTLE)
+
+        /** A toy nearer than this is not worth running, in monkey heights. */
+        private const val RUN_AFTER = 0.55f
+
         private val CLIMBING = setOf(Stage.CLIMB_UP, Stage.CLIMB_DOWN, Stage.REST)
 
         /** With a nearly empty battery its eyelids hang here; whatever is fun or needs big eyes keeps the usual look. */
@@ -328,10 +354,11 @@ class MonkeyMovementController(
         /** It stands on the floor and has its whole body free to answer a tap. */
         private val UPRIGHT = TAPPED + CUDDLED + POWERED + setOf(
             Stage.IDLE, Stage.WALK, Stage.CURIOUS, Stage.HOPE, Stage.LOVE, Stage.STRETCH, Stage.YAWN, Stage.SCRATCH_HEAD,
-            Stage.SCRATCH_BELLY, Stage.LOOK_AROUND, Stage.WAVE, Stage.HELLO, Stage.HELLO_HOP, Stage.PET_END
+            Stage.SCRATCH_BELLY, Stage.LOOK_AROUND, Stage.WAVE, Stage.HELLO, Stage.HELLO_HOP, Stage.PET_END, Stage.READY
         )
         private val CALM = DANCING + UPRIGHT + setOf(
             Stage.MUSIC_WAIT, Stage.CHILL, Stage.CHILL_PEEK, Stage.CHILL_WAIT,
+            Stage.BALLOON_BLOW, Stage.BUBBLE_BLOW, Stage.BALL_PICK, Stage.BALL_CARRY,
             Stage.RUN, Stage.JOY, Stage.SIT, Stage.TAIL_PLAY, Stage.DOZE, Stage.PET_SIT, Stage.PET_CHILL
         ) + ON_WALL
         private val IN_THE_AIR = setOf(Stage.FALL, Stage.DROP, Stage.HELD, Stage.BONK, Stage.SLIP, Stage.JUMP) + ON_WALL
@@ -417,6 +444,15 @@ class MonkeyMovementController(
     /** True from the choice of a food until the monkey starts to jump for it. */
     val willEat: Boolean
         get() = plan.contains(Stage.EAT)
+
+    /** The toy it plays with at the moment. It ends by itself as soon as the monkey does anything else. */
+    var toy: MonkeyToy? = null
+        private set
+
+    /** True if it has taken out the toy by itself. */
+    var playsAlone: Boolean = false
+        private set
+    private var wantedToy: MonkeyToy? = null
 
     private val plan = ArrayDeque<Stage>()
 
@@ -536,6 +572,17 @@ class MonkeyMovementController(
         perform(Stage.DANCE, Stage.FLIP, Stage.CARTWHEEL, Stage.HANDSTAND, Stage.CHEER)
     }
 
+    /** Plays with this toy as soon as it stands on the floor; from then on [MonkeyPlay] tells it what to do. */
+    fun playWith(toy: MonkeyToy) {
+        brain.onPlayed()
+        // the same toy once more starts from the beginning
+        this.toy = null
+        perform(toy.start)
+        playsAlone = false
+        wantedToy = toy
+        if (stage == toy.start) this.toy = toy
+    }
+
     fun love() {
         brain.onLoved()
         perform(Stage.LOVE)
@@ -589,6 +636,46 @@ class MonkeyMovementController(
             in BEDS -> if (clipTime < STANDS_SEC) enter(Stage.IDLE) else wakesSoon = true
             else -> plan.removeAll(BEDS)
         }
+    }
+
+    // ------------------------------------------------------------ orders while it plays
+
+    /** It can take the next order at once. */
+    val awaitsOrder: Boolean
+        get() = toy != null && (stage == Stage.READY || ((stage == Stage.RUN || stage == Stage.WALK) && !walkTo.isNaN()))
+
+    /** Runs or walks to this place of the window, also if it is already on its way to another one. */
+    fun playRunTo(x: Float, keepsPace: Boolean = false) {
+        val way = x - baseX
+        val dir = if (way < 0f) -1 else 1
+        val next = if (keepsPace && stage == Stage.WALK) Stage.WALK else if (stage == Stage.RUN || abs(way) > RUN_AFTER * monkeyPx) Stage.RUN else Stage.WALK
+        walkTo = x
+        if (stage == next && side == dir) return
+        side = dir
+        enter(next)
+        walkTo = x
+    }
+
+    fun playCarryTo(x: Float) {
+        side = if (x < baseX) -1 else 1
+        walkTo = x
+        enter(Stage.BALL_CARRY)
+    }
+
+    /** One of the moves with a toy; [side] says to where, if it has a side. */
+    fun playMove(move: Stage, side: Int = this.side) {
+        this.side = side
+        walkTo = Float.NaN
+        enter(move)
+    }
+
+    /** The toy is gone. What it does at the moment is finished, and then everyday life goes on with [last]. */
+    fun endPlay(last: Stage? = null) {
+        if (toy == null) return
+        toy = null
+        wantedToy = null
+        if (last != null) plan.add(last)
+        if (stage in PLAY_STARTS || stage == Stage.RUN || stage == Stage.WALK || stage == Stage.BALL_CARRY) next()
     }
 
     // ------------------------------------------------------------ the battery of the phone
@@ -703,6 +790,7 @@ class MonkeyMovementController(
     private fun perform(vararg stages: Stage) {
         isQuiet = false
         plan.clear()
+        wantedToy = null
         plan.addAll(stages)
         stays = false
         waitsSeated = false
@@ -927,7 +1015,7 @@ class MonkeyMovementController(
                 enter(if (isTucked) Stage.NIGHT_RISE else Stage.WAKE)
                 if (stage == Stage.NIGHT_RISE) plan.add(Stage.WAVE)
             }
-            Stage.WALK, Stage.RUN -> {
+            Stage.WALK, Stage.RUN, Stage.BALL_CARRY -> {
                 val runs = stage == Stage.RUN
                 baseY = floor
                 baseX += side * (if (runs) RUN_SPEED else WALK_SPEED) * m * dt
@@ -1001,6 +1089,7 @@ class MonkeyMovementController(
             Stage.FLIP -> travelY = MonkeyPaths.FLIP.z(clipTime)
             Stage.CARTWHEEL -> travelX = MonkeyPaths.CARTWHEEL.x(clipTime)
             Stage.HANDSTAND -> travelX = MonkeyPaths.HANDSTAND.x(clipTime)
+            Stage.HEADER -> travelY = MonkeyToyPaths.HEADER.z(clipTime)
             Stage.HELD, Stage.CLING, Stage.CURIOUS, Stage.HOPE, Stage.LAND, Stage.LAND_SOFT, Stage.LOVE,
             Stage.DANCE, Stage.BEDTIME, Stage.WAKE, Stage.STRETCH, Stage.YAWN, Stage.SCRATCH_HEAD,
             Stage.SCRATCH_BELLY, Stage.LOOK_AROUND, Stage.WAVE, Stage.SIT_DOWN, Stage.TAIL_PLAY, Stage.SIT_UP,
@@ -1011,7 +1100,8 @@ class MonkeyMovementController(
             Stage.NIGHT_DOWN, Stage.SLEEP_EYE, Stage.SLEEP_TURN, Stage.NIGHT_RISE, Stage.PET_HEAD, Stage.PET_CHEEK,
             Stage.TICKLE, Stage.PET_SIT, Stage.PET_CHILL, Stage.PET_CLING, Stage.PET_SLEEP, Stage.PET_END, Stage.NOSE_TAP,
             Stage.EAR_TAP, Stage.BELLY_TAP, Stage.FOOT_TAP, Stage.TAIL_TAP, Stage.SULK_IN, Stage.SULK_OUT,
-            Stage.CHARGE_IN, Stage.CHARGE_TOY, Stage.BATTERY_LOW, Stage.SALUTE -> Unit
+            Stage.CHARGE_IN, Stage.CHARGE_TOY, Stage.BATTERY_LOW, Stage.SALUTE, Stage.READY, Stage.KICK, Stage.BALL_PICK,
+            Stage.BALL_THROW, Stage.BALLOON_BLOW, Stage.BUBBLE_BLOW, Stage.STARTLE -> Unit
         }
 
         if (stage == Stage.HELD) return
@@ -1084,6 +1174,11 @@ class MonkeyMovementController(
             MonkeyAct.LOOK_AROUND -> enter(Stage.LOOK_AROUND)
             MonkeyAct.WAVE -> enter(Stage.WAVE)
             MonkeyAct.CHARGE -> enter(Stage.CHARGE_TOY)
+            MonkeyAct.TOY -> {
+                wantedToy = MonkeyToy.entries.random(random)
+                playsAlone = true
+                enter(wantedToy!!.start)
+            }
             MonkeyAct.FLIP -> doNow(Stage.FLIP)
             MonkeyAct.CARTWHEEL -> doNow(Stage.CARTWHEEL)
             MonkeyAct.DANCE -> doNow(Stage.DANCE)
@@ -1112,6 +1207,8 @@ class MonkeyMovementController(
 
     /** The keyboard has just opened: only a meal that has begun is finished first. */
     private fun leaveTheFloor() {
+        toy = null
+        wantedToy = null
         if (!willEat) plan.clear()
         restAtY = Float.NaN
         slipAtY = Float.NaN
@@ -1266,7 +1363,7 @@ class MonkeyMovementController(
             plan.removeFirst()
             return enter(s)
         }
-        enter(Stage.IDLE)
+        enter(if (toy != null) Stage.READY else Stage.IDLE)
     }
 
     /** No climb is like the one before: how it ends, how high it comes and whether it rests on the way are left to chance. */
@@ -1300,6 +1397,8 @@ class MonkeyMovementController(
         clipTime = 0f
         waitsSeated = false
         looksUpNext = null
+        if (next in PLAY_STARTS) toy = toy ?: wantedToy
+        else if (next !in PLAYING && next !in TAPPED && next != Stage.RUN && next != Stage.WALK) toy = null
         eyeAtSec = Float.NaN
         wakesAtSec = Float.NaN
         if (next == Stage.NIGHT_DOWN) isTucked = true
@@ -1311,7 +1410,7 @@ class MonkeyMovementController(
         else {
             val m = monkeyPx
             val vx = when (next) {
-                Stage.WALK -> side * WALK_SPEED * m
+                Stage.WALK, Stage.BALL_CARRY -> side * WALK_SPEED * m
                 Stage.RUN -> side * RUN_SPEED * m
                 else -> 0f
             }

@@ -8,7 +8,7 @@ import android.view.WindowManager
 import com.example.virtualcompanion.renderer.FilamentRenderer
 
 /**
- * Brings the parts of the blue monkey together: movement, clips, sounds, touch, bubble, flying food and sky. All of it advances
+ * Brings the parts of the blue monkey together: movement, clips, sounds, touch, bubble, flying food, toys and sky. All of it advances
  * in [onFrame], which the renderer calls once for every picture it draws, so window, body and effects share one clock.
  */
 internal class MonkeyCompanion(
@@ -30,6 +30,7 @@ internal class MonkeyCompanion(
 
         /** Part of blue-monkey.glb that carries the headphones; no clip changes it. */
         private const val PHONES = "phones_on"
+        private const val BALL = "ball"
 
         /** The parts for the night, and the tuft of hair that has no room under the cap. */
         private const val CAP = "cap_on"
@@ -59,6 +60,10 @@ internal class MonkeyCompanion(
         private const val LEAN_ROLL = 11f
         private const val LEAN_PITCH = 9f
         private const val LEAN_RATE = 7f
+
+        /** The same toward a toy. */
+        private const val LOOK_ROLL = 10f
+        private const val LOOK_PITCH = 15f
         private const val EDGE_SLACK = 0.02f
 
         /** After it has appeared the user first sees where it is, then it answers to the battery. */
@@ -85,8 +90,8 @@ internal class MonkeyCompanion(
             name.startsWith("star") || name.startsWith("dust") || name.startsWith("line") ||
                     name.startsWith("phones") || name.startsWith("spark") || name.startsWith("bite") || name.startsWith("crumb") ||
                     MonkeyFood.entries.any { name.startsWith(it.file) } -> 0f
-            // if it is disturbed, the small battery shrinks away
-            name == "cell" || name.startsWith("bar_") || name == "bolt" -> 0.5f
+            // if it is disturbed, what it holds shrinks away
+            name == BALL || name == "balloon" || name == "wand" || name == "cell" || name.startsWith("bar_") || name == "bolt" -> 0.5f
             else -> 1f
         }
     }
@@ -99,15 +104,19 @@ internal class MonkeyCompanion(
     private val pictures: Map<MonkeyFood, Bitmap> = MonkeyFood.entries.associateWith { food ->
         context.assets.open("monkey_food/${food.file}.webp").use { BitmapFactory.decodeStream(it) }
     }
+    private val play = MonkeyPlay(monkey, playSound = sounds::play)
+    private val toys = MonkeyToyWindows(context, windowManager, { toyPicture("${it.file}_fly") }, play)
+    private val toyPictures = mutableMapOf<String, Bitmap>()
+    private var showsBall = true
     private val sky = MonkeySky(context, windowManager)
     private val flight = MonkeyFoodFlight(context, windowManager)
-    private val bubble = MonkeyBubble(context, windowManager, { pictures.getValue(it) }, sounds::play, this)
+    private val bubble = MonkeyBubble(context, windowManager, { pictures.getValue(it) }, { toyPicture(it?.file ?: "tricks") }, sounds::play, this)
 
     private var place = screen()
     private var screenAge = 0f
     private var shownStage = -1
     private var stageTime = 0f
-    private var wantsFoodList = false
+    private var wantedList: MonkeyBubble.Kind? = null
     private var dismissedAt = 0L
     private var showsPhones: Boolean? = null
     private var nightSize = -1f
@@ -139,7 +148,9 @@ internal class MonkeyCompanion(
 
     /** While the monkey is hidden [onFrame] is not called, so everything waits where it was. */
     fun onHidden() {
-        wantsFoodList = false
+        wantedList = null
+        play.clear()
+        toys.clear()
         trickIn = Float.NaN
         fingers.stop()
         if (monkey.isPetted) monkey.endPet()
@@ -164,6 +175,7 @@ internal class MonkeyCompanion(
         renderer.onFrame = null
         bubble.remove()
         flight.remove()
+        toys.clear()
         sky.detach()
     }
 
@@ -175,10 +187,11 @@ internal class MonkeyCompanion(
         monkey.music.isPlaying = isMusicPlaying()
         monkey.windowHeightPx = params.height.toFloat()
         if (isMenuOpen() && !monkey.isWaiting && !monkey.isAsleep) monkey.waitForUser()
-        if (wantsFoodList && monkey.isCalm) openFoodList()
+        wantedList?.let { if (monkey.isCalm) openList(it) }
         touch(dt)
         followBattery(dt)
         monkey.step(dt, place.bounds)
+        playWithToys(dt)
 
         val started = shownStage != monkey.stageCount
         if (started) {
@@ -223,6 +236,26 @@ internal class MonkeyCompanion(
         sky.step(dt)
     }
 
+    /** The toy goes at once when the user wants something else. */
+    private fun playWithToys(dt: Float) {
+        if (play.isPlaying && (isMenuOpen() || bubble.isOpen || wantedList != null)) play.stop()
+        val h = params.height
+        val spot = MonkeyToyPaths.KICK
+        play.step(
+            dt, ToyRoom(0f, place.topInset.toFloat(), place.width.toFloat(), place.bounds.maxY + h * (spot.y + spot.radius), monkeyPx),
+            place.bounds, params.width.toFloat()
+        )
+        toys.show(play.things, monkeyPx)
+        if (showsBall != play.showsBallInHands) {
+            showsBall = play.showsBallInHands
+            renderer.setNodeVisible(BALL, showsBall)
+        }
+    }
+
+    private fun toyPicture(file: String) = toyPictures.getOrPut(file) {
+        context.assets.open("monkey_toys/$file.webp").use { BitmapFactory.decodeStream(it) }
+    }
+
     /** Lets the monkey answer to the cable and to a full or empty battery, but never while the user is doing something with it. */
     private fun followBattery(dt: Float) {
         battery.step(dt)
@@ -231,7 +264,7 @@ internal class MonkeyCompanion(
         monkey.brain.isCharging = battery.isCharging
         monkey.brain.isBatteryLow = battery.isTired
         val event = battery.event
-        val userIsBusy = window.isTouched || fingers.isPetting || isMenuOpen() || bubble.isOpen || wantsFoodList || !trickIn.isNaN()
+        val userIsBusy = window.isTouched || fingers.isPetting || isMenuOpen() || bubble.isOpen || wantedList != null || !trickIn.isNaN()
         if (event != null && shownSec > BATTERY_AFTER_SEC && !userIsBusy && monkey.react(event) != BatteryAnswer.LATER) {
             battery.onTold(event)
             if (event.isCable) sky.badge(battery.percent, isCharging = battery.isPlugged)
@@ -286,6 +319,7 @@ internal class MonkeyCompanion(
         val now = screen()
         if (now.width != place.width || now.height != place.height) {
             bubble.remove()
+            play.clear()
             sky.resize(now.width, now.height)
         }
         place = now
@@ -392,7 +426,7 @@ internal class MonkeyCompanion(
             monkey.pet(spot, dt)
             if (heartIsDue && monkey.isPetted) heart(params.x + params.width * 0.5f, params.height)
         } else if (monkey.isPetted) monkey.endPet()
-        leanToFinger(dt)
+        leanHead(dt)
         trickIn -= dt
         if (trickIn <= 0f) {
             trickIn = Float.NaN
@@ -400,14 +434,21 @@ internal class MonkeyCompanion(
         }
     }
 
-    /** The clips of petting move the head by themselves; on top of that it follows the finger. */
-    private fun leanToFinger(dt: Float) {
+    /** The clips of petting move the head by themselves; on top of that it follows the finger. With a toy it follows the toy. */
+    private fun leanHead(dt: Float) {
         var roll = 0f
         var pitch = 0f
         val nose = if (fingers.isPetting && fingers.isDown && monkey.isPetted) renderer.placeOf("nose") else null
         if (nose != null) {
             roll = ((fingerX - nose[0] * params.width / monkeyPx) / 0.2f).coerceIn(-1f, 1f) * LEAN_ROLL
             pitch = ((nose[1] * params.height / monkeyPx - fingerY) / 0.25f).coerceIn(-0.5f, 1f) * LEAN_PITCH
+        }
+        val toy = play.watched
+        if (nose == null && toy != null) {
+            val awayX = (toy.x - params.x - params.width * 0.5f) / monkeyPx
+            val above = (params.y + params.height * HEAD_Y - toy.y) / monkeyPx
+            roll = (awayX / 0.6f).coerceIn(-1f, 1f) * LOOK_ROLL
+            pitch = (above / 1.2f).coerceIn(-1f, 1f) * LOOK_PITCH
         }
         val k = 1f - kotlin.math.exp(-LEAN_RATE * dt)
         leanRoll += (roll - leanRoll) * k
@@ -460,7 +501,7 @@ internal class MonkeyCompanion(
 
     fun onDragStart() {
         fingers.stop()
-        wantsFoodList = false
+        wantedList = null
         trickIn = Float.NaN
         bubble.remove()
         flight.remove()
@@ -475,6 +516,7 @@ internal class MonkeyCompanion(
 
     fun onResized() {
         fingers.stop()
+        play.stop()
         bubble.remove()
         refreshScreen()
         monkey.windowHeightPx = params.height.toFloat()
@@ -482,13 +524,18 @@ internal class MonkeyCompanion(
     }
 
     /** Opens the list of foods as soon as the monkey has time for it. */
-    fun askForFood() {
+    fun askForFood() = askFor(MonkeyBubble.Kind.FOODS)
+
+    /** The same with the toys and tricks. */
+    fun askForToy() = askFor(MonkeyBubble.Kind.TOYS)
+
+    private fun askFor(list: MonkeyBubble.Kind) {
         if (monkey.isAsleep) monkey.wakeUp()
-        wantsFoodList = true
+        wantedList = list
     }
 
-    private fun openFoodList() {
-        wantsFoodList = false
+    private fun openList(list: MonkeyBubble.Kind) {
+        wantedList = null
         if (!monkey.waitForUser(hoping = true)) return
         refreshScreen()
         val h = params.height
@@ -496,7 +543,7 @@ internal class MonkeyCompanion(
         bubble.open(
             params.x + params.width / 2f, params.y + h * crown,
             params.y + h * 0.97f,
-            place.width, place.topInset, foodsAtOnce = true
+            place.width, place.topInset, list
         )
     }
 
@@ -513,6 +560,8 @@ internal class MonkeyCompanion(
     }
 
     override fun onSleep() = monkey.sleep()
+
+    override fun onToy(toy: MonkeyToy?) = if (toy == null) monkey.play() else monkey.playWith(toy)
 
     override fun onDismissed() {
         dismissedAt = android.os.SystemClock.uptimeMillis()

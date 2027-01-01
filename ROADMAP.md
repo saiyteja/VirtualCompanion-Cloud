@@ -11,6 +11,8 @@ Every milestone is listed first and starts only after approval. The app is relea
 6. Touch: petting, head, cheeks, belly, tail, being disturbed
 7. Charging and battery reactions: charger in and out (only then the battery with its percentage is shown), full, 20 %
    and 10 %, a small toy battery now and then while charging. It looks tired at 10 % but never becomes slower
+8. Toys: ball, balloon and soap bubbles, chosen under Play or taken out by itself now and then, never at night. Only the
+   toy can be touched, and it goes after about 30 seconds without the user
 
 ## Fixed after trying it on the real phone
 - After pinching to a new size in the air the monkey drops to the floor
@@ -20,7 +22,6 @@ Every milestone is listed first and starts only after approval. The app is relea
   a rectangle: small corners below the ears still belong to the monkey
 
 ## Next (order can change)
-- Toys
 - More mouth shapes
 - Optional phone events, such as headphones connected or the phone shaken
 

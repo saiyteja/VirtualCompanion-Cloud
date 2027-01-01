@@ -174,7 +174,8 @@ class MonkeyKeyboardTest {
                 if (cut.width != width) resized++
                 assertTrue("right", cut.left + cut.width >= needed.right - 0.0011f)
                 assertTrue("bottom", cut.top + cut.height >= 1f - 0.0011f)
-                if (t > 0.6f) assertTrue("left and top", cut.left <= needed.left + 1e-4f && cut.top <= needed.top + 1e-4f)
+                // from the lowest clip to the highest it takes 0.62 s
+                if (t > 0.65f) assertTrue("left and top", cut.left <= needed.left + 1e-4f && cut.top <= needed.top + 1e-4f)
             }
             assertTrue("resized $resized times", resized <= 2)
             assertTrue("$cut", needed.left - cut.left < 0.05f && needed.top - cut.top < 0.05f)
