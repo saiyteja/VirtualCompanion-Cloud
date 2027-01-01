@@ -8,7 +8,7 @@ def see(p): p = np.asarray(p) @ G.C.T * G.SC; d = (p - eye) @ fw; return .5 + (p
 C = N.make(['Ball_Pick', 'Ball_Throw_R', 'Header', 'Balloon_Blow', 'Bubble_Blow', 'Kick_R']); at = lambda n, t: min(C[n]['frames'], key=lambda q: abs(q['t'] - t)); rows = []
 def put(doc, name, p, r=0.):
     x, y, k = see(p); rows.append(f'    /** {doc} */\n    val {name} = Spot({x:.4f}f, {y:.4f}f, {r * k:.4f}f)\n')
-put('The ball in front of its feet when it starts to bend down.', 'PICK', at('Ball_Pick', 0)['fx']['ball'][0], P.BALL_R); put('The ball when it leaves the hands.', 'THROW', at('Ball_Throw_R', N.THROW)['fx']['ball'][0], P.BALL_R)
+put('The ball in front of its feet when it appears in the clip.', 'PICK', at('Ball_Pick', N.TAKE + .01)['fx']['ball'][0], P.BALL_R); put('The ball when it leaves the hands.', 'THROW', at('Ball_Throw_R', N.THROW)['fx']['ball'][0], P.BALL_R)
 put('The ball beside its foot when it kicks.', 'KICK', N.KICK_AT, P.BALL_R); q = at('Balloon_Blow', N.RELEASE); put('The balloon when it lets go.', 'BALLOON', q['fx']['balloon'][0], P.BALLOON_R)
 q = at('Header', N.HEAD); put('The crown when something hits it.', 'CROWN', q['H'][M.IX['hair']] + A(0, -.03, .035)); q = at('Bubble_Blow', N.BLOWS[0]); c, R, _ = q['fx']['wand']; put('The ring of the wand.', 'RING', c + R @ P.RING, P.RING_R)
 p = C['Header']['path']; t = np.array(C['Header']['times']); u = np.arange(0, t[-1] + 1 / 30 - 1e-6, 1 / 30); Z = np.interp(u, t, p[:, 1]); v = [f'{x:.4f}f' for x in Z]; path = '\n'.join('            ' + ', '.join(v[i:i + 10]) + ',' for i in range(0, len(v), 10))
@@ -24,6 +24,7 @@ object MonkeyToyPaths {{
     class Spot(val x: Float, val y: Float, val radius: Float)
 
     /** Seconds after the start of the clip. */
+    const val PICK_SEC = {N.TAKE:.2f}f
     const val KICK_SEC = {N.KICK:.2f}f
     const val THROW_SEC = {N.THROW:.2f}f
     const val HEADER_SEC = {N.HEAD:.2f}f

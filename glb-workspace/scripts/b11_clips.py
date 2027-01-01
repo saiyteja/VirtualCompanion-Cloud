@@ -1,7 +1,7 @@
 """Blue monkey, stage B11: playing with toys (milestone 8 of the app). "_R" clips play to the right.
   Ready         bounces on its knees and waits for the toy
   Kick          kicks a ball that lies beside its foot            KICK = contact
-  Ball_Pick     bends down, picks the ball up, shows it           the ball lies in front of its feet at the start
+  Ball_Pick     bends down, picks the ball up, shows it           TAKE = from here on the ball is part of the clip
   Ball_Carry    walks with the ball in its arms (as fast as Walk)
   Ball_Throw    throws it up to the side                          THROW = it leaves the hands
   Header        jumps and heads something that comes from above   HEAD = contact; the window travels
@@ -22,7 +22,7 @@ from b8_clips import faced, loop
 from b10_clips import bump, BACK
 IX, SG = M.IX, V.SG; _b10 = N6.make; EYE3 = np.eye(3)
 for n in P11.PIECES: K.FX[n] = A(0, 0, 0)
-BR = P11.BALL_R; KICK, THROW, HEAD, RELEASE = .42, .46, .47, 3.16; BLOWS = (1.20, 1.45, 2.20, 2.45, 3.20, 3.45)
+BR = P11.BALL_R; KICK, TAKE, THROW, HEAD, RELEASE = .42, .30, .46, .47, 3.16; BLOWS = (1.20, 1.45, 2.20, 2.45, 3.20, 3.45)
 KICK_AT = A(.345, -.05, BR); PICK_AT = A(0, -.215, BR + .028); HOP = .165
 hands_off = lambda p, t, a=8, out=20, bend=26: [V.swingarm(p, i, a, out, bend) for i in (0, 1)]
 def hold(p, c, r=BR, w=1., high=0.):
@@ -58,7 +58,7 @@ def ball_pick():
         d = win(t, .06, .40, .56, .92); show = win(t, 1.02, 1.20, 1.50, 1.74); p = B((0, .035 * d, STAND - .128 * d - .008 * bump(t, 1.0, .07) + .010 * show), (0, 1 + 27 * d, 0), (0, -2 + 30 * d - 9 * show, 0)); p['head'][:] = (0, -16 * d - 5 * show + 7 * win(t, 0, .12, .25, .45), 7 * osc(t, 1.5) * show); feet(p, side=.085 + .020 * d); relaxed(p, t); g = float(smooth(.12, .46, t)); p['reach'][:] = 1.45; q = like(p); q['reach'][:] = 1.45; q['shrug'][:] = .03 * d + .012; hold(q, picked(t)); take(p, q, w=g)
         for i in (0, 1): p['hand'][i][0] += SG[i] * .055 * math.sin(PI * g)
         p['curl'][:] = .15 + .15 * g; squash(p, .035 * d - .035 * bump(t, .92, .08)); return p
-    fx = lambda t, q: {**ground(q, 0.), 'ball': (picked(t), Rx(rad(-14 * float(smooth(.56, 1.0, t)))), 1.)}
+    fx = lambda t, q: {**ground(q, 0.), **({'ball': (picked(t), Rx(rad(-14 * float(smooth(.56, 1.0, t)))), 1.)} if t >= TAKE - .001 else {})}
     return once(T, pose, faced([(-1, look(mouth='S', brow=1.0, wide=1.05)), (.15, look(mouth='S', brow=.8)), (.92, look('H', mouth='O', mo=1.0, brow=1.2)), (1.62, look(mouth='S', brow=.8))], (.52,)), tail([(0, 'stand'), (1.0, 'party'), (T, 'stand')], 1.8, 8, 16), fx=fx)
 
 def carried(q, dz=0.):

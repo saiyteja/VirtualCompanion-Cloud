@@ -10,13 +10,14 @@ object MonkeyToyPaths {
     class Spot(val x: Float, val y: Float, val radius: Float)
 
     /** Seconds after the start of the clip. */
+    const val PICK_SEC = 0.30f
     const val KICK_SEC = 0.42f
     const val THROW_SEC = 0.46f
     const val HEADER_SEC = 0.47f
     const val BALLOON_SEC = 3.16f
     val BUBBLES_SEC = floatArrayOf(1.20f, 1.45f, 2.20f, 2.45f, 3.20f, 3.45f)
 
-    /** The ball in front of its feet when it starts to bend down. */
+    /** The ball in front of its feet when it appears in the clip. */
     val PICK = Spot(0.5000f, 0.8590f, 0.1063f)
 
     /** The ball when it leaves the hands. */

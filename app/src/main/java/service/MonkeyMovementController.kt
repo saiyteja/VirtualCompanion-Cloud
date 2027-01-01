@@ -795,7 +795,8 @@ class MonkeyMovementController(
         stays = false
         waitsSeated = false
         if (stages.first() !in BEDS) naps = false
-        else if (wearsPhones) plan.addFirst(Stage.PHONES_OFF)
+        // neither in bed nor while it plays; if there is still music afterwards, it puts them on again
+        if (wearsPhones && (stages.first() in BEDS || stages.first() in PLAY_STARTS)) plan.addFirst(Stage.PHONES_OFF)
         // a move that has begun is finished first
         if (stage in ON_WALL) enter(Stage.DROP)
         else if (isCalm || (stage == Stage.LAND && clipTime > 1.5f)) next()

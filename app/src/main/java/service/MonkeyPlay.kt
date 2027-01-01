@@ -40,9 +40,6 @@ class MonkeyPlay(
         private const val REACH = 0.45f
         private const val MOST_HEADERS = 2
 
-        /** The 2D ball slides to where the 3D ball appears, before the hands reach it. */
-        private const val PICK_SWAP_SEC = 0.30f
-
         /** Both are to be seen for this moment, because a window needs a little time to appear or to go. */
         private const val OVERLAP_SEC = 0.04f
 
@@ -79,10 +76,6 @@ class MonkeyPlay(
 
     val isPlaying: Boolean
         get() = toy != null
-
-    /** The ball in the hands belongs to the clip, but while it bends down the flying one is still to be seen. */
-    val showsBallInHands: Boolean
-        get() = monkey.stage != Stage.BALL_PICK || monkey.clipTime >= PICK_SWAP_SEC
 
     /** What it looks at while it has its head free, or null. */
     val watched: ToyThing?
@@ -272,8 +265,9 @@ class MonkeyPlay(
                 }
             }
             Stage.BALL_PICK -> if (ball.isShown) {
+                // before the hands reach it, the ball of the clip takes its place
                 slide(ball, v.x(MonkeyToyPaths.PICK), v.y(MonkeyToyPaths.PICK), dt)
-                if (clipSeen >= PICK_SWAP_SEC + OVERLAP_SEC) ball.isShown = false
+                if (clipSeen >= MonkeyToyPaths.PICK_SEC + OVERLAP_SEC) ball.isShown = false
             }
             Stage.BALL_THROW -> if (ball.isInHands && clipSeen >= MonkeyToyPaths.THROW_SEC - OVERLAP_SEC) {
                 ball.x = v.x(MonkeyToyPaths.THROW, monkey.side)

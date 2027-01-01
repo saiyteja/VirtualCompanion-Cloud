@@ -118,9 +118,8 @@ class MonkeyToysTest {
         assertFalse(ball.canBeTouched)
         w.play.onHeld(ball)
         assertFalse(ball.isHeld)
-        assertFalse(w.play.showsBallInHands)
+        assertTrue(ball.isShown)
         w.run(0.5f)
-        assertTrue(w.play.showsBallInHands)
         assertFalse(ball.isShown)
     }
 
@@ -208,6 +207,25 @@ class MonkeyToysTest {
             w.until(5f, "$second after $first") { w.monkey.toy == second && w.stages.lastOrNull() == second.start }
             w.until(6f, "$second in the air after $first") { w.play.things.any { it.kind == second && !it.isLeaving } }
             assertTrue(w.play.things.none { it.kind != second && !it.isLeaving })
+        }
+    }
+
+    @Test
+    fun headphonesComeOffBeforeItPlays() {
+        for (toy in MonkeyToy.entries) for (musicSec in listOf(2f, 12f, 75f)) for (goesOn in listOf(false, true)) {
+            val w = World(toy.ordinal + 20)
+            w.until(900f, "standing") { w.monkey.stage == Stage.IDLE }
+            w.monkey.music.isPlaying = true
+            w.until(120f, "headphones") { w.monkey.wearsPhones }
+            w.run(musicSec)
+            w.monkey.playWith(toy)
+            w.monkey.music.isPlaying = goesOn
+            w.until(25f, "playing with $toy after $musicSec s") { w.play.isPlaying }
+            w.run(20f) { if (w.play.isPlaying) assertFalse("$toy in ${w.monkey.stage}", w.monkey.wearsPhones) }
+            // afterwards it dances again, but only if there is still music
+            w.play.stop()
+            w.run(12f)
+            assertEquals(goesOn, w.monkey.wearsPhones)
         }
     }
 
