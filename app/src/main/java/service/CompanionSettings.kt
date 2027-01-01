@@ -31,6 +31,7 @@ class CompanionSettings(context: Context) {
         const val KEY_MUSIC = "companion_dances"
         const val KEY_GREETS = "companion_greets"
         const val KEY_BATTERY = "companion_battery"
+        const val KEY_TOYS = "companion_toys"
         const val KEY_LOCKED_AT = "locked_at"
         const val KEY_SIZE_DP = "companion_size_dp"
         const val KEY_TEST_TIME = "test_time"
@@ -38,6 +39,8 @@ class CompanionSettings(context: Context) {
         const val KEY_TEST_RUN = "test_run"
         const val KEY_TEST_BATTERY = "test_battery"
         const val KEY_TEST_BATTERY_RUN = "test_battery_run"
+        const val KEY_TEST_TOY = "test_toy"
+        const val KEY_TEST_TOY_RUN = "test_toy_run"
     }
 
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -66,6 +69,11 @@ class CompanionSettings(context: Context) {
     var reactsToBattery: Boolean
         get() = prefs.getBoolean(KEY_BATTERY, true)
         set(value) = prefs.edit().putBoolean(KEY_BATTERY, value).apply()
+
+    /** Whether it may take out a toy by itself. */
+    var takesToys: Boolean
+        get() = prefs.getBoolean(KEY_TOYS, true)
+        set(value) = prefs.edit().putBoolean(KEY_TOYS, value).apply()
 
     /** Height of the companion in dp: one of [CompanionSizeChoice] or any other that was made by pinching. */
     var sizeDp: Float
@@ -112,6 +120,16 @@ class CompanionSettings(context: Context) {
         .putInt(KEY_TEST_BATTERY_RUN, prefs.getInt(KEY_TEST_BATTERY_RUN, 0) + 1)
         .apply()
 
+    /** For testing: the toy it was told to take last. */
+    val testToy: MonkeyToy?
+        get() = if (hasTests) MonkeyToy.entries.find { it.name == prefs.getString(KEY_TEST_TOY, null) } else null
+
+    /** The monkey takes this toy at once. */
+    fun testToy(toy: MonkeyToy) = prefs.edit()
+        .putString(KEY_TEST_TOY, toy.name)
+        .putInt(KEY_TEST_TOY_RUN, prefs.getInt(KEY_TEST_TOY_RUN, 0) + 1)
+        .apply()
+
     fun watchPlace(onChange: () -> Unit) = watch(KEY_PLACE, onChange)
 
     fun watchSize(onChange: () -> Unit) = watch(KEY_SIZE_DP, onChange)
@@ -119,6 +137,8 @@ class CompanionSettings(context: Context) {
     fun watchTest(onChange: () -> Unit) = watch(KEY_TEST_RUN, onChange)
 
     fun watchBattery(onSwitch: () -> Unit, onTest: () -> Unit) = watch(mapOf(KEY_BATTERY to onSwitch, KEY_TEST_BATTERY_RUN to onTest))
+
+    fun watchToys(onSwitch: () -> Unit, onTest: () -> Unit) = watch(mapOf(KEY_TOYS to onSwitch, KEY_TEST_TOY_RUN to onTest))
 
     private fun watch(wanted: String, onChange: () -> Unit) = watch(mapOf(wanted to onChange))
 

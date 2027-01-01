@@ -28,6 +28,9 @@ enum class MonkeyAct(
     /** Only while the phone is charged: plays with a small battery. */
     CHARGE(360f, 0f),
 
+    /** Takes out a toy and plays alone for a short time. */
+    TOY(600f, 0.050f),
+
     // while it sits
     TAIL_PLAY(60f, 0.005f, isSeated = true),
     DOZE(20f, 0f, isSeated = true),
@@ -88,6 +91,9 @@ class MonkeyBrain(
         /** With a nearly empty battery it sits down and yawns a little more often. It never becomes slower. */
         private const val SITS_MORE = 1.8f
         private const val YAWNS_MORE = 0.5f
+
+        /** With less drive than this it leaves its toys alone. */
+        private const val TOY_DRIVE = 0.4f
     }
 
     /** 0 = very tired, 1 = wide awake. */
@@ -112,6 +118,9 @@ class MonkeyBrain(
 
     /** The battery of the phone is nearly empty. */
     var isBatteryLow = false
+
+    /** The user allows it to take out a toy by itself. Then [MonkeyPlay] must be there to tell it what to do with it. */
+    var mayTakeToys = false
 
     val dayTime: DayTime
         get() = testTime ?: DayTime.of(hourOfDay())
@@ -189,6 +198,12 @@ class MonkeyBrain(
     fun onPlayed() {
         please(0.12f)
         energy = (energy - 0.04f).coerceAtLeast(0f)
+    }
+
+    /** The user has hit the toy it plays with. */
+    fun onToyTouched() {
+        please(0.02f)
+        energy = (energy - 0.004f).coerceAtLeast(0f)
     }
 
     fun onFed() {
@@ -271,6 +286,8 @@ class MonkeyBrain(
             // at night it goes to bed instead, see wantsToBed
             MonkeyAct.NAP -> if (time == DayTime.NIGHT) 0f else 3f * ((TIRED - energy) / TIRED).coerceAtLeast(0f)
             MonkeyAct.CHARGE -> if (isCharging) 0.8f else 0f
+            // only when it is awake and in a good mood
+            MonkeyAct.TOY -> if (!mayTakeToys || time == DayTime.NIGHT || d < TOY_DRIVE) 0f else 1.5f * d * joy
             MonkeyAct.TAIL_PLAY -> 0.3f + 0.9f * joy * (0.4f + 0.6f * d)
             MonkeyAct.DOZE -> 2.2f * calm.pow(2)
             MonkeyAct.GET_UP -> 0.35f + 1.8f * d

@@ -140,7 +140,10 @@ class MonkeyMovementControllerTest {
             // and these to being touched, see MonkeyTouchTest
             Stage.PET_HEAD, Stage.PET_CHEEK, Stage.TICKLE, Stage.PET_SIT, Stage.PET_CHILL, Stage.PET_CLING, Stage.PET_SLEEP,
             Stage.PET_END, Stage.NOSE_TAP, Stage.EAR_TAP, Stage.BELLY_TAP, Stage.FOOT_TAP, Stage.TAIL_TAP,
-            Stage.SULK_IN, Stage.SULK, Stage.SULK_OUT
+            Stage.SULK_IN, Stage.SULK, Stage.SULK_OUT,
+            // and these to the toys, see MonkeyToysTest
+            Stage.READY, Stage.KICK, Stage.BALL_PICK, Stage.BALL_CARRY, Stage.BALL_THROW, Stage.HEADER,
+            Stage.BALLOON_BLOW, Stage.BUBBLE_BLOW, Stage.STARTLE
         )
         assertEquals("never did", emptySet<Stage>(), Stage.entries.toSet() - others - all)
     }

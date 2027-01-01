@@ -41,6 +41,7 @@ class MainActivity : ComponentActivity() {
     private var dances by mutableStateOf(true)
     private var greets by mutableStateOf(true)
     private var battery by mutableStateOf(true)
+    private var toys by mutableStateOf(true)
     private var size by mutableStateOf<CompanionSizeChoice?>(null)
     private var testTime by mutableStateOf<MonkeyBrain.DayTime?>(null)
     private var testAwayMin by mutableStateOf(0)
@@ -66,7 +67,7 @@ class MainActivity : ComponentActivity() {
             VirtualCompanionTheme {
                 SettingsScreen(
                     state = SettingsState(
-                        CompanionService.isRunning, sounds, dances, greets, battery, size, place,
+                        CompanionService.isRunning, sounds, dances, greets, battery, toys, size, place,
                         mayDisplayOverApps, hasUsageAccess,
                         if (settings.hasTests) TestChoice(testTime, testAwayMin, testBattery) else null
                     ),
@@ -87,6 +88,10 @@ class MainActivity : ComponentActivity() {
                         settings.reactsToBattery = it
                         battery = it
                     },
+                    onToysChange = {
+                        settings.takesToys = it
+                        toys = it
+                    },
                     onSizeChange = {
                         settings.sizeDp = it.dp
                         size = it
@@ -104,6 +109,7 @@ class MainActivity : ComponentActivity() {
                         settings.testBattery(it)
                         testBattery = it
                     },
+                    onToyTest = settings::testToy,
                     onOpenOverlaySettings = ::openOverlaySettings,
                     onOpenUsageSettings = { openSettings(Settings.ACTION_USAGE_ACCESS_SETTINGS) }
                 )
@@ -119,6 +125,7 @@ class MainActivity : ComponentActivity() {
         dances = settings.dancesToMusic
         greets = settings.greets
         battery = settings.reactsToBattery
+        toys = settings.takesToys
         size = settings.sizeChoice
         // it can be pinched while this page is open
         settings.watchSize { size = settings.sizeChoice }

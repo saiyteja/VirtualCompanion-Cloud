@@ -33,12 +33,13 @@ enum class MonkeyFood(val file: String, val label: String, val tint: Int) {
 
 /**
  * The small bubble above the monkey. First it offers Food and Sleep; after Food the same bubble grows and shows the
- * foods. Everything moves on springs, so it can be tapped, changed and closed at any moment.
+ * foods. It can also open with the foods or with the toys at once ([Kind]). Everything moves on springs, so it can be tapped, changed and closed at any moment.
  */
 class MonkeyBubble(
     private val context: Context,
     private val windowManager: WindowManager,
     private val picture: (MonkeyFood) -> Bitmap,
+    private val toyPicture: (MonkeyToy?) -> Bitmap,
     private val onSound: (MonkeySound) -> Unit,
     private val listener: Listener
 ) {
@@ -49,9 +50,14 @@ class MonkeyBubble(
         fun onFood(food: MonkeyFood, x: Float, y: Float, size: Float)
         fun onSleep()
 
+        /** Null stands for the tricks. */
+        fun onToy(toy: MonkeyToy?)
+
         /** The bubble closed without a choice. */
         fun onDismissed()
     }
+
+    enum class Kind { HOME, FOODS, TOYS }
 
     companion object {
         private const val TAG = "MonkeyBubble"
@@ -64,7 +70,7 @@ class MonkeyBubble(
         private const val PADDING = 8f
         private const val EDGE = 8f
         private const val HOME_WIDTH = 2 * TILE_WIDTH + 2 * PADDING
-        private const val FOOD_WIDTH = 4 * TILE_WIDTH + 2 * PADDING
+        private const val LIST_WIDTH = 4 * TILE_WIDTH + 2 * PADDING
     }
 
     private val density = context.resources.displayMetrics.density
@@ -74,7 +80,7 @@ class MonkeyBubble(
         get() = root?.closing == false
 
     /** Opens the bubble with its pointer at [tipX], [tipAbove]; [tipBelow] is used when there is no room above. */
-    fun open(tipX: Float, tipAbove: Float, tipBelow: Float, screenWidth: Int, topEdge: Int, foodsAtOnce: Boolean = false) {
+    fun open(tipX: Float, tipAbove: Float, tipBelow: Float, screenWidth: Int, topEdge: Int, kind: Kind = Kind.HOME) {
         remove()
         val w = min(WINDOW_WIDTH * density, screenWidth.toFloat())
         val h = WINDOW_HEIGHT * density
@@ -95,7 +101,7 @@ class MonkeyBubble(
             y = top.toInt()
             title = "Monkey bubble"
         }
-        val view = BubbleView(params, tipX - params.x, below, foodsAtOnce)
+        val view = BubbleView(params, tipX - params.x, below, kind)
         try {
             windowManager.addView(view, params)
             root = view
@@ -125,7 +131,7 @@ class MonkeyBubble(
         private val params: WindowManager.LayoutParams,
         private val tipX: Float,
         private val below: Boolean,
-        foodsAtOnce: Boolean
+        kind: Kind
     ) : FrameLayout(context), Choreographer.FrameCallback {
         private val dark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
                 Configuration.UI_MODE_NIGHT_YES
@@ -136,15 +142,18 @@ class MonkeyBubble(
         private val shape = Path()
         private val rect = RectF()
         private val openness = Spring(0f, 0.36f, 0.72f)
-        private val cardWidth = Spring((if (foodsAtOnce) FOOD_WIDTH else HOME_WIDTH) * density, 0.38f, 0.80f)
+        private val cardWidth = Spring((if (kind == Kind.HOME) HOME_WIDTH else LIST_WIDTH) * density, 0.38f, 0.80f)
         private val home = listOf(
             Tile("Food", 0xFFFF6B5E.toInt(), picture(MonkeyFood.APPLE)) { openFoods() },
             Tile("Sleep", 0xFF7B6CF6.toInt(), null) { listener.onSleep(); close() }
         )
-        private val foods = MonkeyFood.entries.map { food ->
+        private val list = if (kind == Kind.TOYS) {
+            MonkeyToy.entries.map { toy -> Tile(toy.label, toy.tint, toyPicture(toy)) { listener.onToy(toy); close() } } +
+                    Tile("Tricks", 0xFFFFC928.toInt(), toyPicture(null)) { listener.onToy(null); close() }
+        } else MonkeyFood.entries.map { food ->
             Tile(food.label, food.tint, picture(food)) { throwFood(food) }
         }
-        private var showsFoods = foodsAtOnce
+        private var showsList = kind != Kind.HOME
         private var last = 0L
         private val openedAt = SystemClock.elapsedRealtime()
         var closing = false
@@ -154,10 +163,10 @@ class MonkeyBubble(
             clipChildren = false
             setWillNotDraw(false)
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
-            (home + foods).forEach { addView(it, LayoutParams((TILE_WIDTH * density).toInt(), (CARD_HEIGHT * density).toInt())) }
-            foods.forEach { it.visibility = INVISIBLE }
-            appear(if (foodsAtOnce) foods else home, 0.05f)
-            if (foodsAtOnce) home.forEach { it.visibility = INVISIBLE }
+            (home + list).forEach { addView(it, LayoutParams((TILE_WIDTH * density).toInt(), (CARD_HEIGHT * density).toInt())) }
+            list.forEach { it.visibility = INVISIBLE }
+            appear(if (showsList) list else home, 0.05f)
+            if (showsList) home.forEach { it.visibility = INVISIBLE }
         }
 
         fun start() {
@@ -188,16 +197,16 @@ class MonkeyBubble(
         }
 
         private fun openFoods() {
-            showsFoods = true
+            showsList = true
             home.forEach { it.shown.target = 0f; it.wait = 0f }
-            cardWidth.target = min(FOOD_WIDTH * density, width - 2 * EDGE * density)
-            appear(foods, 0.08f)
+            cardWidth.target = min(LIST_WIDTH * density, width - 2 * EDGE * density)
+            appear(list, 0.08f)
             listener.onFoodListOpened()
             wake()
         }
 
         private fun throwFood(food: MonkeyFood) {
-            val tile = foods[food.ordinal]
+            val tile = list[food.ordinal]
             listener.onFood(food, params.x + tile.x + tile.width / 2f, params.y + tile.y + tile.pictureY, tile.pictureSize)
             tile.visibility = INVISIBLE
             close()
@@ -209,7 +218,7 @@ class MonkeyBubble(
             openness.step(dt)
             cardWidth.step(dt)
             var moving = !openness.resting || !cardWidth.resting
-            (home + foods).forEach { moving = it.step(dt) || moving }
+            (home + list).forEach { moving = it.step(dt) || moving }
             if (closing && openness.value < 0.12f) {
                 // not from inside the frame of the view itself
                 post { if (root === this) remove() }
@@ -234,7 +243,7 @@ class MonkeyBubble(
             scaleY = s
             alpha = (k * 1.6f).coerceIn(0f, 1f)
             place(home, HOME_WIDTH)
-            place(foods, FOOD_WIDTH)
+            place(list, LIST_WIDTH)
             shape.rewind()
             shape.addRoundRect(rect, 26f * density, 26f * density, Path.Direction.CW)
             val b = 11f * density
@@ -333,7 +342,7 @@ class MonkeyBubble(
             fun step(dt: Float): Boolean {
                 if (wait >= 0f) {
                     wait -= dt
-                    if (wait < 0f) shown.target = if (this in home && showsFoods) 0f else 1f
+                    if (wait < 0f) shown.target = if (this in home && showsList) 0f else 1f
                 }
                 shown.step(dt)
                 press.step(dt)
