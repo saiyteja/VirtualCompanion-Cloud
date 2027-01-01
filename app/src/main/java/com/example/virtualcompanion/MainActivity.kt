@@ -42,6 +42,7 @@ class MainActivity : ComponentActivity() {
     private var greets by mutableStateOf(true)
     private var battery by mutableStateOf(true)
     private var toys by mutableStateOf(true)
+    private var phone by mutableStateOf(true)
     private var size by mutableStateOf<CompanionSizeChoice?>(null)
     private var testTime by mutableStateOf<MonkeyBrain.DayTime?>(null)
     private var testAwayMin by mutableStateOf(0)
@@ -67,7 +68,7 @@ class MainActivity : ComponentActivity() {
             VirtualCompanionTheme {
                 SettingsScreen(
                     state = SettingsState(
-                        CompanionService.isRunning, sounds, dances, greets, battery, toys, size, place,
+                        CompanionService.isRunning, sounds, dances, greets, battery, toys, phone, size, place,
                         mayDisplayOverApps, hasUsageAccess,
                         if (settings.hasTests) TestChoice(testTime, testAwayMin, testBattery) else null
                     ),
@@ -92,6 +93,10 @@ class MainActivity : ComponentActivity() {
                         settings.takesToys = it
                         toys = it
                     },
+                    onPhoneChange = {
+                        settings.reactsToPhone = it
+                        phone = it
+                    },
                     onSizeChange = {
                         settings.sizeDp = it.dp
                         size = it
@@ -110,6 +115,7 @@ class MainActivity : ComponentActivity() {
                         testBattery = it
                     },
                     onToyTest = settings::testToy,
+                    onPhoneTest = settings::testPhone,
                     onOpenOverlaySettings = ::openOverlaySettings,
                     onOpenUsageSettings = { openSettings(Settings.ACTION_USAGE_ACCESS_SETTINGS) }
                 )
@@ -126,6 +132,7 @@ class MainActivity : ComponentActivity() {
         greets = settings.greets
         battery = settings.reactsToBattery
         toys = settings.takesToys
+        phone = settings.reactsToPhone
         size = settings.sizeChoice
         // it can be pinched while this page is open
         settings.watchSize { size = settings.sizeChoice }

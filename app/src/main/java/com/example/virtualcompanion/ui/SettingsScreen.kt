@@ -48,6 +48,7 @@ import com.example.virtualcompanion.service.CompanionPlace
 import com.example.virtualcompanion.service.CompanionSizeChoice
 import com.example.virtualcompanion.service.MonkeyBrain
 import com.example.virtualcompanion.service.MonkeyToy
+import com.example.virtualcompanion.service.PhoneTest
 import com.example.virtualcompanion.ui.theme.VirtualCompanionTheme
 
 /** What the test section pretends: null and 0 stand for the real time of day, the real time away and the real battery. */
@@ -61,6 +62,7 @@ data class SettingsState(
     val greets: Boolean,
     val battery: Boolean,
     val toys: Boolean,
+    val phone: Boolean,
     /** Null if the user has made a size of their own by pinching. */
     val size: CompanionSizeChoice?,
     val place: CompanionPlace,
@@ -79,11 +81,13 @@ fun SettingsScreen(
     onGreetsChange: (Boolean) -> Unit,
     onBatteryChange: (Boolean) -> Unit,
     onToysChange: (Boolean) -> Unit,
+    onPhoneChange: (Boolean) -> Unit,
     onSizeChange: (CompanionSizeChoice) -> Unit,
     onPlaceChange: (CompanionPlace) -> Unit,
     onTest: (TestChoice) -> Unit,
     onBatteryTest: (BatteryTest?) -> Unit,
     onToyTest: (MonkeyToy) -> Unit,
+    onPhoneTest: (PhoneTest) -> Unit,
     onOpenOverlaySettings: () -> Unit,
     onOpenUsageSettings: () -> Unit
 ) {
@@ -130,6 +134,8 @@ fun SettingsScreen(
             Line()
             SwitchRow(R.string.toys, R.string.toys_hint, state.toys, onToysChange)
             Line()
+            SwitchRow(R.string.phone, R.string.phone_hint, state.phone, onPhoneChange)
+            Line()
             SwitchRow(R.string.sounds, R.string.sounds_hint, state.sounds, onSoundsChange)
             Line()
             Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 6.dp)) {
@@ -149,7 +155,7 @@ fun SettingsScreen(
 
         if (state.test != null) {
             GroupTitle(R.string.test_title)
-            TestSection(state.test, onTest, onBatteryTest, onToyTest)
+            TestSection(state.test, onTest, onBatteryTest, onToyTest, onPhoneTest)
         }
 
         GroupTitle(R.string.place_title)
@@ -215,9 +221,16 @@ private val TEST_TOYS = listOf(
     MonkeyToy.BALL to R.string.test_ball, MonkeyToy.BALLOON to R.string.test_balloon, MonkeyToy.BUBBLES to R.string.test_bubbles
 )
 
+private val TEST_PHONE = listOf(
+    PhoneTest.HEADPHONES_IN to R.string.test_headphones_in, PhoneTest.HEADPHONES_OUT to R.string.test_headphones_out,
+    PhoneTest.SHAKE to R.string.test_shake, PhoneTest.SHAKE_HARD to R.string.test_shake_hard,
+    PhoneTest.FACE_DOWN to R.string.test_face_down
+)
+
 @Composable
 private fun TestSection(
-    choice: TestChoice, onTest: (TestChoice) -> Unit, onBatteryTest: (BatteryTest?) -> Unit, onToyTest: (MonkeyToy) -> Unit
+    choice: TestChoice, onTest: (TestChoice) -> Unit, onBatteryTest: (BatteryTest?) -> Unit, onToyTest: (MonkeyToy) -> Unit,
+    onPhoneTest: (PhoneTest) -> Unit
 ) = Group {
     Column(Modifier.padding(16.dp)) {
         Labels(R.string.test_time, R.string.test_hint)
@@ -228,6 +241,8 @@ private fun TestSection(
         Chips(TEST_BATTERY, choice.battery, onBatteryTest)
         Labels(R.string.test_toy, R.string.test_toy_hint, Modifier.padding(top = 12.dp))
         Chips(TEST_TOYS, null, onToyTest)
+        Labels(R.string.test_phone, R.string.test_phone_hint, Modifier.padding(top = 12.dp))
+        Chips(TEST_PHONE, null, onPhoneTest)
     }
 }
 
@@ -331,5 +346,5 @@ private fun PermissionCard(@StringRes title: Int, @StringRes text: Int, @StringR
 @Preview
 @Composable
 private fun SettingsPreview() = VirtualCompanionTheme {
-    SettingsScreen(SettingsState(true, true, true, true, true, true, CompanionSizeChoice.NORMAL, CompanionPlace.HOME_SCREEN, true, false, TestChoice()), {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
+    SettingsScreen(SettingsState(true, true, true, true, true, true, true, CompanionSizeChoice.NORMAL, CompanionPlace.HOME_SCREEN, true, false, TestChoice()), {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
 }
