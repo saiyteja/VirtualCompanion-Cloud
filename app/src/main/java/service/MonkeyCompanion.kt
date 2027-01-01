@@ -30,7 +30,6 @@ internal class MonkeyCompanion(
 
         /** Part of blue-monkey.glb that carries the headphones; no clip changes it. */
         private const val PHONES = "phones_on"
-        private const val BALL = "ball"
 
         /** The parts for the night, and the tuft of hair that has no room under the cap. */
         private const val CAP = "cap_on"
@@ -91,7 +90,7 @@ internal class MonkeyCompanion(
                     name.startsWith("phones") || name.startsWith("spark") || name.startsWith("bite") || name.startsWith("crumb") ||
                     MonkeyFood.entries.any { name.startsWith(it.file) } -> 0f
             // if it is disturbed, what it holds shrinks away
-            name == BALL || name == "balloon" || name == "wand" || name == "cell" || name.startsWith("bar_") || name == "bolt" -> 0.5f
+            name == "ball" || name == "balloon" || name == "wand" || name == "cell" || name.startsWith("bar_") || name == "bolt" -> 0.5f
             else -> 1f
         }
     }
@@ -107,7 +106,6 @@ internal class MonkeyCompanion(
     private val play = MonkeyPlay(monkey, playSound = sounds::play)
     private val toys = MonkeyToyWindows(context, windowManager, { toyPicture("${it.file}_fly") }, play)
     private val toyPictures = mutableMapOf<String, Bitmap>()
-    private var showsBall = true
     private val sky = MonkeySky(context, windowManager)
     private val flight = MonkeyFoodFlight(context, windowManager)
     private val bubble = MonkeyBubble(context, windowManager, { pictures.getValue(it) }, { toyPicture(it?.file ?: "tricks") }, sounds::play, this)
@@ -246,10 +244,6 @@ internal class MonkeyCompanion(
             place.bounds, params.width.toFloat()
         )
         toys.show(play.things, monkeyPx)
-        if (showsBall != play.showsBallInHands) {
-            showsBall = play.showsBallInHands
-            renderer.setNodeVisible(BALL, showsBall)
-        }
     }
 
     private fun toyPicture(file: String) = toyPictures.getOrPut(file) {
