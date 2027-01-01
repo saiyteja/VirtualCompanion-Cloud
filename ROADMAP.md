@@ -24,7 +24,23 @@ Every milestone is listed first and starts only after approval. The app is relea
 - Its window is only as wide and high as the body in each move, so the screen beside it can be touched. The window stays
   a rectangle: small corners below the ears still belong to the monkey
 
+## In progress: Screen time (digital wellbeing)
+The companion helps the user to notice and to stop by themselves. It never closes or blocks an app.
+- Apps are chosen by the user, with known ones proposed; a timer for a group or for one app
+- 15 minutes without a break: a small message with an idea that fits the time of day, and the monkey joins in
+- 30 minutes of a day: the question how much longer; it comes back after that time
+- Who stops by themselves is praised. Staying is never punished
+
+Later for screen time:
+- **Dashboard** with the use of the apps over days
+- **Message after unlocking** now and then: less time on an app than yesterday, and the monkey cheers
+- Own categories, own timers for them and own ideas; to be discussed
+- Ask at the start how long it should be; one slow breath after the time is over; opened often; weekly look back;
+  earlier messages at bedtime
+- A move with a cup for the ideas with water, tea and coffee
+
 ## Before the release
+- Check the rules of Google Play for "Usage access" and the list of apps
 - Battery saving: 60 pictures per second at most while moving, 30 while calm, 15 asleep, nearly still after a few
   minutes of sleep; less with Battery Saver or a low battery; leave out hidden food. Measure on a real phone before and
   after.
@@ -32,5 +48,3 @@ Every milestone is listed first and starts only after approval. The app is relea
 ## Future ideas
 - **Reminders**: the character reminds the user of things. Open: reminders made in this app, or taken from a reminder
   app the user already has.
-- **Digital wellbeing**: a small friendly message from the character when an app has been open for a long time. Open:
-  which apps, after how long, and how it works with "Home screen only". Must be optional and stay on the phone.
