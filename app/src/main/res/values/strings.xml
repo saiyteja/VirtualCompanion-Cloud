@@ -15,6 +15,8 @@
     <string name="battery_hint">It is happy about the charger and looks tired when the battery is low</string>
     <string name="toys">Plays with toys by itself</string>
     <string name="toys_hint">Now and then it takes out a ball, a balloon or soap bubbles, never at night</string>
+    <string name="phone">Reacts to the phone</string>
+    <string name="phone_hint">When headphones are connected, or the phone is shaken or laid on its face</string>
     <string name="sounds">Sounds</string>
     <string name="sounds_hint">Always quiet when your phone is on silent or music plays</string>
     <string name="overlay_title">One permission is needed</string>
@@ -51,6 +53,13 @@
     <string name="test_ball">Ball</string>
     <string name="test_balloon">Balloon</string>
     <string name="test_bubbles">Soap bubbles</string>
+    <string name="test_phone">Phone</string>
+    <string name="test_phone_hint">As if this happened now. Face down lasts a few seconds, then the phone is turned round again</string>
+    <string name="test_headphones_in">Headphones in</string>
+    <string name="test_headphones_out">Headphones out</string>
+    <string name="test_shake">Shaken</string>
+    <string name="test_shake_hard">Shaken hard</string>
+    <string name="test_face_down">Face down</string>
     <string name="place_title">Where it appears</string>
     <string name="place_everywhere">Over all apps</string>
     <string name="place_everywhere_hint">It stays with you whatever you do</string>

@@ -12,7 +12,7 @@ internal class MonkeyCharacter(
 
     private companion object {
         const val TEST_NIGHT_MS = 8 * 3_600_000L
-        val FACES = listOf("Happy", "Sad", "Surprised", "Angry", "Sleepy", "Dizzy")
+        val FACES = listOf("Happy", "Grin", "Silly", "Surprised", "Whistle", "Sad", "Pout", "Angry", "Sleepy", "Dizzy")
     }
 
     private val params = window.params
@@ -26,9 +26,13 @@ internal class MonkeyCharacter(
     private val battery = MonkeyBattery(memory.battery) { memory.battery = it }
     private val batteryWatcher = BatteryWatcher(window.context, ::onBattery)
 
+    private val senses = MonkeySenses()
+    private val phoneWatcher = PhoneWatcher(window.context, senses)
+
     // one instance can watch for one thing only
     private val batterySettings = CompanionSettings(window.context)
     private val toySettings = CompanionSettings(window.context)
+    private val phoneSettings = CompanionSettings(window.context)
     private var realBattery: BatteryReading? = null
     private var hiddenAtMs = 0L
     private var isShown = false
@@ -48,7 +52,7 @@ internal class MonkeyCharacter(
         window, movement, sounds,
         screen = ::screen, isMenuOpen = { menu.isOpen }, closeMenu = { menu.dismiss() },
         isMusicPlaying = { musicWatcher.isPlaying && settings.dancesToMusic },
-        battery = battery
+        battery = battery, senses = senses
     )
     private var faceIndex = 0
 
@@ -64,6 +68,8 @@ internal class MonkeyCharacter(
         batterySettings.watchBattery(onSwitch = { battery.isOn = settings.reactsToBattery }, onTest = ::onBatteryTest)
         movement.brain.mayTakeToys = settings.takesToys
         toySettings.watchToys(onSwitch = { movement.brain.mayTakeToys = settings.takesToys }, onTest = ::onToyTest)
+        senses.isOn = settings.reactsToPhone
+        phoneSettings.watchPhone(onSwitch = ::onPhoneSwitch, onTest = ::onPhoneTest)
         params.x = -params.width
         params.y = window.bounds().maxY
         companion.attach()
@@ -80,6 +86,7 @@ internal class MonkeyCharacter(
         musicWatcher.start()
         keyboard.start()
         isShown = true
+        if (senses.isOn) phoneWatcher.start()
         if (awayMs != null) movement.brain.onUnlocked()
         val today = LocalDate.now().toEpochDay()
         val greeting = if (awayMs == null || !settings.greets) MonkeyGreeting.NONE
@@ -134,8 +141,21 @@ internal class MonkeyCharacter(
         if (isShown) settings.testToy?.let { companion.onToy(it) }
     }
 
+    /** While the switch is off, the sensor is off too. */
+    private fun onPhoneSwitch() {
+        senses.isOn = settings.reactsToPhone
+        if (senses.isOn && isShown) phoneWatcher.start() else phoneWatcher.stop()
+        // nobody would tell it any more that the phone was turned round
+        if (!senses.isOn) movement.react(PhoneEvent.FACE_UP)
+    }
+
+    private fun onPhoneTest() {
+        if (isShown) settings.testPhone?.let(senses::pretend)
+    }
+
     override fun onHidden() {
         isShown = false
+        phoneWatcher.stop()
         batteryWatcher.stop()
         menu.dismiss()
         companion.onHidden()
@@ -149,6 +169,8 @@ internal class MonkeyCharacter(
         settings.stopWatching()
         batterySettings.stopWatching()
         toySettings.stopWatching()
+        phoneSettings.stopWatching()
+        phoneWatcher.stop()
         batteryWatcher.stop()
         menu.dismiss()
         companion.detach()

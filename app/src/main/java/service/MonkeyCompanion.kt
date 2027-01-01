@@ -19,7 +19,8 @@ internal class MonkeyCompanion(
     private val isMenuOpen: () -> Boolean,
     private val closeMenu: () -> Unit,
     private val isMusicPlaying: () -> Boolean,
-    private val battery: MonkeyBattery
+    private val battery: MonkeyBattery,
+    private val senses: MonkeySenses
 ) : MonkeyBubble.Listener {
 
     /** Size of the screen, height of the status bar and the places the monkey window may take. */
@@ -84,7 +85,7 @@ internal class MonkeyCompanion(
 
         /** Share of the change time for each joint: body 1, face a short moment, effects none. */
         fun jointBlend(name: String): Float = when {
-            name.startsWith("eye") || name.startsWith("brow") || name.startsWith("mouth") || name.startsWith("blush") -> 0.4f
+            name.startsWith("eye") || name.startsWith("brow") || name.startsWith("mouth") || name.startsWith("blush") || name.startsWith("puff") -> 0.4f
             name == "cap" || name == CAP || name == HAIR || name.startsWith("blanket") -> 0f
             name.startsWith("star") || name.startsWith("dust") || name.startsWith("line") ||
                     name.startsWith("phones") || name.startsWith("spark") || name.startsWith("bite") || name.startsWith("crumb") ||
@@ -188,6 +189,7 @@ internal class MonkeyCompanion(
         wantedList?.let { if (monkey.isCalm) openList(it) }
         touch(dt)
         followBattery(dt)
+        followPhone(dt)
         monkey.step(dt, place.bounds)
         playWithToys(dt)
 
@@ -258,7 +260,6 @@ internal class MonkeyCompanion(
         monkey.brain.isCharging = battery.isCharging
         monkey.brain.isBatteryLow = battery.isTired
         val event = battery.event
-        val userIsBusy = window.isTouched || fingers.isPetting || isMenuOpen() || bubble.isOpen || wantedList != null || !trickIn.isNaN()
         if (event != null && shownSec > BATTERY_AFTER_SEC && !userIsBusy && monkey.react(event) != BatteryAnswer.LATER) {
             battery.onTold(event)
             if (event.isCable) sky.badge(battery.percent, isCharging = battery.isPlugged)
@@ -267,6 +268,18 @@ internal class MonkeyCompanion(
         val isTired = (battery.isTired || tiredForSec > 0f) && monkey.mayLookTired
         tiredLook = (tiredLook + (if (isTired) dt else -2f * dt) / TIRED_IN_SEC).coerceIn(0f, 1f)
         renderer.tweak(TIRED, tiredLook)
+    }
+
+    private val userIsBusy: Boolean
+        get() = window.isTouched || fingers.isPetting || isMenuOpen() || bubble.isOpen || wantedList != null || !trickIn.isNaN()
+
+    /** The same with what happens to the phone in the hand: shaken, laid on its face, or something plugged into it. */
+    private fun followPhone(dt: Float) {
+        senses.step(dt)
+        val isBusy = userIsBusy || shownSec < BATTERY_AFTER_SEC
+        monkey.feelShake(if (isBusy) Shake.NONE else senses.shake)
+        val event = senses.event
+        if (event != null && !isBusy && monkey.react(event)) senses.onTold(event)
     }
 
     private fun dressForNight(dt: Float) {

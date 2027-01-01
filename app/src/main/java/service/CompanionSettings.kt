@@ -32,6 +32,7 @@ class CompanionSettings(context: Context) {
         const val KEY_GREETS = "companion_greets"
         const val KEY_BATTERY = "companion_battery"
         const val KEY_TOYS = "companion_toys"
+        const val KEY_PHONE = "companion_phone"
         const val KEY_LOCKED_AT = "locked_at"
         const val KEY_SIZE_DP = "companion_size_dp"
         const val KEY_TEST_TIME = "test_time"
@@ -41,6 +42,8 @@ class CompanionSettings(context: Context) {
         const val KEY_TEST_BATTERY_RUN = "test_battery_run"
         const val KEY_TEST_TOY = "test_toy"
         const val KEY_TEST_TOY_RUN = "test_toy_run"
+        const val KEY_TEST_PHONE = "test_phone"
+        const val KEY_TEST_PHONE_RUN = "test_phone_run"
     }
 
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -74,6 +77,11 @@ class CompanionSettings(context: Context) {
     var takesToys: Boolean
         get() = prefs.getBoolean(KEY_TOYS, true)
         set(value) = prefs.edit().putBoolean(KEY_TOYS, value).apply()
+
+    /** Whether it reacts to headphones, to shaking and to lying on its face. */
+    var reactsToPhone: Boolean
+        get() = prefs.getBoolean(KEY_PHONE, true)
+        set(value) = prefs.edit().putBoolean(KEY_PHONE, value).apply()
 
     /** Height of the companion in dp: one of [CompanionSizeChoice] or any other that was made by pinching. */
     var sizeDp: Float
@@ -130,6 +138,16 @@ class CompanionSettings(context: Context) {
         .putInt(KEY_TEST_TOY_RUN, prefs.getInt(KEY_TEST_TOY_RUN, 0) + 1)
         .apply()
 
+    /** For testing: what the phone pretended last. */
+    val testPhone: PhoneTest?
+        get() = if (hasTests) PhoneTest.entries.find { it.name == prefs.getString(KEY_TEST_PHONE, null) } else null
+
+    /** The phone pretends this now. */
+    fun testPhone(test: PhoneTest) = prefs.edit()
+        .putString(KEY_TEST_PHONE, test.name)
+        .putInt(KEY_TEST_PHONE_RUN, prefs.getInt(KEY_TEST_PHONE_RUN, 0) + 1)
+        .apply()
+
     fun watchPlace(onChange: () -> Unit) = watch(KEY_PLACE, onChange)
 
     fun watchSize(onChange: () -> Unit) = watch(KEY_SIZE_DP, onChange)
@@ -139,6 +157,8 @@ class CompanionSettings(context: Context) {
     fun watchBattery(onSwitch: () -> Unit, onTest: () -> Unit) = watch(mapOf(KEY_BATTERY to onSwitch, KEY_TEST_BATTERY_RUN to onTest))
 
     fun watchToys(onSwitch: () -> Unit, onTest: () -> Unit) = watch(mapOf(KEY_TOYS to onSwitch, KEY_TEST_TOY_RUN to onTest))
+
+    fun watchPhone(onSwitch: () -> Unit, onTest: () -> Unit) = watch(mapOf(KEY_PHONE to onSwitch, KEY_TEST_PHONE_RUN to onTest))
 
     private fun watch(wanted: String, onChange: () -> Unit) = watch(mapOf(wanted to onChange))
 

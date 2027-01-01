@@ -14,13 +14,14 @@ import kotlin.random.Random
  * user ([onSeenAgain]), and at night it sleeps with cap and blanket. It enjoys being petted ([pet]), answers a tap on each
  * part of its body differently ([answerTap]), and after too many taps it turns away for a while ([sulk]). It also answers
  * to the battery of the phone ([react]), but never becomes slower with it. With a toy ([playWith]) it waits for orders of
- * [MonkeyPlay], which knows where the toy is.
+ * [MonkeyPlay], which knows where the toy is. It feels when the phone is shaken ([feelShake]) and answers when headphones
+ * are connected or the phone is laid on its face.
  *
  * Each stage names one clip of blue-monkey.glb. The clips stand still inside the window; this class moves the window.
  * [step] is called once per drawn picture, and [clipTime] is the only clock, so clip and window always belong together.
  * All speeds are in monkey heights, so the feet and hands stay put at every size. The numbers come from
  * glb-workspace/scripts/b2_clips.py (PATHS), b3_paths.py, b4_clips.py, b5_clips.py, b6_clips.py, b7_clips.py,
- * b8_clips.py, b10_clips.py and b11_clips.py and must change together with the clips.
+ * b8_clips.py, b10_clips.py, b11_clips.py and b12_clips.py and must change together with the clips.
  */
 class MonkeyMovementController(
     config: MovementConfig = MovementConfig(),
@@ -129,7 +130,11 @@ class MonkeyMovementController(
         HEADER("Header", false, false, 0.14f, 1.18f),
         BALLOON_BLOW("Balloon_Blow", false, false, 0.30f, 3.98f),
         BUBBLE_BLOW("Bubble_Blow", false, false, 0.30f, 4.43f),
-        STARTLE("Startle", false, false, 0.06f, 2.73f)
+        STARTLE("Startle", false, false, 0.06f, 2.73f),
+        LISTEN("Listen", false, false, 0.25f, 2.62f),
+        WOBBLE("Wobble", false, true, 0.15f),
+        HOLD_ON("Hold_On", true, true, 0.15f),
+        DIZZY("Dizzy", false, false, 0.20f, 5.27f)
     }
 
     companion object {
@@ -221,6 +226,13 @@ class MonkeyMovementController(
         private const val SULK_MORE_SEC = 2.5f
         private const val SULK_MOST_SEC = 14f
 
+        /** When the phone is shaken it rows with its arms or clings to the wall at least this long, and not for ever. */
+        private const val WOBBLE_SEC = 0.9f
+        private const val WOBBLE_MOST_SEC = 3.2f
+
+        /** From here on it sits after a strong shake and can do something else. */
+        private const val DIZZY_SEC = 3.9f
+
         /** Length of the two sounds that go on while it is petted or tickled. */
         private const val PURR_SEC = 1.6f
         private const val LAUGH_SEC = 1.25f
@@ -280,7 +292,12 @@ class MonkeyMovementController(
                 0.62f to MonkeySound.BLOW, 1.30f to MonkeySound.BLOW, 1.98f to MonkeySound.BLOW, 3.20f to MonkeySound.HELLO
             ),
             Stage.BUBBLE_BLOW to listOf(1.10f to MonkeySound.BLOW, 2.10f to MonkeySound.BLOW, 3.10f to MonkeySound.BLOW),
-            Stage.STARTLE to listOf(0.10f to MonkeySound.JUMP, 1.12f to MonkeySound.LAUGH)
+            Stage.STARTLE to listOf(0.10f to MonkeySound.JUMP, 1.12f to MonkeySound.LAUGH),
+            Stage.LISTEN to listOf(
+                0.66f to MonkeySound.TAP, 0.96f to MonkeySound.TAP, 1.26f to MonkeySound.TAP, 1.55f to MonkeySound.HELLO
+            ),
+            Stage.WOBBLE to listOf(0.05f to MonkeySound.JUMP),
+            Stage.DIZZY to listOf(1.90f to MonkeySound.THUD, 4.10f to MonkeySound.LAUGH)
         )
 
         /** How much faster than usual it makes room for the keyboard. */
@@ -298,8 +315,8 @@ class MonkeyMovementController(
         /** With less drive than this it does not start with a climb, see [MonkeyBrain.drive]. */
         private const val SLEEPY = 0.35f
 
-        private val ON_WALL = setOf(Stage.CLIMB_UP, Stage.CLIMB_DOWN, Stage.CLING, Stage.REST, Stage.PET_CLING)
-        private val SEATED = setOf(Stage.SIT_DOWN, Stage.SIT, Stage.TAIL_PLAY, Stage.DOZE, Stage.PET_SIT)
+        private val ON_WALL = setOf(Stage.CLIMB_UP, Stage.CLIMB_DOWN, Stage.CLING, Stage.REST, Stage.PET_CLING, Stage.HOLD_ON)
+        private val SEATED = setOf(Stage.SIT_DOWN, Stage.SIT, Stage.TAIL_PLAY, Stage.DOZE, Stage.PET_SIT, Stage.DIZZY)
         private val DANCING = setOf(
             Stage.MUSIC_GROOVE, Stage.MUSIC_STEP, Stage.MUSIC_ARMS, Stage.MUSIC_DISCO, Stage.MUSIC_HOP,
             Stage.MUSIC_TWIST, Stage.MUSIC_SPIN, Stage.MUSIC_END
@@ -328,6 +345,9 @@ class MonkeyMovementController(
         /** What it does because of the battery. Like everyday life, all of it can be interrupted at once. */
         private val POWERED = setOf(Stage.CHARGE_IN, Stage.CHARGE_TOY, Stage.BATTERY_LOW, Stage.SALUTE)
 
+        /** What it does because the phone is moved or something was connected to it. */
+        private val PHONED = setOf(Stage.LISTEN, Stage.WOBBLE, Stage.HOLD_ON, Stage.DIZZY)
+
         /** From here it answers to the battery at once; everything else it finishes first. */
         private val HAS_TIME = setOf(
             Stage.IDLE, Stage.WALK, Stage.STRETCH, Stage.YAWN, Stage.SCRATCH_HEAD, Stage.SCRATCH_BELLY,
@@ -344,6 +364,12 @@ class MonkeyMovementController(
 
         private val CLIMBING = setOf(Stage.CLIMB_UP, Stage.CLIMB_DOWN, Stage.REST)
 
+        /** Here the floor shakes under its feet. */
+        private val STANDING = setOf(
+            Stage.IDLE, Stage.WALK, Stage.STRETCH, Stage.YAWN, Stage.SCRATCH_HEAD, Stage.SCRATCH_BELLY, Stage.LOOK_AROUND,
+            Stage.WAVE, Stage.HELLO, Stage.HELLO_HOP, Stage.LISTEN, Stage.PET_END, Stage.CHARGE_TOY, Stage.SALUTE
+        )
+
         /** With a nearly empty battery its eyelids hang here; whatever is fun or needs big eyes keeps the usual look. */
         private val HEAVY_EYED = setOf(
             Stage.IDLE, Stage.WALK, Stage.STRETCH, Stage.YAWN, Stage.SCRATCH_HEAD, Stage.SCRATCH_BELLY, Stage.LOOK_AROUND,
@@ -354,7 +380,7 @@ class MonkeyMovementController(
         /** It stands on the floor and has its whole body free to answer a tap. */
         private val UPRIGHT = TAPPED + CUDDLED + POWERED + setOf(
             Stage.IDLE, Stage.WALK, Stage.CURIOUS, Stage.HOPE, Stage.LOVE, Stage.STRETCH, Stage.YAWN, Stage.SCRATCH_HEAD,
-            Stage.SCRATCH_BELLY, Stage.LOOK_AROUND, Stage.WAVE, Stage.HELLO, Stage.HELLO_HOP, Stage.PET_END, Stage.READY
+            Stage.SCRATCH_BELLY, Stage.LOOK_AROUND, Stage.WAVE, Stage.HELLO, Stage.HELLO_HOP, Stage.PET_END, Stage.READY, Stage.LISTEN
         )
         private val CALM = DANCING + UPRIGHT + setOf(
             Stage.MUSIC_WAIT, Stage.CHILL, Stage.CHILL_PEEK, Stage.CHILL_WAIT,
@@ -475,6 +501,13 @@ class MonkeyMovementController(
     /** While it answers a tap: how it looks up afterwards, because the bubble is open. */
     private var looksUpNext: Stage? = null
     private var sulkSec = 0f
+    private var shake = Shake.NONE
+
+    /** It was shaken so much that it cannot stand any more. */
+    private var isDizzy = false
+
+    /** It naps because the phone lies on its face, and only until it is turned round again. */
+    private var liesFaceDown = false
     private var purrIn = 0f
     private var laughIn = 0f
     private var baseX = 0f
@@ -715,6 +748,67 @@ class MonkeyMovementController(
         return answer
     }
 
+    // ------------------------------------------------------------ the phone in the hand of the user
+
+    /** The user is doing something with it, so the phone does not matter now. */
+    private val hasNoTime: Boolean
+        get() = entering || isPetted || isSulking || staysUp || isWaiting && stage != Stage.CLING
+
+    /**
+     * Something was connected, or the phone was laid down or taken up. Returns true if that is done with, also if the monkey
+     * has decided to do nothing about it, and false if it should be asked again.
+     */
+    fun react(event: PhoneEvent): Boolean {
+        when (event) {
+            PhoneEvent.HEADPHONES_IN, PhoneEvent.HEADPHONES_OUT -> {
+                if (isAsleep || stage == Stage.CLING && stays) return true
+                // it has its own already
+                if (event == PhoneEvent.HEADPHONES_IN && wearsPhones) return true
+                // its own game can wait, the one of the user not
+                val isFree = if (toy == null) stage in HAS_TIME else playsAlone && awaitsOrder
+                if (hasNoTime || !isFree || plan.isNotEmpty() || wearsPhones) return false
+                if (brain.isNight) isQuiet = true
+                doNow(if (event == PhoneEvent.HEADPHONES_IN) Stage.LISTEN else Stage.WAVE)
+            }
+            PhoneEvent.FACE_DOWN -> {
+                // nobody can see it now, but it is asleep when the phone is taken up again
+                if (isAsleep || stays || music.isOn) return true
+                if (hasNoTime || !isCalm) return false
+                perform(bed())
+                naps = true
+                isQuiet = brain.isNight
+                liesFaceDown = true
+            }
+            PhoneEvent.FACE_UP -> {
+                if (!liesFaceDown) return true
+                liesFaceDown = false
+                brain.onUnlocked()
+                if (stage in ASLEEP) {
+                    enter(if (isTucked) Stage.NIGHT_RISE else Stage.WAKE)
+                    plan.add(Stage.HELLO)
+                } else wakeUp()
+            }
+        }
+        return true
+    }
+
+    /** How much the phone is shaken at the moment; must be told again and again. */
+    fun feelShake(now: Shake) {
+        val isNews = now > shake
+        shake = now
+        if (now == Shake.HARD && (stage == Stage.WOBBLE || stage == Stage.HOLD_ON)) isDizzy = true
+        // what the user has asked for goes on
+        if (!isNews || hasNoTime || plan.isNotEmpty()) return
+        when {
+            stage == Stage.ASLEEP && !wakesAtSec.isFinite() -> enter(Stage.SLEEP_EYE)
+            stage in CLIMBING || stage == Stage.CLING -> enter(Stage.HOLD_ON)
+            wearsPhones -> Unit
+            stage in STANDING && toy == null -> enter(Stage.WOBBLE)
+            // it sits safely, and a toy is more interesting, as long as it is not too much
+            now == Shake.HARD && isCalm && (stage in SEATED || toy != null) -> doNow(Stage.DIZZY)
+        }
+    }
+
     // ------------------------------------------------------------ being touched
 
     /** A finger rubs it. Must be called again and again while it does, with the part that is rubbed most. */
@@ -795,11 +889,12 @@ class MonkeyMovementController(
         stays = false
         waitsSeated = false
         if (stages.first() !in BEDS) naps = false
+        liesFaceDown = false
         // neither in bed nor while it plays; if there is still music afterwards, it puts them on again
         if (wearsPhones && (stages.first() in BEDS || stages.first() in PLAY_STARTS)) plan.addFirst(Stage.PHONES_OFF)
         // a move that has begun is finished first
         if (stage in ON_WALL) enter(Stage.DROP)
-        else if (isCalm || (stage == Stage.LAND && clipTime > 1.5f)) next()
+        else if (isCalm || (stage == Stage.LAND && clipTime > 1.5f) || (stage == Stage.DIZZY && clipTime > DIZZY_SEC)) next()
     }
 
     /** The user has started to drag the monkey. */
@@ -808,6 +903,7 @@ class MonkeyMovementController(
         plan.clear()
         stays = false
         entering = false
+        liesFaceDown = false
         enter(Stage.HELD)
     }
 
@@ -839,6 +935,7 @@ class MonkeyMovementController(
         bounds: MovementBounds, greeting: MonkeyGreeting = MonkeyGreeting.NONE, isTest: Boolean = false
     ): Boolean {
         this.bounds = bounds
+        liesFaceDown = false
         if (isTest) {
             stays = false
             naps = true
@@ -1012,7 +1109,7 @@ class MonkeyMovementController(
                 else -> chillLoops++
             }
             Stage.ASLEEP -> if (clipTime >= eyeAtSec) enter(Stage.SLEEP_EYE)
-            else if (clipTime >= wakesAtSec || (naps && clipTime >= napSec && !(isTucked && brain.isNight))) {
+            else if (clipTime >= wakesAtSec || (naps && !liesFaceDown && clipTime >= napSec && !(isTucked && brain.isNight))) {
                 enter(if (isTucked) Stage.NIGHT_RISE else Stage.WAKE)
                 if (stage == Stage.NIGHT_RISE) plan.add(Stage.WAVE)
             }
@@ -1084,6 +1181,19 @@ class MonkeyMovementController(
                     land(hard = fallSpeed > HARD_LANDING_SPEED)
                 }
             }
+            Stage.WOBBLE -> if (clipTime >= WOBBLE_SEC && shake == Shake.NONE || clipTime >= WOBBLE_MOST_SEC) {
+                if (isDizzy) enter(Stage.DIZZY) else next()
+            }
+            Stage.HOLD_ON -> {
+                baseX = edgeX(bounds)
+                when {
+                    clipTime < WOBBLE_SEC -> Unit
+                    // the user has told it to stay there
+                    stays -> if (shake == Shake.NONE) enter(Stage.CLING)
+                    isDizzy -> enter(Stage.SLIP)
+                    shake == Shake.NONE || clipTime >= WOBBLE_MOST_SEC -> startClimb()
+                }
+            }
             Stage.SULK -> if (clipTime >= sulkSec || plan.isNotEmpty()) enter(Stage.SULK_OUT)
             Stage.EAT -> travelY = MonkeyPaths.EAT.z(clipTime)
             Stage.CHEER -> travelY = MonkeyPaths.CHEER.z(clipTime)
@@ -1102,7 +1212,7 @@ class MonkeyMovementController(
             Stage.TICKLE, Stage.PET_SIT, Stage.PET_CHILL, Stage.PET_CLING, Stage.PET_SLEEP, Stage.PET_END, Stage.NOSE_TAP,
             Stage.EAR_TAP, Stage.BELLY_TAP, Stage.FOOT_TAP, Stage.TAIL_TAP, Stage.SULK_IN, Stage.SULK_OUT,
             Stage.CHARGE_IN, Stage.CHARGE_TOY, Stage.BATTERY_LOW, Stage.SALUTE, Stage.READY, Stage.KICK, Stage.BALL_PICK,
-            Stage.BALL_THROW, Stage.BALLOON_BLOW, Stage.BUBBLE_BLOW, Stage.STARTLE -> Unit
+            Stage.BALL_THROW, Stage.BALLOON_BLOW, Stage.BUBBLE_BLOW, Stage.STARTLE, Stage.LISTEN, Stage.DIZZY -> Unit
         }
 
         if (stage == Stage.HELD) return
@@ -1439,6 +1549,7 @@ class MonkeyMovementController(
                 if (next == Stage.NIGHT_DOWN) brain.onBed()
             }
             Stage.SULK -> sulkSec = SULK_SEC
+            Stage.WOBBLE, Stage.HOLD_ON -> isDizzy = shake == Shake.HARD
             Stage.REST -> onSound(MonkeySound.GIGGLE)
             Stage.BONK -> onSound(MonkeySound.BONK)
             Stage.SLIP -> onSound(MonkeySound.WHOOSH)
@@ -1451,7 +1562,7 @@ class MonkeyMovementController(
     }
 
     private fun onSound(sound: MonkeySound) {
-        if (brain.isNight && (isQuiet || stage in PETTED || stage in TAPPED || stage in SULKING || stage in POWERED)) return
+        if (brain.isNight && (isQuiet || stage in PETTED || stage in TAPPED || stage in SULKING || stage in POWERED || stage in PHONED)) return
         playSound(sound)
     }
 

@@ -125,6 +125,9 @@ class MonkeyMovementControllerTest {
                 // the cable goes in and out, whatever it is doing
                 m.brain.isCharging = ms % 600_000 < 300_000
                 if (ms < 3_600_000 && wishes.nextInt(60_000 / tick.toInt()) == 0) m.react(BatteryEvent.entries.random(wishes))
+                // headphones come and go, the phone is laid down, taken up and shaken
+                if (ms < 3_600_000 && wishes.nextInt(60_000 / tick.toInt()) == 0) m.react(PhoneEvent.entries.random(wishes))
+                m.feelShake(if (ms < 3_600_000 && ms % 53_000 < 1_500) (if (ms % 106_000 < 53_000) Shake.LIGHT else Shake.HARD) else Shake.NONE)
                 assertTrue(m.posX in -125f..600f && m.posY in -70.5f..1750f)
                 assertTrue("leap in ${m.stage}", abs(m.posX - x) <= limit && abs(m.posY - y) <= limit)
                 x = m.posX
