@@ -5,6 +5,9 @@ internal interface TellingStage {
     /** The user does something else with the monkey, or has just unlocked the phone. */
     val isBusy: Boolean
 
+    /** Only the first of these. */
+    val userIsBusy: Boolean
+
     /** Shows the first words of the reminder, with the answers if it is a question. */
     fun say(reminder: Reminder, idea: ScreenTimeIdea?)
 
@@ -58,6 +61,9 @@ internal class MonkeyTelling(
     private var comesIn = false
     private var hasMoved = false
 
+    /** The hello after the unlock is still going on. */
+    private var isGreeting = false
+
     /** One thing is said and the next comes at once, so it stays where it is and does not go back to bed in between. */
     private var staysForNext = false
     private var sec = 0f
@@ -84,6 +90,7 @@ internal class MonkeyTelling(
             show.closeSpeech()
         } else if (isOn) finish()
         reminder = new
+        isGreeting = new.kind.isWelcome && !new.isTest
         this.isVisiting = isVisiting
         comesIn = isVisiting
         step = Step.WAITING
@@ -95,8 +102,10 @@ internal class MonkeyTelling(
         when (step) {
             Step.NOTHING -> Unit
             // for a visit it comes at once, because it must not be seen where it was before
-            Step.WAITING -> if (comesIn || !show.isBusy) {
-                val first = if (r.kind.isAfterwards) MonkeyMovementController.Stage.CHEER else null
+            // good news after an unlock belong to the greeting, so it does not wait any longer than for that
+            Step.WAITING -> if (isGreeting && monkey.shortenGreeting()) isGreeting = false
+            else if (comesIn || !(if (r.kind.isWelcome) show.userIsBusy else show.isBusy)) {
+                val first = if (r.kind.isAtHome && !r.kind.isWelcome) MonkeyMovementController.Stage.CHEER else null
                 if (monkey.comeToTell(toMiddle = r.kind == ReminderKind.ASK, fromOutside = comesIn, first = first, goesOn = staysForNext)) {
                     comesIn = false
                     staysForNext = false
@@ -119,6 +128,7 @@ internal class MonkeyTelling(
                 val move = when (r.kind) {
                     ReminderKind.PRAISE, ReminderKind.CLOSED_LESS, ReminderKind.OPENED_LESS -> MonkeyMovementController.Stage.LOVE
                     ReminderKind.OPENED_MORE -> MonkeyMovementController.Stage.SALUTE
+                    ReminderKind.WELCOME_TODAY, ReminderKind.WELCOME_YESTERDAY -> MonkeyMovementController.Stage.CHEER
                     ReminderKind.BREAK, ReminderKind.ASK -> idea?.move
                 }
                 if (move != null && !hasMoved && sec > if (idea == null) PROUD_AFTER_SEC else MOVE_AFTER_SEC) {
@@ -129,7 +139,8 @@ internal class MonkeyTelling(
                     ReminderKind.BREAK -> MESSAGE_SEC
                     ReminderKind.ASK -> QUESTION_SEC
                     ReminderKind.PRAISE -> PRAISE_SEC
-                    ReminderKind.OPENED_LESS, ReminderKind.OPENED_MORE, ReminderKind.CLOSED_LESS -> COMPARE_SEC
+                    ReminderKind.OPENED_LESS, ReminderKind.OPENED_MORE, ReminderKind.CLOSED_LESS, ReminderKind.WELCOME_TODAY,
+                    ReminderKind.WELCOME_YESTERDAY -> COMPARE_SEC
                 }
                 if (sec > most || monkey.staysUp) dismiss()
             }

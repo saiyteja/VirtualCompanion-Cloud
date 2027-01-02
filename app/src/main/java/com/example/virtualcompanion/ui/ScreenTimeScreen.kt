@@ -187,7 +187,8 @@ fun ScreenTimeScreen(
 private val TEST_KINDS = listOf(
     ReminderKind.BREAK to R.string.test_break, ReminderKind.ASK to R.string.test_ask, ReminderKind.PRAISE to R.string.test_praise,
     ReminderKind.OPENED_LESS to R.string.test_opened_less, ReminderKind.OPENED_MORE to R.string.test_opened_more,
-    ReminderKind.CLOSED_LESS to R.string.test_closed_less
+    ReminderKind.CLOSED_LESS to R.string.test_closed_less, ReminderKind.WELCOME_TODAY to R.string.test_welcome_today,
+    ReminderKind.WELCOME_YESTERDAY to R.string.test_welcome_yesterday
 )
 
 @Composable

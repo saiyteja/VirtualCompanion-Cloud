@@ -124,9 +124,12 @@ internal class CompanionPresence(
             frontApp.stop()
             isHome = null
         }
-        if (!isUnlocked && screenTime.isReminding) screenTime.pause()
         val now = SystemClock.elapsedRealtime()
-        if (isUnlocked) away.onUnlocked(now) else away.onLocked()
+        if (isUnlocked) away.onUnlocked(now)?.let(screenTime::onUnlocked)
+        else {
+            away.onLocked()
+            screenTime.onLocked()
+        }
         rememberLock(now)
         val visible = maySee(isUnlocked, place, isHome, screenTime.isReminding)
         isOnlyVisiting = visible && !maySee(isUnlocked, place, isHome)

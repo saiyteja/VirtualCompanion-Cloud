@@ -5,6 +5,7 @@ import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import java.time.LocalDate
+import java.time.LocalTime
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
@@ -94,9 +95,14 @@ internal class ScreenTimeKeeper(private val context: Context) {
         }
     }
 
-    /** The phone was locked, or the time does not count any more. */
-    fun pause() {
-        coach.end()
+    /** The user is back after [awayMs]. At night it stays quiet. */
+    fun onUnlocked(awayMs: Long) {
+        val isNight = MonkeyBrain.DayTime.of(LocalTime.now().hour) == MonkeyBrain.DayTime.NIGHT
+        if (isOn && !isNight) coach.onUnlocked(awayMs, System.currentTimeMillis())
+    }
+
+    fun onLocked() {
+        coach.onLocked()
         tell()
     }
 
@@ -126,6 +132,8 @@ internal class ScreenTimeKeeper(private val context: Context) {
             ReminderKind.OPENED_LESS -> 20 to 45
             ReminderKind.OPENED_MORE -> 40 to 30
             ReminderKind.CLOSED_LESS -> 10 to 20
+            ReminderKind.WELCOME_TODAY -> 10 to 35
+            ReminderKind.WELCOME_YESTERDAY -> 20 to 45
         }
         coach.pretend(Reminder(kind, group, group.apps.first(), minutes, isTest = true, before = before))
         tell()

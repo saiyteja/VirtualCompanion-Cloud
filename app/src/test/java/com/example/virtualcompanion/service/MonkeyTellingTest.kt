@@ -19,8 +19,10 @@ class MonkeyTellingTest {
             .apply { windowHeightPx = 550f }
         val events = mutableListOf<String>()
         override var isBusy = false
+        override var userIsBusy = false
         val telling = MonkeyTelling(monkey, ScreenTimeWords(Random(seed)), this)
         var idea: ScreenTimeIdea? = null
+        var seconds = 0f
 
         override fun say(reminder: Reminder, idea: ScreenTimeIdea?) { events += "say ${reminder.kind}"; this.idea = idea }
         override fun askMinutes(reminder: Reminder) { events += "how much" }
@@ -35,6 +37,7 @@ class MonkeyTellingTest {
         fun run(sec: Float, until: () -> Boolean = { false }): Set<Stage> {
             val seen = mutableSetOf<Stage>()
             for (i in 0 until (sec / dt).toInt()) {
+                seconds += dt
                 telling.step(dt)
                 monkey.step(dt, bounds)
                 seen += monkey.stage
@@ -314,6 +317,24 @@ class MonkeyTellingTest {
         for (kind in ReminderKind.entries) {
             val all = List(60) { words.title(reminder(kind)) }
             assertTrue(all.zipWithNext().none { (a, b) -> a == b })
+        }
+    }
+
+    @Test
+    fun goodNewsAfterAnUnlockFollowTheGreetingAtOnce() {
+        for (greeting in listOf(MonkeyGreeting.SHORT, MonkeyGreeting.PEEK, MonkeyGreeting.JOY)) for (seed in 1..8) {
+            val s = started(seed)
+            s.monkey.onSeenAgain(bounds, greeting)
+            // others would wait for some more seconds
+            s.isBusy = true
+            s.remind(ReminderKind.WELCOME_TODAY)
+            val moves = s.run(20f) { s.isSaid() }
+            assertTrue("$greeting $moves", s.isSaid())
+            val after = s.seconds
+            assertTrue("$greeting took $after s: $moves", after < 9f)
+            assertTrue(Stage.CHEER in s.run(4f))
+            s.run(10f)
+            assertEquals("done", s.events.last())
         }
     }
 

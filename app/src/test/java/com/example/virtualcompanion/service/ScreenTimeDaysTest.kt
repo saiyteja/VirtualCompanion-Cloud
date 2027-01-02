@@ -232,6 +232,108 @@ class ScreenTimeDaysTest {
         assertEquals(listOf(ReminderKind.BREAK, ReminderKind.PRAISE), p.said.map { it.kind })
     }
 
+    // ------------------------------------------------------------ after an unlock
+
+    private fun Phone.unlock(awayMin: Int = 30, homeMs: Long = 30_000) {
+        log.on(AppEvent(null, null, now, false))
+        coach.onLocked()
+        now += awayMin * min
+        coach.onUnlocked(awayMin * min, now)
+        open("home", homeMs)
+    }
+
+    @Test
+    fun inTheMorningItCheersAboutYesterday() {
+        val p = Phone(yesterday = 10 to 10, dayBefore = 45)
+        p.now = p.start + 7 * hour
+        p.unlock()
+        assertEquals(listOf(Triple(ReminderKind.WELCOME_YESTERDAY, 20, 45)), p.told())
+        // then it is not said again when the app is opened
+        p.open("insta", 2 * min)
+        assertEquals(1, p.said.size)
+    }
+
+    @Test
+    fun laterItCheersAboutTodayButNotTooOften() {
+        val p = Phone(yesterday = 40 to 40, dayBefore = 30)
+        p.open("insta", 10 * min)
+        p.said.clear()
+        // the evening of yesterday does not count yet
+        p.unlock()
+        assertEquals(listOf(Triple(ReminderKind.WELCOME_TODAY, 10, 40)), p.told())
+        p.unlock()
+        p.coach = ScreenTimeCoach(p.coach.save())
+        p.unlock(awayMin = 120)
+        assertEquals("too early", 1, p.said.size)
+        p.unlock(awayMin = 120)
+        assertEquals(2, p.said.size)
+        p.unlock(awayMin = 250)
+        assertEquals("twice a day is enough", 2, p.said.size)
+        p.startOfDay += 24 * hour
+        assertEquals(p.start + 24 * hour, p.startOfDay)
+        p.coach.look(p.log, listOf(group), p.startOfDay, p.now, isHome = true, before = p.before)
+        assertEquals(",0", p.coach.save().substringBefore(";").takeLast(2))
+    }
+
+    @Test
+    fun notUsedAtAllIsGoodNewsToo() {
+        val p = Phone(yesterday = 25 to 0, dayBefore = 0)
+        p.unlock()
+        assertEquals(listOf(Triple(ReminderKind.WELCOME_TODAY, 0, 25)), p.told())
+    }
+
+    @Test
+    fun badOrSmallNewsAreNotToldAfterAnUnlock() {
+        for (p in listOf(
+            Phone(yesterday = 50 to 0, dayBefore = 10).apply { open("insta", 45 * min); said.clear() },
+            Phone(yesterday = 9 to 0, dayBefore = 10), Phone(yesterday = 0 to 0, dayBefore = 0), Phone(40 to 0, 40).apply { before = null }
+        )) {
+            p.unlock(awayMin = 200)
+            assertEquals(emptyList<Any>(), p.told())
+        }
+        // less with one app, but as much more with the other
+        val p = Phone(yesterday = 40 to 0, dayBefore = 40)
+        p.open("face", 35 * min)
+        p.said.clear()
+        p.unlock(awayMin = 200)
+        assertEquals(emptyList<Any>(), p.told())
+    }
+
+    @Test
+    fun whoOnlyLooksAwayShortlyOrGoesOnInAnAppIsNotDisturbed() {
+        val p = Phone(yesterday = 40 to 0, dayBefore = 40)
+        p.unlock(awayMin = 4)
+        assertTrue(p.said.isEmpty())
+        p.log.on(AppEvent(null, null, p.now, false))
+        p.coach.onUnlocked(30 * min, p.now)
+        p.open("mail", 3_000)
+        p.open("home", 30_000)
+        assertTrue(p.said.isEmpty())
+        // going home is no unlock
+        p.open("mail", min)
+        p.open("home", min)
+        assertTrue(p.said.isEmpty())
+    }
+
+    @Test
+    fun goodNewsThatHaveToWaitTooLongAreDropped() {
+        val p = Phone(yesterday = 40 to 0, dayBefore = 40)
+        p.log.on(AppEvent("home", "main", p.now, true))
+        p.coach.onUnlocked(30 * min, p.now)
+        fun look() = p.coach.look(p.log, listOf(group), p.start, p.now, isHome = true, before = p.before)
+        look()
+        assertEquals(ReminderKind.WELCOME_TODAY, p.coach.reminder?.kind)
+        p.now += 50_000
+        look()
+        assertNull(p.coach.reminder)
+        // it was not said, so it can come after the next unlock
+        p.coach.onUnlocked(30 * min, p.now)
+        look()
+        assertEquals(ReminderKind.WELCOME_TODAY, p.coach.reminder?.kind)
+        p.coach.onLocked()
+        assertNull(p.coach.reminder)
+    }
+
     @Test
     fun aTestThatIsClosedDoesNotCount() {
         val coach = ScreenTimeCoach()
@@ -248,7 +350,7 @@ class ScreenTimeDaysTest {
     @Test
     fun marksOfTheFirstVersionAreStillKnown() {
         val coach = ScreenTimeCoach("5;insta,1,2,3")
-        assertEquals("5;insta,1,2,3,0,0", coach.save())
+        assertEquals("5,0,0;insta,1,2,3,0,0", coach.save())
         assertEquals(coach.save(), ScreenTimeCoach(coach.save()).save())
     }
 
@@ -263,6 +365,6 @@ class ScreenTimeDaysTest {
             com.example.virtualcompanion.R.string.opened_none, words.title(Reminder(ReminderKind.OPENED_LESS, group, "insta", 0, before = 30))
         )
         assertNull(Phone(0 to 0, 0).coach.reminder)
-        assertFalse(ReminderKind.ASK.isAfterwards)
+        assertFalse(ReminderKind.ASK.isAtHome)
     }
 }
