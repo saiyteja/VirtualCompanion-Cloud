@@ -2,6 +2,7 @@ package com.example.virtualcompanion.service
 
 import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -45,9 +46,20 @@ private const val BEFORE_MIDNIGHT_MS = 3_600_000L
 /** Midnight at the beginning of today. */
 internal fun startOfToday(): Long = LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
 
+private fun homeIntent() = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+
+/** Shows the home screen, as if the user had pressed the home button. The app in front stays as it is. */
+internal fun goHome(context: Context) {
+    try {
+        context.startActivity(homeIntent().addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    } catch (e: ActivityNotFoundException) {
+        Log.w(LOG_TAG, "No home screen", e)
+    }
+}
+
 /** The home screen apps of this phone. */
 internal fun findHomePackages(context: Context): Set<String> {
-    val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+    val home = homeIntent()
     val packages = context.packageManager
     val chosen = packages.resolveActivity(home, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
     if (chosen != null && chosen != "android") return setOf(chosen)
@@ -142,7 +154,7 @@ internal class FrontAppWatcher(context: Context, private val log: UsageLog, priv
 
 /** How long every app was used today. */
 class UsedToday private constructor(private val log: UsageLog, private val sinceMs: Long, private val nowMs: Long) {
-    fun minutes(apps: Collection<String>): Int = (log.timeOf(apps, sinceMs, nowMs) / 60_000L).toInt()
+    fun minutes(apps: Collection<String>): Int = (apps.sumOf { log.timeOf(it, sinceMs, nowMs) } / 60_000L).toInt()
 
     companion object {
         /** Takes a moment, so not on the main thread. */

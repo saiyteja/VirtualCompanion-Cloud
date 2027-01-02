@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -57,10 +58,10 @@ class ScreenTimeTest {
         log.on(AppEvent("insta", "c", 3_000, true))
         log.on(AppEvent("insta", "b", 3_100, false))
         assertEquals("insta", log.openApp)
-        assertEquals(9_000, log.timeOf(listOf("insta"), 0, 10_000))
+        assertEquals(9_000, log.timeOf("insta", 0, 10_000))
         log.on(AppEvent("home", "h", 11_000, true))
-        assertEquals(10_000, log.timeOf(listOf("insta"), 0, 90_000))
-        assertEquals("only since then", 4_000, log.timeOf(listOf("insta"), 7_000, 90_000))
+        assertEquals(10_000, log.timeOf("insta", 0, 90_000))
+        assertEquals("only since then", 4_000, log.timeOf("insta", 7_000, 90_000))
         assertEquals("home", log.front)
     }
 
@@ -71,9 +72,9 @@ class ScreenTimeTest {
         log.on(AppEvent(null, null, 5_000, false))
         assertNull(log.openApp)
         assertEquals("insta", log.front)
-        assertEquals(4_000, log.timeOf(listOf("insta"), 0, 100_000))
+        assertEquals(4_000, log.timeOf("insta", 0, 100_000))
         log.on(AppEvent("insta", "a", 50_000, true))
-        assertEquals(6_000, log.timeOf(listOf("insta"), 0, 52_000))
+        assertEquals(6_000, log.timeOf("insta", 0, 52_000))
     }
 
     @Test
@@ -84,7 +85,7 @@ class ScreenTimeTest {
         )
         val log = UsageLog()
         repeat(3) { events.forEach(log::on) }
-        assertEquals(3_000 + 2_000, log.timeOf(listOf("insta"), 0, 8_000))
+        assertEquals(3_000 + 2_000, log.timeOf("insta", 0, 8_000))
         assertEquals("insta", log.openApp)
     }
 
@@ -93,13 +94,11 @@ class ScreenTimeTest {
         val log = UsageLog()
         log.on(AppEvent("insta", "a", 0, true))
         log.on(AppEvent("chat", "c", 5 * min, true))
-        log.on(AppEvent("face", "f", 6 * min, true))
-        assertEquals(Sitting(0, 9 * min), log.sittingOf(social.apps, 0, 10 * min, 2 * min))
-        assertTrue(log.usedSeveral(social.apps, 0, 10 * min))
-        log.on(AppEvent("chat", "c", 10 * min, true))
+        log.on(AppEvent("insta", "a", 6 * min, true))
+        assertEquals(Sitting(0, 9 * min), log.sittingOf("insta", 0, 10 * min, 2 * min))
+        log.on(AppEvent("face", "f", 10 * min, true))
         log.on(AppEvent("insta", "a", 13 * min, true))
-        assertEquals(Sitting(13 * min, 1 * min), log.sittingOf(social.apps, 0, 14 * min, 2 * min))
-        assertFalse(log.usedSeveral(social.apps, 13 * min, 14 * min))
+        assertEquals("another app of the group is a break too", Sitting(13 * min, 1 * min), log.sittingOf("insta", 0, 14 * min, 2 * min))
     }
 
     // ------------------------------------------------------------ when it says something
@@ -135,18 +134,54 @@ class ScreenTimeTest {
     }
 
     @Test
-    fun theAppsOfAGroupCountTogetherAndOthersDoNot() {
+    fun everyAppOfAGroupHasTheTimeForItself() {
         val p = Phone()
-        p.open("insta", 8 * min)
-        p.open("tube", 14 * min)
+        p.open("insta", 14 * min)
+        p.open("face", 14 * min)
         p.open("chat", 60 * min)
-        assertEquals(emptyList<Any>(), p.said)
+        assertEquals("28 minutes of the group are nothing", emptyList<Any>(), p.said)
+        val apps = mutableListOf<String>()
+        p.answer = { apps += it.app; p.coach.onShown(p.now); if (it.kind == ReminderKind.ASK) p.coach.onAnswer(10, p.now); p.coach.end() }
+        p.open("insta", 16 * min + 5_000)
+        assertEquals("no message right before the question", listOf(ReminderKind.ASK to 30), p.said)
+        // the question about one app and its ten minutes change nothing for the other
+        p.open("face", 16 * min + 5_000)
+        assertEquals(listOf("insta", "face"), apps)
         p.open("insta", 8 * min)
-        var shared = false
-        p.answer = { shared = it.isShared; p.coach.onShown(p.now); p.coach.end() }
-        p.open("face", 8 * min)
-        assertEquals(listOf(ReminderKind.BREAK to 15), p.said)
-        assertTrue(shared)
+        assertEquals(2, apps.size)
+        p.open("insta", 2 * min)
+        assertEquals(ReminderKind.ASK to 40, p.said.last())
+    }
+
+    @Test
+    fun theQuestionGoesWhenTheUserChangesToAnotherAppOfTheGroup() {
+        val p = Phone()
+        p.answer = { p.coach.onShown(p.now) }
+        p.open("insta", 15 * min + 5_000)
+        assertEquals("insta", p.coach.reminder?.app)
+        p.open("face", 5_000)
+        assertNull(p.coach.reminder)
+    }
+
+    @Test
+    fun closingTheAppIsPraisedAndNotAskedAgainOnTheWay() {
+        val p = Phone()
+        p.open("insta", 20 * min)
+        p.answer = { p.coach.onShown(p.now) }
+        p.open("insta", 10 * min + 5_000)
+        val question = p.coach.reminder
+        assertEquals(ReminderKind.ASK, question?.kind)
+        p.coach.onClose(p.now)
+        p.open("insta", 3_000)
+        assertSame(question, p.coach.reminder)
+        p.said.clear()
+        p.open("home", 5_000)
+        assertEquals(listOf(ReminderKind.PRAISE to 0), p.said)
+        p.coach.end()
+        p.open("home", 10 * min)
+        // the time is still over
+        p.open("insta", 5_000)
+        assertEquals(listOf(ReminderKind.PRAISE, ReminderKind.ASK), p.said.map { it.first })
     }
 
     @Test

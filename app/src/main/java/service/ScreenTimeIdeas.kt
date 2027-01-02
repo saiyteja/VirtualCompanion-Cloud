@@ -8,15 +8,15 @@ import com.example.virtualcompanion.service.MonkeyMovementController.Stage
 import kotlin.random.Random
 
 /** What the user could do instead for a moment, and when. If the monkey can, it does the same: [move]. */
-enum class ScreenTimeIdea(@StringRes val text: Int, val move: Stage?, vararg val times: DayTime) {
-    STRETCH(R.string.idea_stretch, Stage.STRETCH, DayTime.MORNING, DayTime.DAY, DayTime.EVENING),
-    WATER(R.string.idea_water, null, DayTime.MORNING, DayTime.DAY, DayTime.EVENING),
-    WINDOW(R.string.idea_window, Stage.LOOK_AROUND, DayTime.MORNING, DayTime.DAY),
-    SHORT_BREAK(R.string.idea_break, Stage.YAWN, DayTime.DAY),
-    WALK(R.string.idea_walk, null, DayTime.DAY, DayTime.EVENING),
-    TEA(R.string.idea_tea, null, DayTime.EVENING),
-    EYES(R.string.idea_eyes, Stage.YAWN, DayTime.EVENING, DayTime.NIGHT),
-    BED(R.string.idea_bed, Stage.YAWN, DayTime.NIGHT)
+enum class ScreenTimeIdea(@StringRes val text: Int, val move: Stage?, val look: SpeechLook, vararg val times: DayTime) {
+    STRETCH(R.string.idea_stretch, Stage.STRETCH, SpeechLook.STRETCH, DayTime.MORNING, DayTime.DAY, DayTime.EVENING),
+    WATER(R.string.idea_water, null, SpeechLook.WATER, DayTime.MORNING, DayTime.DAY, DayTime.EVENING),
+    WINDOW(R.string.idea_window, Stage.LOOK_AROUND, SpeechLook.WINDOW, DayTime.MORNING, DayTime.DAY),
+    SHORT_BREAK(R.string.idea_break, Stage.YAWN, SpeechLook.PLANT, DayTime.DAY),
+    WALK(R.string.idea_walk, null, SpeechLook.WALK, DayTime.DAY, DayTime.EVENING),
+    TEA(R.string.idea_tea, null, SpeechLook.TEA, DayTime.EVENING),
+    EYES(R.string.idea_eyes, Stage.YAWN, SpeechLook.EYES, DayTime.EVENING, DayTime.NIGHT),
+    BED(R.string.idea_bed, Stage.YAWN, SpeechLook.BED, DayTime.NIGHT)
 }
 
 /** "15 minutes" or "1 h 10 min". */
@@ -25,13 +25,33 @@ internal fun minutesText(context: Context, minutes: Int): String =
     else if (minutes % 60 == 0) context.resources.getQuantityString(R.plurals.hours, minutes / 60, minutes / 60)
     else context.getString(R.string.hours_minutes, minutes / 60, minutes % 60)
 
+/** Apps with an endless row of short videos or posts. For them the monkey speaks of doomscrolling. */
+object ScrollApps {
+    private val all = setOf(
+        "com.instagram.android", "com.instagram.lite", "com.instagram.barcelona", "com.facebook.katana", "com.facebook.lite",
+        "com.twitter.android", "com.twitter.android.lite", "com.google.android.youtube", "com.zhiliaoapp.musically",
+        "com.zhiliaoapp.musically.go", "com.ss.android.ugc.trill", "com.snapchat.android", "com.reddit.frontpage", "com.pinterest",
+        "com.linkedin.android", "com.tumblr", "xyz.blueskyweb.app", "in.mohalla.sharechat", "in.mohalla.video",
+        "com.eterno.shortvideos", "com.kwai.bulldog", "video.like", "com.roposo.android"
+    )
+
+    operator fun contains(app: String) = app in all
+}
+
 /** Chooses ideas and words, and does not take the same ones twice in a row. */
 class ScreenTimeWords(private val random: Random = Random.Default) {
     private companion object {
         val BREAKS = listOf(R.string.break_1, R.string.break_2, R.string.break_3)
+        val BREAKS_SCROLL = listOf(R.string.break_scroll_1, R.string.break_scroll_2, R.string.break_scroll_3)
         val QUESTIONS = listOf(R.string.ask_1, R.string.ask_2)
+        val QUESTIONS_SCROLL = listOf(R.string.ask_scroll_1, R.string.ask_scroll_2)
         val QUESTIONS_AGAIN = listOf(R.string.ask_again_1, R.string.ask_again_2)
+        val QUESTIONS_AGAIN_SCROLL = listOf(R.string.ask_again_scroll_1, R.string.ask_again_scroll_2)
+        val STOPS = listOf(R.string.ask_stop_1, R.string.ask_stop_2, R.string.ask_stop_3)
+        val MORES = listOf(R.string.more_1, R.string.more_2, R.string.more_3)
+        val MORES_SCROLL = listOf(R.string.more_scroll_1, R.string.more_scroll_2, R.string.more_scroll_3)
         val PRAISES = listOf(R.string.praise_1, R.string.praise_2, R.string.praise_3)
+        val PRAISES_SCROLL = listOf(R.string.praise_scroll_1, R.string.praise_scroll_2, R.string.praise_scroll_3)
     }
 
     private var lastIdea: ScreenTimeIdea? = null
@@ -43,11 +63,25 @@ class ScreenTimeWords(private val random: Random = Random.Default) {
     /** The first line. All but the praise have a place for the name of the app and one for the time. */
     @StringRes
     fun title(reminder: Reminder): Int {
-        val all = when (reminder.kind) {
-            ReminderKind.BREAK -> BREAKS
-            ReminderKind.ASK -> if (reminder.isAgain) QUESTIONS_AGAIN else QUESTIONS
-            ReminderKind.PRAISE -> PRAISES
-        }
-        return all.filter { it != last[all] }.random(random).also { last[all] = it }
+        val scrolls = reminder.app in ScrollApps
+        return pick(
+            when (reminder.kind) {
+                ReminderKind.BREAK -> if (scrolls) BREAKS_SCROLL else BREAKS
+                ReminderKind.ASK ->
+                    if (reminder.isAgain) if (scrolls) QUESTIONS_AGAIN_SCROLL else QUESTIONS_AGAIN
+                    else if (scrolls) QUESTIONS_SCROLL else QUESTIONS
+                ReminderKind.PRAISE -> if (scrolls) PRAISES_SCROLL else PRAISES
+            }
+        )
     }
+
+    /** Below the question. */
+    @StringRes
+    fun stop(): Int = pick(STOPS)
+
+    /** Above the minutes to choose from. */
+    @StringRes
+    fun more(reminder: Reminder): Int = pick(if (reminder.app in ScrollApps) MORES_SCROLL else MORES)
+
+    private fun pick(all: List<Int>): Int = all.filter { it != last[all] }.random(random).also { last[all] = it }
 }
