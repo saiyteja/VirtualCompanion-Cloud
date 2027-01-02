@@ -1,6 +1,7 @@
 package com.example.virtualcompanion
 
 import android.Manifest
+import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -26,6 +27,7 @@ import com.example.virtualcompanion.service.CompanionService
 import com.example.virtualcompanion.service.CompanionSettings
 import com.example.virtualcompanion.service.CompanionSizeChoice
 import com.example.virtualcompanion.service.MonkeyBrain
+import com.example.virtualcompanion.service.ScreenTimeSettings
 import com.example.virtualcompanion.service.UsageAccess
 import com.example.virtualcompanion.ui.SettingsScreen
 import com.example.virtualcompanion.ui.SettingsState
@@ -49,6 +51,7 @@ class MainActivity : ComponentActivity() {
     private var testBattery by mutableStateOf<BatteryTest?>(null)
     private var mayDisplayOverApps by mutableStateOf(false)
     private var hasUsageAccess by mutableStateOf(false)
+    private var screenTime by mutableStateOf(false)
 
     /** The user switched the companion on and was sent to the Android settings first. */
     private var startsAfterPermission = false
@@ -69,7 +72,7 @@ class MainActivity : ComponentActivity() {
                 SettingsScreen(
                     state = SettingsState(
                         CompanionService.isRunning, sounds, dances, greets, battery, toys, phone, size, place,
-                        mayDisplayOverApps, hasUsageAccess,
+                        mayDisplayOverApps, hasUsageAccess, screenTime,
                         if (settings.hasTests) TestChoice(testTime, testAwayMin, testBattery) else null
                     ),
                     onRunningChange = { if (it) switchOn() else switchOff() },
@@ -117,7 +120,8 @@ class MainActivity : ComponentActivity() {
                     onToyTest = settings::testToy,
                     onPhoneTest = settings::testPhone,
                     onOpenOverlaySettings = ::openOverlaySettings,
-                    onOpenUsageSettings = { openSettings(Settings.ACTION_USAGE_ACCESS_SETTINGS) }
+                    onOpenUsageSettings = { openSettings(Settings.ACTION_USAGE_ACCESS_SETTINGS) },
+                    onOpenScreenTime = { startActivity(Intent(this, ScreenTimeActivity::class.java)) }
                 )
             }
         }
@@ -141,6 +145,7 @@ class MainActivity : ComponentActivity() {
         testBattery = settings.testBattery
         mayDisplayOverApps = Settings.canDrawOverlays(this)
         hasUsageAccess = UsageAccess.isAllowed(this)
+        screenTime = ScreenTimeSettings(this).isOn
         if (startsAfterPermission) {
             startsAfterPermission = false
             if (mayDisplayOverApps) switchOn()
@@ -182,18 +187,18 @@ class MainActivity : ComponentActivity() {
 
     private fun openOverlaySettings() = openSettings(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)
 
-    /** Opens the page for this app; some phones only have the list of all apps. */
-    private fun openSettings(page: String) {
-        for (intent in listOf(Intent(page, Uri.parse("package:$packageName")), Intent(page))) {
-            try {
-                return startActivity(intent)
-            } catch (e: ActivityNotFoundException) {
-                Log.w("MainActivity", "No settings page for $intent", e)
-            }
-        }
-    }
-
     private companion object {
         const val KEY_STARTS = "startsAfterPermission"
+    }
+}
+
+/** Opens this page of the Android settings for this app; some phones only have the list of all apps. */
+internal fun Activity.openSettings(page: String) {
+    for (intent in listOf(Intent(page, Uri.parse("package:$packageName")), Intent(page))) {
+        try {
+            return startActivity(intent)
+        } catch (e: ActivityNotFoundException) {
+            Log.w("MainActivity", "No settings page for $intent", e)
+        }
     }
 }

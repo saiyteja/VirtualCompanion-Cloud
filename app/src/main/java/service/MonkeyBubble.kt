@@ -244,20 +244,7 @@ class MonkeyBubble(
             alpha = (k * 1.6f).coerceIn(0f, 1f)
             place(home, HOME_WIDTH)
             place(list, LIST_WIDTH)
-            shape.rewind()
-            shape.addRoundRect(rect, 26f * density, 26f * density, Path.Direction.CW)
-            val b = 11f * density
-            val x = tipX.coerceIn(rect.left + 26f * density + b, rect.right - 26f * density - b)
-            val edge = if (below) rect.top else rect.bottom
-            val dir = if (below) -1f else 1f
-            val pointer = Path().apply {
-                moveTo(x - b * 1.35f, edge - dir * density)
-                quadTo(x - b * 0.55f, edge, x - b * 0.28f, edge + dir * POINTER * density * 0.72f)
-                quadTo(x, edge + dir * POINTER * density * 1.18f, x + b * 0.28f, edge + dir * POINTER * density * 0.72f)
-                quadTo(x + b * 0.55f, edge, x + b * 1.35f, edge - dir * density)
-                close()
-            }
-            shape.op(pointer, Path.Op.UNION)
+            shape.bubble(rect, tipX, below, 26f * density, POINTER * density, density)
             invalidate()
         }
 

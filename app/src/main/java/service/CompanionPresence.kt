@@ -13,11 +13,13 @@ import android.os.SystemClock
 
 /**
  * Decides when the companion may be seen: only while the screen is on and the phone is unlocked, and only on the home
- * screen if the user wants it so. While it may not be seen nothing is drawn and nothing is watched but the unlocking.
+ * screen if the user wants it so; then it still comes for a moment when it has something to say about the screen time.
+ * While the phone is locked nothing is drawn and nothing is watched but the unlocking.
  */
 internal class CompanionPresence(
     private val context: Context,
     private val settings: CompanionSettings,
+    private val screenTime: ScreenTimeKeeper,
     /** [awayMs] is set at the first sight after an unlock: how long the phone was locked. */
     private val onChange: (isVisible: Boolean, awayMs: Long?) -> Unit
 ) {
@@ -25,8 +27,8 @@ internal class CompanionPresence(
         private const val LOCK_CHECK_MS = 800L
 
         /** [isHome] is null while it is not known which app is in front. */
-        fun maySee(isUnlocked: Boolean, place: CompanionPlace, isHome: Boolean?): Boolean =
-            isUnlocked && (place == CompanionPlace.EVERYWHERE || isHome == true)
+        fun maySee(isUnlocked: Boolean, place: CompanionPlace, isHome: Boolean?, isReminding: Boolean = false): Boolean =
+            isUnlocked && (place == CompanionPlace.EVERYWHERE || isHome == true || isReminding)
     }
 
     private val keyguard = context.getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
@@ -38,11 +40,18 @@ internal class CompanionPresence(
     private val away = AwayTime()
     private var isHome: Boolean? = null
     private var isVisible = false
+    private var homePackages = emptySet<String>()
 
-    private val homeScreen = HomeScreenWatcher(context) {
-        isHome = it
+    private val frontApp = FrontAppWatcher(context, screenTime.log) {
+        // the settings page of this app counts as home screen, so that the user sees the companion there
+        isHome = screenTime.log.front?.let { it in homePackages }
+        screenTime.look(isHome == true)
         update()
     }
+
+    /** It is only there to say something, and goes again afterwards. */
+    var isOnlyVisiting = false
+        private set
 
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -90,7 +99,7 @@ internal class CompanionPresence(
         context.unregisterReceiver(receiver)
         settings.stopWatching()
         ops.stopWatchingMode(accessListener)
-        homeScreen.stop()
+        frontApp.stop()
         handler.removeCallbacksAndMessages(null)
         // switched off by the user: then there is nobody to greet
         settings.lockedAt = 0L
@@ -103,21 +112,27 @@ internal class CompanionPresence(
         else if (!isUnlocked && !isSaved && offAt != null) settings.lockedAt = System.currentTimeMillis() - (now - offAt)
     }
 
-    private fun update() {
+    fun update() {
         // without the permission the home screen cannot be recognised; the settings page explains that
-        val place = if (UsageAccess.isAllowed(context)) settings.place else CompanionPlace.EVERYWHERE
-        if (isUnlocked && place == CompanionPlace.HOME_SCREEN) {
-            homeScreen.start()
+        val isAllowed = UsageAccess.isAllowed(context)
+        val place = if (isAllowed) settings.place else CompanionPlace.EVERYWHERE
+        val waitsForHome = place == CompanionPlace.HOME_SCREEN
+        if (isUnlocked && isAllowed && (waitsForHome || screenTime.isOn)) {
+            if (isHome == null) homePackages = findHomePackages(context) + context.packageName
+            frontApp.start(isQuick = waitsForHome, countsTime = screenTime.isOn)
         } else {
-            homeScreen.stop()
+            frontApp.stop()
             isHome = null
         }
+        if (!isUnlocked && screenTime.isReminding) screenTime.pause()
         val now = SystemClock.elapsedRealtime()
         if (isUnlocked) away.onUnlocked(now) else away.onLocked()
         rememberLock(now)
-        val visible = maySee(isUnlocked, place, isHome)
+        val visible = maySee(isUnlocked, place, isHome, screenTime.isReminding)
+        isOnlyVisiting = visible && !maySee(isUnlocked, place, isHome)
         if (visible == isVisible) return
         isVisible = visible
-        onChange(visible, if (visible) away.take() else null)
+        // the hello after an unlock waits for the home screen
+        onChange(visible, if (visible && !isOnlyVisiting) away.take() else null)
     }
 }

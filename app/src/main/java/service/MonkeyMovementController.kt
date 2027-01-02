@@ -15,7 +15,7 @@ import kotlin.random.Random
  * part of its body differently ([answerTap]), and after too many taps it turns away for a while ([sulk]). It also answers
  * to the battery of the phone ([react]), but never becomes slower with it. With a toy ([playWith]) it waits for orders of
  * [MonkeyPlay], which knows where the toy is. It feels when the phone is shaken ([feelShake]) and answers when headphones
- * are connected or the phone is laid on its face.
+ * are connected or the phone is laid on its face. If it has something to say ([comeToTell]), it comes and looks at the user.
  *
  * Each stage names one clip of blue-monkey.glb. The clips stand still inside the window; this class moves the window.
  * [step] is called once per drawn picture, and [clipTime] is the only clock, so clip and window always belong together.
@@ -362,6 +362,9 @@ class MonkeyMovementController(
         /** A toy nearer than this is not worth running, in monkey heights. */
         private const val RUN_AFTER = 0.55f
 
+        /** From here it need not come nearer to the middle to say something. */
+        private const val NEAR_MIDDLE = 0.25f
+
         private val CLIMBING = setOf(Stage.CLIMB_UP, Stage.CLIMB_DOWN, Stage.REST)
 
         /** Here the floor shakes under its feet. */
@@ -494,6 +497,11 @@ class MonkeyMovementController(
     val isInTheWay: Boolean
         get() = staysUp && stage in WAY_UP && plan.isEmpty()
     private var stays = false
+
+    /** It has come to say something, and afterwards it goes back to bed or stays again where it is. */
+    private var comesToMiddle = false
+    private var backToBed = false
+    private var backToStay = false
     private var wakesSoon = false
     private var naps = false
     private var waitsSeated = false
@@ -669,6 +677,68 @@ class MonkeyMovementController(
             in BEDS -> if (clipTime < STANDS_SEC) enter(Stage.IDLE) else wakesSoon = true
             else -> plan.removeAll(BEDS)
         }
+    }
+
+    // ------------------------------------------------------------ when it has something to say
+
+    /** It stands there, looks at the user and can speak. */
+    val mayTell: Boolean
+        get() = stage == Stage.HOPE && !entering
+
+    /** It is on its way to the place where it speaks, or does [first] before. */
+    val comesToTell: Boolean
+        get() = Stage.HOPE in plan
+
+    /**
+     * Comes to say something to the user, if it likes after the move [first]; then [mayTell] becomes true. It comes to the
+     * middle of the screen if [toMiddle], and runs in from the side if [fromOutside]. Returns false while it has no time:
+     * the user is doing something with it, or is typing. Afterwards [endTelling] must be called.
+     */
+    fun comeToTell(toMiddle: Boolean, fromOutside: Boolean = false, first: Stage? = null): Boolean {
+        val b = bounds ?: return false
+        if (fromOutside) {
+            if (staysUp) return false
+            backToBed = isAsleep && (!naps || brain.isNight)
+            backToStay = stays
+            stays = false
+            comesToMiddle = false
+            comeFromOutside(b, RUN_FROM)
+            plan.clear()
+            plan.add(Stage.HOPE)
+            walkTo = (b.minX + b.maxX) / 2f
+            enter(Stage.RUN)
+        } else {
+            val isBusy = plan.isNotEmpty() && stage !in MUSICAL && !isAsleep
+            if (hasNoTime || isBusy || (toy != null && !playsAlone) || stage == Stage.HELD) return false
+            val slept = isAsleep && (!naps || brain.isNight)
+            val stayed = stays
+            perform(*listOfNotNull(first, Stage.HOPE).toTypedArray(), toMiddle = toMiddle)
+            backToBed = slept
+            backToStay = stayed
+        }
+        if (brain.isNight) isQuiet = true
+        return true
+    }
+
+    /** Does this move while it speaks. */
+    fun showWhileTelling(move: Stage) {
+        if (stage == Stage.HOPE) doNow(move)
+    }
+
+    /** Everything is said, or not wanted any more. If it likes it does [last], and then goes on with what it did before. */
+    fun endTelling(last: Stage? = null) {
+        comesToMiddle = false
+        plan.remove(Stage.HOPE)
+        if (last != null) plan.add(last)
+        if (backToBed) {
+            naps = brain.isNight
+            plan.add(bed())
+        }
+        val stay = backToStay
+        backToBed = false
+        backToStay = false
+        if (stage == Stage.HOPE || stage == Stage.IDLE) next()
+        if (stay && stage !in ON_WALL) stays = true
     }
 
     // ------------------------------------------------------------ orders while it plays
@@ -881,8 +951,11 @@ class MonkeyMovementController(
         onSound(MonkeySound.HUFF)
     }
 
-    private fun perform(vararg stages: Stage) {
+    private fun perform(vararg stages: Stage, toMiddle: Boolean = false) {
         isQuiet = false
+        comesToMiddle = toMiddle
+        backToBed = false
+        backToStay = false
         plan.clear()
         wantedToy = null
         plan.addAll(stages)
@@ -901,6 +974,9 @@ class MonkeyMovementController(
     fun onHeld() {
         isQuiet = false
         plan.clear()
+        comesToMiddle = false
+        backToBed = false
+        backToStay = false
         stays = false
         entering = false
         liesFaceDown = false
@@ -1470,6 +1546,15 @@ class MonkeyMovementController(
                     walkTo = x
                     return enter(Stage.WALK)
                 }
+            }
+            if (s == Stage.HOPE && comesToMiddle) {
+                val way = (b.minX + b.maxX) / 2f - baseX
+                if (abs(way) > NEAR_MIDDLE * monkeyPx) {
+                    side = if (way < 0f) -1 else 1
+                    walkTo = baseX + way
+                    return enter(if (abs(way) > RUN_AFTER * monkeyPx) Stage.RUN else Stage.WALK)
+                }
+                comesToMiddle = false
             }
             plan.removeFirst()
             return enter(s)

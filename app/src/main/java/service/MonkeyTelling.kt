@@ -1,0 +1,185 @@
+package com.example.virtualcompanion.service
+
+/** What [MonkeyTelling] shows; separate from it, so that the order of things can be tested without a screen. */
+internal interface TellingStage {
+    /** The user does something else with the monkey, or has just unlocked the phone. */
+    val isBusy: Boolean
+
+    /** Shows the first words of the reminder, with the answers if it is a question. */
+    fun say(reminder: Reminder, idea: ScreenTimeIdea?)
+    fun sayThanks(minutes: Int)
+    fun closeSpeech()
+
+    /** The user can read it. */
+    fun onShown()
+    fun onAnswer(minutes: Int)
+    fun onNoAnswer()
+
+    /** Nothing more to say. */
+    fun onDone()
+}
+
+/**
+ * Leads the monkey through a [Reminder]: it waits until it has time, comes, speaks, maybe shows its idea, listens to the
+ * answer, and goes on with its life.
+ */
+internal class MonkeyTelling(
+    private val monkey: MonkeyMovementController, private val words: ScreenTimeWords, private val show: TellingStage
+) {
+    companion object {
+        /** So long it only speaks before it does what it has proposed. */
+        const val MOVE_AFTER_SEC = 2.6f
+        const val PROUD_AFTER_SEC = 0.5f
+        const val MESSAGE_SEC = 10f
+        const val QUESTION_SEC = 45f
+        const val PRAISE_SEC = 4.5f
+        const val THANKS_SEC = 3.6f
+
+        /** If it was only there for this, it waves and then goes away. */
+        const val GOODBYE_SEC = 2.3f
+    }
+
+    private enum class Step { NOTHING, WAITING, COMING, SPEAKING, THANKING, LEAVING }
+
+    private var step = Step.NOTHING
+    private var reminder: Reminder? = null
+    private var idea: ScreenTimeIdea? = null
+    private var isVisiting = false
+    private var comesIn = false
+    private var hasMoved = false
+    private var sec = 0f
+
+    /** It is coming or speaking, so nothing else should begin now. */
+    val isOn: Boolean
+        get() = step != Step.NOTHING && step != Step.WAITING
+
+    val isSpeaking: Boolean
+        get() = step == Step.SPEAKING || step == Step.THANKING
+
+    /** Something new to say, or null to take it back. */
+    fun remind(new: Reminder?, isVisiting: Boolean) {
+        if (new == null) {
+            if (step != Step.NOTHING) finish()
+            return
+        }
+        // only the minutes have changed while it was waiting or coming
+        val isSame = reminder != null && !isSpeaking && step != Step.LEAVING && reminder?.kind == new.kind
+        reminder = new
+        if (isSame) return
+        if (isOn) finish()
+        reminder = new
+        this.isVisiting = isVisiting
+        comesIn = isVisiting
+        step = Step.WAITING
+    }
+
+    fun step(dt: Float) {
+        val r = reminder ?: return
+        sec += dt
+        when (step) {
+            Step.NOTHING -> Unit
+            // for a visit it comes at once, because it must not be seen where it was before
+            Step.WAITING -> if (comesIn || !show.isBusy) {
+                val first = if (r.kind == ReminderKind.PRAISE) MonkeyMovementController.Stage.CHEER else null
+                if (monkey.comeToTell(toMiddle = r.kind == ReminderKind.ASK, fromOutside = comesIn, first = first)) {
+                    comesIn = false
+                    step = Step.COMING
+                }
+            }
+            Step.COMING -> when {
+                monkey.mayTell -> {
+                    idea = if (r.kind == ReminderKind.BREAK) words.idea(monkey.brain.dayTime) else null
+                    hasMoved = false
+                    begin(Step.SPEAKING)
+                    show.say(r, idea)
+                    show.onShown()
+                }
+                // the user has taken it away, or the keyboard has opened
+                !monkey.comesToTell -> step = Step.WAITING
+            }
+            Step.SPEAKING -> {
+                stand()
+                val isProud = r.kind == ReminderKind.PRAISE
+                val move = if (isProud) MonkeyMovementController.Stage.LOVE else idea?.move
+                if (move != null && !hasMoved && sec > if (isProud) PROUD_AFTER_SEC else MOVE_AFTER_SEC) {
+                    hasMoved = true
+                    monkey.showWhileTelling(move)
+                }
+                val most = when (r.kind) {
+                    ReminderKind.BREAK -> MESSAGE_SEC
+                    ReminderKind.ASK -> QUESTION_SEC
+                    ReminderKind.PRAISE -> PRAISE_SEC
+                }
+                if (sec > most || monkey.staysUp) dismiss()
+            }
+            Step.THANKING -> {
+                stand()
+                if (sec > THANKS_SEC || monkey.staysUp) leave()
+            }
+            // the user may still hold it
+            Step.LEAVING -> if (sec > GOODBYE_SEC && !show.isBusy) done()
+        }
+    }
+
+    /** After a tap or a cuddle it turns to the user again. */
+    private fun stand() {
+        if (monkey.stage == MonkeyMovementController.Stage.IDLE) monkey.waitForUser(hoping = true)
+    }
+
+    private fun begin(next: Step) {
+        step = next
+        sec = 0f
+    }
+
+    fun onAnswer(minutes: Int) {
+        if (step != Step.SPEAKING) return
+        show.onAnswer(minutes)
+        begin(Step.THANKING)
+        show.sayThanks(minutes)
+        monkey.showWhileTelling(MonkeyMovementController.Stage.SALUTE)
+    }
+
+    /** The user has closed the message, or has begun something else with the monkey. */
+    fun dismiss() {
+        when (step) {
+            Step.SPEAKING -> {
+                if (reminder?.kind == ReminderKind.ASK) show.onNoAnswer()
+                leave()
+            }
+            Step.THANKING -> leave()
+            Step.COMING -> {
+                monkey.endTelling()
+                step = Step.WAITING
+            }
+            else -> Unit
+        }
+    }
+
+    /** A tap on the monkey: a message goes away, a question stays. */
+    fun onTap() {
+        if (reminder?.kind != ReminderKind.ASK || step == Step.THANKING) dismiss()
+    }
+
+    private fun leave() {
+        show.closeSpeech()
+        if (!isVisiting) return done()
+        monkey.endTelling(MonkeyMovementController.Stage.WAVE)
+        begin(Step.LEAVING)
+    }
+
+    private fun done() {
+        finish()
+        show.onDone()
+    }
+
+    private fun finish() {
+        val wasOn = isOn && step != Step.LEAVING
+        step = Step.NOTHING
+        reminder = null
+        show.closeSpeech()
+        if (wasOn) monkey.endTelling()
+    }
+
+    /** Nobody can see it any more. */
+    fun onHidden() = finish()
+}

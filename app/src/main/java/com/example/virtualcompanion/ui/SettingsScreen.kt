@@ -3,6 +3,7 @@ package com.example.virtualcompanion.ui
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -68,6 +69,7 @@ data class SettingsState(
     val place: CompanionPlace,
     val mayDisplayOverApps: Boolean,
     val hasUsageAccess: Boolean,
+    val screenTime: Boolean,
     /** Null in a release: then there is no test section. */
     val test: TestChoice?
 )
@@ -89,7 +91,8 @@ fun SettingsScreen(
     onToyTest: (MonkeyToy) -> Unit,
     onPhoneTest: (PhoneTest) -> Unit,
     onOpenOverlaySettings: () -> Unit,
-    onOpenUsageSettings: () -> Unit
+    onOpenUsageSettings: () -> Unit,
+    onOpenScreenTime: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -153,6 +156,25 @@ fun SettingsScreen(
             }
         }
 
+        Spacer(Modifier.height(12.dp))
+        Group {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(role = Role.Button, onClick = onOpenScreenTime)
+                    .padding(horizontal = 16.dp, vertical = 14.dp)
+            ) {
+                Labels(R.string.screen_time, R.string.screen_time_hint, Modifier.weight(1f))
+                Text(
+                    stringResource(if (state.screenTime) R.string.on else R.string.off) + "  ›",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 12.dp)
+                )
+            }
+        }
+
         if (state.test != null) {
             GroupTitle(R.string.test_title)
             TestSection(state.test, onTest, onBatteryTest, onToyTest, onPhoneTest)
@@ -176,10 +198,10 @@ fun SettingsScreen(
     }
 }
 
-private val MAX_WIDTH = 560.dp
+internal val MAX_WIDTH = 560.dp
 
 @Composable
-private fun GroupTitle(@StringRes title: Int) = Text(
+internal fun GroupTitle(@StringRes title: Int) = Text(
     text = stringResource(title),
     style = MaterialTheme.typography.titleSmall,
     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -248,7 +270,7 @@ private fun TestSection(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun <T> Chips(all: List<Pair<T, Int>>, chosen: T?, onChoose: (T) -> Unit) {
+internal fun <T> Chips(all: List<Pair<T, Int>>, chosen: T?, onChoose: (T) -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         for ((value, label) in all) {
             FilterChip(value == chosen, onClick = { onChoose(value) }, label = { Text(stringResource(label)) })
@@ -257,7 +279,7 @@ private fun <T> Chips(all: List<Pair<T, Int>>, chosen: T?, onChoose: (T) -> Unit
 }
 
 @Composable
-private fun Group(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+internal fun Group(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Surface(
         shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.surface,
@@ -271,12 +293,12 @@ private fun Group(modifier: Modifier = Modifier, content: @Composable ColumnScop
 
 /** Between two rows of a [Group]. */
 @Composable
-private fun Line() = HorizontalDivider(
+internal fun Line() = HorizontalDivider(
     Modifier.padding(start = 16.dp), color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f)
 )
 
 @Composable
-private fun Labels(@StringRes title: Int, @StringRes hint: Int, modifier: Modifier = Modifier) {
+internal fun Labels(@StringRes title: Int, @StringRes hint: Int, modifier: Modifier = Modifier) {
     Column(modifier) {
         Text(
             stringResource(title),
@@ -294,7 +316,7 @@ private fun Labels(@StringRes title: Int, @StringRes hint: Int, modifier: Modifi
 }
 
 @Composable
-private fun SwitchRow(@StringRes title: Int, @StringRes hint: Int, isOn: Boolean, onChange: (Boolean) -> Unit) {
+internal fun SwitchRow(@StringRes title: Int, @StringRes hint: Int, isOn: Boolean, onChange: (Boolean) -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -327,7 +349,7 @@ private fun PlaceRow(place: CompanionPlace, chosen: CompanionPlace, onChoose: (C
 }
 
 @Composable
-private fun PermissionCard(@StringRes title: Int, @StringRes text: Int, @StringRes button: Int, onClick: () -> Unit) {
+internal fun PermissionCard(@StringRes title: Int, @StringRes text: Int, @StringRes button: Int, onClick: () -> Unit) {
     Group {
         Column(Modifier.padding(16.dp)) {
             Labels(title, text)
@@ -346,5 +368,5 @@ private fun PermissionCard(@StringRes title: Int, @StringRes text: Int, @StringR
 @Preview
 @Composable
 private fun SettingsPreview() = VirtualCompanionTheme {
-    SettingsScreen(SettingsState(true, true, true, true, true, true, true, CompanionSizeChoice.NORMAL, CompanionPlace.HOME_SCREEN, true, false, TestChoice()), {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
+    SettingsScreen(SettingsState(true, true, true, true, true, true, true, CompanionSizeChoice.NORMAL, CompanionPlace.HOME_SCREEN, true, false, true, TestChoice()), {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
 }

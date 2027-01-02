@@ -46,6 +46,12 @@ internal interface CompanionCharacter {
     fun onDragStart()
     fun onDragEnd()
 
+    /**
+     * There is something to say about the screen time; the character says it as soon as it has time. Null takes it back.
+     * [isVisiting] means that it has only appeared for this and goes away again afterwards.
+     */
+    fun remind(reminder: Reminder?, isVisiting: Boolean) = Unit
+
     /** The user changed the size by pinching; position and size are already in the window parameters. */
     fun onResized()
 }

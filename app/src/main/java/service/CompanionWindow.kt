@@ -130,16 +130,18 @@ internal class CompanionWindow(
 
     fun show() {
         isVisible = true
+        view.animate().cancel()
         view.alpha = 0f
         view.visibility = View.VISIBLE
-        view.animate().alpha(1f).setDuration(FADE_IN_MS)
+        view.animate().alpha(1f).setDuration(FADE_IN_MS).withEndAction(null)
     }
 
-    /** Hidden at once. Android then treats the window as if it was not there, also for touches. */
-    fun hide() {
+    /** Hidden at once, or [softly] in a moment. Android then treats the window as if it was not there, also for touches. */
+    fun hide(softly: Boolean = false) {
         isVisible = false
         view.animate().cancel()
-        view.visibility = View.GONE
+        if (softly) view.animate().alpha(0f).setDuration(FADE_IN_MS).withEndAction { if (!isVisible) view.visibility = View.GONE }
+        else view.visibility = View.GONE
     }
 
     /** Brings a new position or size from [params], a new [cut] and [isTouchable] to the screen. */

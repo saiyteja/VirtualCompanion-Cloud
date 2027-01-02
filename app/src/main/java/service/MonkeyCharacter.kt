@@ -7,6 +7,7 @@ import java.time.LocalDate
 /** The blue monkey: connects touch and menu with [MonkeyMovementController] and [MonkeyCompanion]. */
 internal class MonkeyCharacter(
     private val window: CompanionWindow,
+    private val screenTime: ScreenTimeKeeper,
     onHide: () -> Unit
 ) : CompanionCharacter {
 
@@ -52,7 +53,7 @@ internal class MonkeyCharacter(
         window, movement, sounds,
         screen = ::screen, isMenuOpen = { menu.isOpen }, closeMenu = { menu.dismiss() },
         isMusicPlaying = { musicWatcher.isPlaying && settings.dancesToMusic },
-        battery = battery, senses = senses
+        battery = battery, senses = senses, screenTime = screenTime
     )
     private var faceIndex = 0
 
@@ -199,6 +200,8 @@ internal class MonkeyCharacter(
     }
 
     override fun onDragEnd() = companion.onDragEnd()
+
+    override fun remind(reminder: Reminder?, isVisiting: Boolean) = companion.remind(reminder, isVisiting)
 
     override fun onResized() {
         menu.dismiss()
