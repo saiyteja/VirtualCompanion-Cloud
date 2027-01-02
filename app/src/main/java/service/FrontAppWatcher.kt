@@ -11,7 +11,6 @@ import android.os.HandlerThread
 import android.os.Looper
 import android.util.Log
 import java.time.LocalDate
-import java.time.ZoneId
 
 /** Reads the usage list of Android. It needs the permission "Usage access"; without it the list is empty. */
 internal class UsageReader(context: Context) {
@@ -41,10 +40,10 @@ internal class UsageReader(context: Context) {
 }
 
 /** What was open at midnight was opened before. */
-private const val BEFORE_MIDNIGHT_MS = 3_600_000L
+internal const val BEFORE_MIDNIGHT_MS = 3_600_000L
 
 /** Midnight at the beginning of today. */
-internal fun startOfToday(): Long = LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+internal fun startOfToday(): Long = LocalDate.now().startMs()
 
 private fun homeIntent() = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
 
@@ -148,22 +147,6 @@ internal class FrontAppWatcher(context: Context, private val log: UsageLog, priv
                 events.forEach(log::on)
                 if (run === this) onLook()
             }
-        }
-    }
-}
-
-/** How long every app was used today. */
-class UsedToday private constructor(private val log: UsageLog, private val sinceMs: Long, private val nowMs: Long) {
-    fun minutes(apps: Collection<String>): Int = (apps.sumOf { log.timeOf(it, sinceMs, nowMs) } / 60_000L).toInt()
-
-    companion object {
-        /** Takes a moment, so not on the main thread. */
-        fun read(context: Context): UsedToday {
-            val now = System.currentTimeMillis()
-            val today = startOfToday()
-            val log = UsageLog()
-            UsageReader(context).read(today - BEFORE_MIDNIGHT_MS, now).forEach(log::on)
-            return UsedToday(log, today, now)
         }
     }
 }

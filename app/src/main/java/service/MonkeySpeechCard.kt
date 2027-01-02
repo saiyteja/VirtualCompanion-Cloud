@@ -52,7 +52,13 @@ enum class SpeechLook(val picture: String, val top: Int, val bottom: Int, val ac
     BED("moon", 0xFF454AA0.toInt(), 0xFF1D2054.toInt(), 0xFFFFD978.toInt(), isNight = true),
     TIME_OVER("clock", 0xFFF1F4FF.toInt(), 0xFFC6D3FF.toInt(), 0xFF3B55E0.toInt()),
     MORE_TIME("sand", 0xFFF1F4FF.toInt(), 0xFFC6D3FF.toInt(), 0xFF3B55E0.toInt()),
-    PROUD("trophy", 0xFFFFF9DF.toInt(), 0xFFFFDF85.toInt(), 0xFF8A5600.toInt())
+    PROUD("trophy", 0xFFFFF9DF.toInt(), 0xFFFFDF85.toInt(), 0xFF8A5600.toInt());
+
+    fun top(dark: Boolean): Int = if (dark && !isNight) ColorUtils.blendARGB(accent, 0xFF17181F.toInt(), 0.62f) else top
+
+    fun bottom(dark: Boolean): Int = if (dark && !isNight) ColorUtils.blendARGB(accent, 0xFF101116.toInt(), 0.82f) else bottom
+
+    fun accent(dark: Boolean): Int = if (dark && !isNight) ColorUtils.blendARGB(accent, Color.WHITE, 0.62f) else accent
 }
 
 /** What is on a card: a picture, one or two lines, sometimes [minutes] to choose from, and [buttons]. */
@@ -142,11 +148,11 @@ internal class MonkeySpeechCard(context: Context, private val speech: Speech, on
     private val look = speech.look
     private val dark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
     private val isDeep = dark || look.isNight
-    private val top = if (dark && !look.isNight) ColorUtils.blendARGB(look.accent, 0xFF17181F.toInt(), 0.62f) else look.top
-    private val bottom = if (dark && !look.isNight) ColorUtils.blendARGB(look.accent, 0xFF101116.toInt(), 0.82f) else look.bottom
+    private val top = look.top(dark)
+    private val bottom = look.bottom(dark)
     private val ink = if (isDeep) Color.WHITE else 0xFF1B2140.toInt()
 
-    private val accent = if (dark && !look.isNight) ColorUtils.blendARGB(look.accent, Color.WHITE, 0.62f) else look.accent
+    private val accent = look.accent(dark)
 
     /** For what can be tapped but is not the main thing. */
     private val softly = if (isDeep) 0x2EFFFFFF else 0xD9FFFFFF.toInt()

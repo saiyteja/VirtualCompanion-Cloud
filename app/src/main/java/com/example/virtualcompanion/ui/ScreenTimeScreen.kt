@@ -40,7 +40,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -54,8 +53,7 @@ import com.example.virtualcompanion.R
 import com.example.virtualcompanion.service.AppGroup
 import com.example.virtualcompanion.service.AppGroups
 import com.example.virtualcompanion.service.ReminderKind
-import com.example.virtualcompanion.service.UsedToday
-import com.example.virtualcompanion.service.minutesText
+import com.example.virtualcompanion.service.Dashboard
 
 /** What the page "Screen time" shows. */
 data class ScreenTimeState(
@@ -65,7 +63,8 @@ data class ScreenTimeState(
     val groups: List<AppGroup>,
     /** All apps of the phone, or null while they are being read. */
     val apps: List<PhoneApp>?,
-    val used: UsedToday?,
+    /** Null while it is being read. */
+    val dashboard: Dashboard?,
     /** Whether a minute lasts a second. Null in a release: then there is no test section. */
     val isFast: Boolean?
 )
@@ -109,16 +108,18 @@ fun ScreenTimeScreen(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Title(R.string.screen_time, onBack)
-        Text(
-            stringResource(R.string.screen_time_intro),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier
-                .widthIn(max = MAX_WIDTH)
-                .fillMaxWidth()
-                .padding(start = 16.dp, end = 16.dp, bottom = 20.dp)
-        )
-        Group { SwitchRow(R.string.screen_time_on, R.string.screen_time_on_hint, state.isOn, onSwitch) }
+        if (!state.isOn) {
+            Text(
+                stringResource(R.string.screen_time_intro),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier
+                    .widthIn(max = MAX_WIDTH)
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 16.dp, bottom = 20.dp)
+            )
+            Group { SwitchRow(R.string.screen_time_on, R.string.screen_time_on_hint, false, onSwitch) }
+        }
 
         AnimatedVisibility(state.isOn && !state.hasUsageAccess) {
             Column {
@@ -133,11 +134,18 @@ fun ScreenTimeScreen(
                     R.string.screen_time_needs_companion, R.string.screen_time_needs_companion_hint,
                     R.string.screen_time_switch_on, onSwitchOnCompanion
                 )
+                Spacer(Modifier.height(12.dp))
             }
         }
 
-        AnimatedVisibility(state.isOn) {
+        // everything comes at once, so that nothing moves away while the days are still being read
+        AnimatedVisibility(state.isOn && (!state.hasUsageAccess || state.dashboard != null)) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                if (state.hasUsageAccess && state.dashboard != null && state.dashboard.apps.isNotEmpty()) {
+                    DashboardCards(state.dashboard, state.apps.orEmpty())
+                }
+                GroupTitle(R.string.screen_time_settings)
+                Group { SwitchRow(R.string.screen_time_on, R.string.screen_time_on_hint, true, onSwitch) }
                 GroupTitle(R.string.screen_time_apps)
                 if (state.groups.isEmpty()) Group {
                     Labels(R.string.screen_time_none, R.string.screen_time_none_hint, Modifier.padding(16.dp))
@@ -177,7 +185,9 @@ fun ScreenTimeScreen(
 }
 
 private val TEST_KINDS = listOf(
-    ReminderKind.BREAK to R.string.test_break, ReminderKind.ASK to R.string.test_ask, ReminderKind.PRAISE to R.string.test_praise
+    ReminderKind.BREAK to R.string.test_break, ReminderKind.ASK to R.string.test_ask, ReminderKind.PRAISE to R.string.test_praise,
+    ReminderKind.OPENED_LESS to R.string.test_opened_less, ReminderKind.OPENED_MORE to R.string.test_opened_more,
+    ReminderKind.CLOSED_LESS to R.string.test_closed_less
 )
 
 @Composable
@@ -201,10 +211,6 @@ private fun Title(@StringRes title: Int, onBack: () -> Unit) = Row(
     )
 }
 
-@Composable
-private fun usedText(minutes: Int, @StringRes text: Int = R.string.today): String =
-    if (minutes == 0) stringResource(R.string.today_none) else stringResource(text, minutesText(LocalContext.current, minutes))
-
 /** One group, or one app with its own times. Opened it can be changed. */
 @Composable
 private fun GroupCard(
@@ -219,9 +225,8 @@ private fun GroupCard(
             group.name.orEmpty(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface
         )
-        if (state.used != null) Hint(usedText(state.used.minutes(group.apps), R.string.together))
     }
-    for (app in apps) AppRow(app, state.used?.let { usedText(it.minutes(listOf(app.id))) }) {
+    for (app in apps) AppRow(app, null) {
         if (isOpen) {
             if (isGroup && group.apps.size > 1) TextButton(onClick = { onGroups(AppGroups.single(state.groups, app.id)) }) {
                 Text(stringResource(R.string.own_timer))

@@ -39,6 +39,7 @@ internal class MonkeyTelling(
         const val MESSAGE_SEC = 10f
         const val QUESTION_SEC = 45f
         const val PRAISE_SEC = 4.5f
+        const val COMPARE_SEC = 6.5f
         const val THANKS_SEC = 3.6f
 
         /** If it was only there for this, it waves and then goes away. */
@@ -95,7 +96,7 @@ internal class MonkeyTelling(
             Step.NOTHING -> Unit
             // for a visit it comes at once, because it must not be seen where it was before
             Step.WAITING -> if (comesIn || !show.isBusy) {
-                val first = if (r.kind == ReminderKind.PRAISE) MonkeyMovementController.Stage.CHEER else null
+                val first = if (r.kind.isAfterwards) MonkeyMovementController.Stage.CHEER else null
                 if (monkey.comeToTell(toMiddle = r.kind == ReminderKind.ASK, fromOutside = comesIn, first = first, goesOn = staysForNext)) {
                     comesIn = false
                     staysForNext = false
@@ -115,9 +116,12 @@ internal class MonkeyTelling(
             }
             Step.SPEAKING -> {
                 stand()
-                val isProud = r.kind == ReminderKind.PRAISE
-                val move = if (isProud) MonkeyMovementController.Stage.LOVE else idea?.move
-                if (move != null && !hasMoved && sec > if (isProud) PROUD_AFTER_SEC else MOVE_AFTER_SEC) {
+                val move = when (r.kind) {
+                    ReminderKind.PRAISE, ReminderKind.CLOSED_LESS, ReminderKind.OPENED_LESS -> MonkeyMovementController.Stage.LOVE
+                    ReminderKind.OPENED_MORE -> MonkeyMovementController.Stage.SALUTE
+                    ReminderKind.BREAK, ReminderKind.ASK -> idea?.move
+                }
+                if (move != null && !hasMoved && sec > if (idea == null) PROUD_AFTER_SEC else MOVE_AFTER_SEC) {
                     hasMoved = true
                     monkey.showWhileTelling(move)
                 }
@@ -125,6 +129,7 @@ internal class MonkeyTelling(
                     ReminderKind.BREAK -> MESSAGE_SEC
                     ReminderKind.ASK -> QUESTION_SEC
                     ReminderKind.PRAISE -> PRAISE_SEC
+                    ReminderKind.OPENED_LESS, ReminderKind.OPENED_MORE, ReminderKind.CLOSED_LESS -> COMPARE_SEC
                 }
                 if (sec > most || monkey.staysUp) dismiss()
             }

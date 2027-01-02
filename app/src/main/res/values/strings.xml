@@ -43,9 +43,6 @@
     <string name="screen_time_none_hint">Add the apps you want to use less</string>
     <string name="on">On</string>
     <string name="off">Off</string>
-    <string name="today">%1$s today</string>
-    <string name="today_none">Not used today</string>
-    <string name="together">%1$s today, all together</string>
     <string name="times">Message %1$d min · Question %2$d min</string>
     <string name="times_each">Each app: message %1$d min · question %2$d min</string>
     <string name="break_after">Message after</string>
@@ -77,8 +74,45 @@
     <string name="test_break">Message</string>
     <string name="test_ask">Question</string>
     <string name="test_praise">Stopped by myself</string>
+    <string name="test_opened_less">Opened: less</string>
+    <string name="test_opened_more">Opened: more</string>
+    <string name="test_closed_less">Left: less</string>
     <string name="test_fast">A minute lasts one second</string>
     <string name="test_fast_hint">Open one of your apps: the message comes after 15 seconds, the question after 30. Counting starts when you switch this on</string>
+
+    <!-- Screen time: the dashboard -->
+    <string name="screen_time_settings">Settings</string>
+    <string name="dash_today">Today</string>
+    <string name="dash_minutes">minutes</string>
+    <string name="dash_hours">hours</string>
+    <string name="dash_of">of %1$s for your apps</string>
+    <string name="dash_fresh">Nothing used yet. A good start!</string>
+    <string name="dash_calm">A calm day so far. Nicely done!</string>
+    <string name="dash_busy">Much of your time is used. Keep an eye on it!</string>
+    <string name="dash_proud">You stopped by yourself today. I am proud of you!</string>
+    <string name="dash_worried">That was a lot today. How about a break?</string>
+    <string name="dash_week">Last 7 days</string>
+    <string name="dash_week_hint">Tap a day to see its apps</string>
+    <string name="dash_day">%1$s: %2$s</string>
+    <string name="dash_unknown">not known</string>
+    <string name="dash_apps">Your apps today</string>
+    <string name="dash_used">%1$d</string>
+    <string name="dash_used_of">\u0020of %1$d min</string>
+    <string name="dash_left">%1$s left</string>
+    <string name="dash_over">Time is over</string>
+    <string name="dash_extra">%1$s extra</string>
+    <plurals name="dash_closed">
+        <item quantity="one">time closed\nby yourself</item>
+        <item quantity="other">times closed\nby yourself</item>
+    </plurals>
+    <plurals name="dash_added">
+        <item quantity="one">time you added\nmore minutes</item>
+        <item quantity="other">times you added\nmore minutes</item>
+    </plurals>
+    <string name="dash_scroll">Doomscrolling today*</string>
+    <string name="dash_scroll_note_one">* All the time in %1$s, not only short videos.</string>
+    <string name="dash_scroll_note">* All the time in %1$s and %2$s together, not only short videos.</string>
+    <string name="dash_scroll_similar">similar apps</string>
 
     <!-- Screen time: what the companion says. The first place is the app, the second the time.
          The ones with "scroll" are for the apps with endless short videos -->
@@ -127,6 +161,22 @@
     <string name="praise_scroll_1">You stopped doomscrolling by yourself. Well done!</string>
     <string name="praise_scroll_2">No more doomscrolling. I am proud of you!</string>
     <string name="praise_scroll_3">Doomscrolling over. Now there is time for something else!</string>
+    <!-- Two days compared: the second place is the difference -->
+    <string name="opened_less_1">Yesterday you used %1$s %2$s less than the day before.</string>
+    <string name="opened_less_2">%2$s less on %1$s yesterday than the day before!</string>
+    <string name="opened_none">Yesterday you did not use %1$s at all.</string>
+    <string name="opened_more_1">Yesterday was %2$s more on %1$s than the day before.</string>
+    <string name="opened_more_2">%1$s took %2$s more yesterday than the day before.</string>
+    <string name="closed_less_1">Only %2$s on %1$s today.</string>
+    <string name="closed_less_2">Just %2$s on %1$s until now.</string>
+    <string name="closed_half">By this time yesterday it was %1$s. That is just half!</string>
+    <string name="closed_before">By this time yesterday it was %1$s.</string>
+    <string name="keep_up_1">Keep it up!</string>
+    <string name="keep_up_2">You are doing great!</string>
+    <string name="keep_up_3">I am proud of you!</string>
+    <string name="new_day_1">Today is a new day. You can do it!</string>
+    <string name="new_day_2">Let us make today a calmer one.</string>
+    <string name="new_day_3">That is okay. Today you start again!</string>
     <string name="idea_stretch">Let us stretch for a moment.</string>
     <string name="idea_water">How about a glass of water?</string>
     <string name="idea_window">Look out of the window for a moment. Your eyes will like it.</string>

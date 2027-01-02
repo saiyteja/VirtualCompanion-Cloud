@@ -2,9 +2,11 @@ package com.example.virtualcompanion.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import com.example.virtualcompanion.R
 
 // Set of Material typography styles to start with
 val Typography = Typography(
@@ -32,3 +34,17 @@ val Typography = Typography(
     )
     */
 )
+
+private val Fredoka = FontFamily(
+    Font(R.font.fredoka_medium, FontWeight.Medium), Font(R.font.fredoka_semibold, FontWeight.SemiBold)
+)
+
+/** The round letters of what the monkey says, for the pages that belong to it. */
+val RoundTypography = with(Typography()) {
+    fun TextStyle.round() = copy(fontFamily = Fredoka)
+    Typography(
+        displayLarge.round(), displayMedium.round(), displaySmall.round(), headlineLarge.round(), headlineMedium.round(),
+        headlineSmall.round(), titleLarge.round(), titleMedium.round(), titleSmall.round(), bodyLarge.round(), bodyMedium.round(),
+        bodySmall.round(), labelLarge.round(), labelMedium.round(), labelSmall.round()
+    )
+}
