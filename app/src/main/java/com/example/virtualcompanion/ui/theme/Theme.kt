@@ -11,6 +11,9 @@ import androidx.compose.ui.graphics.Color
 private val DarkColorScheme = darkColorScheme(
     primary = BlueLight,
     onPrimary = Color(0xFF00264F),
+    // chosen chips and round buttons
+    secondaryContainer = Color(0xFF1F3B66),
+    onSecondaryContainer = Color(0xFFDCE8FF),
     background = PageDark,
     onBackground = TextDark,
     surface = CardDark,
@@ -24,6 +27,9 @@ private val DarkColorScheme = darkColorScheme(
 private val LightColorScheme = lightColorScheme(
     primary = Blue,
     onPrimary = Color.White,
+    // chosen chips and round buttons
+    secondaryContainer = Color(0xFFD6E4FF),
+    onSecondaryContainer = Color(0xFF0C2A5E),
     background = PageLight,
     onBackground = TextLight,
     surface = CardLight,

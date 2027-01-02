@@ -17,8 +17,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.virtualcompanion.service.AppGroup
+import com.example.virtualcompanion.service.AppKind
 import com.example.virtualcompanion.service.CompanionService
 import com.example.virtualcompanion.service.Dashboard
+import com.example.virtualcompanion.service.IdeaChoice
 import com.example.virtualcompanion.service.ScreenDay
 import com.example.virtualcompanion.service.ScreenTimeDays
 import com.example.virtualcompanion.service.ScreenTimeSettings
@@ -49,6 +51,9 @@ class ScreenTimeActivity : ComponentActivity() {
     private var days by mutableStateOf(emptyMap<LocalDate, ScreenDay>())
     private var today by mutableStateOf<ScreenDay?>(null)
     private var isFast by mutableStateOf(false)
+    private var ideas by mutableStateOf(IdeaChoice())
+    private var kinds by mutableStateOf<Map<AppKind, List<String>>?>(null)
+    private var isSorted by mutableStateOf(true)
     private var readOn: LocalDate? = null
     private var readFor = emptySet<String>()
 
@@ -56,16 +61,29 @@ class ScreenTimeActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         groups = settings.groups.orEmpty()
+        ideas = settings.ideas
+        isSorted = settings.isSorted
         val hasTests = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
         setContent {
             val dashboard = remember(groups, apps, days, today) { dashboard() }
+            val sorted = remember(groups, kinds, isSorted) { kinds?.takeIf { !isSorted }?.let { PhoneApps.sort(this, groups, it) } }
             VirtualCompanionTheme(typography = RoundTypography) {
                 ScreenTimeScreen(
                     state = ScreenTimeState(
-                        isOn, hasUsageAccess, CompanionService.isRunning, groups, apps, dashboard, if (hasTests) isFast else null
+                        isOn, hasUsageAccess, CompanionService.isRunning, groups, apps, dashboard, if (hasTests) isFast else null,
+                        ideas, sorted?.takeIf { it != groups }
                     ),
                     onSwitch = ::switch,
                     onGroups = ::save,
+                    onSort = { new ->
+                        new?.let(::save)
+                        settings.isSorted = true
+                        isSorted = true
+                    },
+                    onIdeas = {
+                        settings.ideas = it
+                        ideas = it
+                    },
                     onOpenUsageSettings = { openSettings(Settings.ACTION_USAGE_ACCESS_SETTINGS) },
                     onSwitchOnCompanion = ::switchOnCompanion,
                     onTest = settings::test,
@@ -77,7 +95,10 @@ class ScreenTimeActivity : ComponentActivity() {
                 )
             }
         }
-        lifecycleScope.launch { apps = withContext(Dispatchers.IO) { PhoneApps.all(this@ScreenTimeActivity) } }
+        lifecycleScope.launch {
+            kinds = withContext(Dispatchers.IO) { PhoneApps.kinds(this@ScreenTimeActivity) }
+            apps = withContext(Dispatchers.IO) { PhoneApps.all(this@ScreenTimeActivity) }
+        }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 val app = applicationContext
@@ -100,7 +121,7 @@ class ScreenTimeActivity : ComponentActivity() {
 
     private fun dashboard(): Dashboard? {
         val there = apps?.mapTo(mutableSetOf()) { it.id } ?: return null
-        return Dashboard.of(groups, days, today ?: return null) { it in there }
+        return Dashboard.of(groups.filterNot { it.isQuiet }, days, today ?: return null) { it in there }
     }
 
     override fun onResume() {
@@ -112,8 +133,12 @@ class ScreenTimeActivity : ComponentActivity() {
     }
 
     private fun switch(on: Boolean) {
-        // the first time it proposes the best known ones
-        if (on && settings.groups == null) save(PhoneApps.suggested(this))
+        // the first time it puts all known apps into their categories
+        if (on && settings.groups == null) {
+            save(PhoneApps.sort(this, emptyList(), PhoneApps.kinds(this)))
+            settings.isSorted = true
+            isSorted = true
+        }
         settings.isOn = on
         isOn = on
     }

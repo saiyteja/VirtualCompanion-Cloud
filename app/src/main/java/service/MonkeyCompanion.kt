@@ -127,7 +127,7 @@ internal class MonkeyCompanion(
         override val userIsBusy get() = this@MonkeyCompanion.userIsBusy
         override val isBusy get() = userIsBusy || shownSec < BATTERY_AFTER_SEC
 
-        override fun say(reminder: Reminder, idea: ScreenTimeIdea?) {
+        override fun say(reminder: Reminder, idea: MonkeyIdea?) {
             speak(reminder, idea)
             if (!monkey.brain.isNight) sounds.play(MonkeySound.POP)
         }
@@ -158,7 +158,8 @@ internal class MonkeyCompanion(
         override fun onNoAnswer() = screenTime.onNoAnswer()
         override fun onDone() = screenTime.end()
     }
-    private val words = ScreenTimeWords()
+    private val screenTimeSettings = ScreenTimeSettings(context)
+    private val words = ScreenTimeWords(choice = screenTimeSettings::ideas)
     private val telling: MonkeyTelling = MonkeyTelling(monkey, words, speaking)
 
     private var place = screen()
@@ -341,20 +342,20 @@ internal class MonkeyCompanion(
     /** It has something to say, or nothing any more. */
     fun remind(reminder: Reminder?, isVisiting: Boolean) = telling.remind(reminder, isVisiting)
 
-    private fun speak(reminder: Reminder, idea: ScreenTimeIdea?) {
+    private fun speak(reminder: Reminder, idea: MonkeyIdea?) {
         // if it compares two days, what matters is the difference
         val isDifference = reminder.kind.isWelcome || reminder.kind == ReminderKind.OPENED_LESS || reminder.kind == ReminderKind.OPENED_MORE
         val time = minutesText(if (isDifference) abs(reminder.minutes - reminder.before) else reminder.minutes)
         val isQuestion = reminder.kind == ReminderKind.ASK
         val look = when (reminder.kind) {
-            ReminderKind.BREAK -> idea?.look ?: SpeechLook.PLANT
+            ReminderKind.BREAK, ReminderKind.LEFT_LATE -> idea?.look ?: SpeechLook.PLANT
             ReminderKind.ASK -> SpeechLook.TIME_OVER
             ReminderKind.PRAISE, ReminderKind.OPENED_LESS, ReminderKind.WELCOME_TODAY, ReminderKind.WELCOME_YESTERDAY -> SpeechLook.PROUD
             ReminderKind.OPENED_MORE -> SpeechLook.MORE_TIME
             ReminderKind.CLOSED_LESS -> SpeechLook.PLANT
         }
         val below = when (reminder.kind) {
-            ReminderKind.BREAK -> idea?.let { context.getString(it.text) }
+            ReminderKind.BREAK, ReminderKind.LEFT_LATE -> idea?.text(context)
             ReminderKind.ASK -> context.getString(words.stop())
             ReminderKind.PRAISE -> null
             else -> context.getString(words.below(reminder), minutesText(reminder.before))

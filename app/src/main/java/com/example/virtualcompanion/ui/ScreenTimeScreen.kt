@@ -5,6 +5,8 @@ import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -20,7 +22,9 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
@@ -40,6 +44,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -52,8 +58,10 @@ import com.example.virtualcompanion.PhoneApp
 import com.example.virtualcompanion.R
 import com.example.virtualcompanion.service.AppGroup
 import com.example.virtualcompanion.service.AppGroups
-import com.example.virtualcompanion.service.ReminderKind
+import com.example.virtualcompanion.service.AppKind
 import com.example.virtualcompanion.service.Dashboard
+import com.example.virtualcompanion.service.IdeaChoice
+import com.example.virtualcompanion.service.ReminderKind
 
 /** What the page "Screen time" shows. */
 data class ScreenTimeState(
@@ -66,7 +74,10 @@ data class ScreenTimeState(
     /** Null while it is being read. */
     val dashboard: Dashboard?,
     /** Whether a minute lasts a second. Null in a release: then there is no test section. */
-    val isFast: Boolean?
+    val isFast: Boolean?,
+    val ideas: IdeaChoice = IdeaChoice(),
+    /** The groups after sorting the apps into the ready-made categories, or null if that is done or not wanted. */
+    val sorted: List<AppGroup>? = null
 )
 
 private const val NO_PICKER = -1
@@ -77,6 +88,9 @@ fun ScreenTimeScreen(
     state: ScreenTimeState,
     onSwitch: (Boolean) -> Unit,
     onGroups: (List<AppGroup>) -> Unit,
+    /** With the sorted groups, or null if the user does not want that. */
+    onSort: (List<AppGroup>?) -> Unit,
+    onIdeas: (IdeaChoice) -> Unit,
     onOpenUsageSettings: () -> Unit,
     onSwitchOnCompanion: () -> Unit,
     onTest: (ReminderKind) -> Unit,
@@ -86,12 +100,20 @@ fun ScreenTimeScreen(
     /** The group that gets more apps, or one of the two numbers above. */
     var picksFor by rememberSaveable { mutableIntStateOf(NO_PICKER) }
     var opened by rememberSaveable { mutableIntStateOf(NO_PICKER) }
+    var showsIdeas by rememberSaveable { mutableStateOf(false) }
+    if (showsIdeas) {
+        BackHandler { showsIdeas = false }
+        IdeasScreen(state.ideas, onIdeas, onBack = { showsIdeas = false })
+        return
+    }
     if (picksFor != NO_PICKER) {
         BackHandler { picksFor = NO_PICKER }
         AppPicker(
             state, state.groups.find { it.id == picksFor },
-            onPicked = {
-                onGroups(it)
+            onPicked = { new ->
+                // a new group is open at once, to choose its picture and its times
+                new.find { group -> group.name != null && state.groups.none { it.id == group.id } }?.let { opened = it.id }
+                onGroups(new)
                 picksFor = NO_PICKER
             },
             onBack = { picksFor = NO_PICKER }
@@ -145,8 +167,22 @@ fun ScreenTimeScreen(
                     DashboardCards(state.dashboard, state.apps.orEmpty())
                 }
                 GroupTitle(R.string.screen_time_settings)
-                Group { SwitchRow(R.string.screen_time_on, R.string.screen_time_on_hint, true, onSwitch) }
+                Group {
+                    SwitchRow(R.string.screen_time_on, R.string.screen_time_on_hint, true, onSwitch)
+                    Line()
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(role = Role.Button) { showsIdeas = true }
+                            .padding(horizontal = 16.dp, vertical = 14.dp)
+                    ) {
+                        Labels(R.string.ideas, R.string.ideas_hint, Modifier.weight(1f))
+                        Text("›", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
                 GroupTitle(R.string.screen_time_apps)
+                AnimatedVisibility(state.sorted != null) { SortCard(onYes = { onSort(state.sorted) }, onNo = { onSort(null) }) }
                 if (state.groups.isEmpty()) Group {
                     Labels(R.string.screen_time_none, R.string.screen_time_none_hint, Modifier.padding(16.dp))
                 }
@@ -188,11 +224,11 @@ private val TEST_KINDS = listOf(
     ReminderKind.BREAK to R.string.test_break, ReminderKind.ASK to R.string.test_ask, ReminderKind.PRAISE to R.string.test_praise,
     ReminderKind.OPENED_LESS to R.string.test_opened_less, ReminderKind.OPENED_MORE to R.string.test_opened_more,
     ReminderKind.CLOSED_LESS to R.string.test_closed_less, ReminderKind.WELCOME_TODAY to R.string.test_welcome_today,
-    ReminderKind.WELCOME_YESTERDAY to R.string.test_welcome_yesterday
+    ReminderKind.WELCOME_YESTERDAY to R.string.test_welcome_yesterday, ReminderKind.LEFT_LATE to R.string.test_left_late
 )
 
 @Composable
-private fun Title(@StringRes title: Int, onBack: () -> Unit) = Row(
+internal fun Title(@StringRes title: Int, onBack: () -> Unit) = Row(
     verticalAlignment = Alignment.CenterVertically,
     modifier = Modifier
         .widthIn(max = MAX_WIDTH)
@@ -221,10 +257,11 @@ private fun GroupCard(
     val isGroup = group.name != null
     // apps that are not on the phone any more stay in the group, but there is nothing to see of them
     val apps = state.apps.orEmpty().filter { it.id in group.apps }
-    if (isGroup) Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 6.dp)) {
+    if (isGroup) Row(Modifier.padding(start = 12.dp, end = 16.dp, top = 12.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Image(rememberPicture("app_kinds/${group.look}.webp"), contentDescription = null, modifier = Modifier.size(44.dp))
         Text(
             group.name.orEmpty(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface
+            color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(start = 10.dp)
         )
     }
     for (app in apps) AppRow(app, null) {
@@ -242,18 +279,83 @@ private fun GroupCard(
     Line()
     AnimatedVisibility(isOpen) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Minutes(R.string.break_after, R.string.break_after_hint, group.breakMin) { onChange(group.copy(breakMin = it)) }
-            Minutes(R.string.ask_after, R.string.ask_after_hint, group.askMin) { onChange(group.copy(askMin = it)) }
-            if (isGroup) OutlinedButton(onClick = onAdd, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.add_to_group))
+            if (isGroup && group.kind == null) NameAndPicture(group, onChange)
+            if (!group.isQuiet) {
+                Minutes(R.string.break_after, R.string.break_after_hint, group.breakMin) { onChange(group.copy(breakMin = it)) }
+                Minutes(R.string.ask_after, R.string.ask_after_hint, group.askMin) { onChange(group.copy(askMin = it)) }
+                if (!group.hasUsualTimes) TextButton(onClick = { onChange(group.withUsualTimes()) }) { Text(stringResource(R.string.usual_times)) }
+            }
+            if (isGroup) {
+                OutlinedButton(onClick = onAdd, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.add_to_group)) }
+                TextButton(onClick = { onGroups(AppGroups.removeGroup(state.groups, group.id)) }, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.remove_group), color = MaterialTheme.colorScheme.error)
+                }
             }
         }
     }
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 16.dp, end = 4.dp)) {
         Column(Modifier.weight(1f)) {
-            if (!isOpen) Hint(stringResource(if (isGroup) R.string.times_each else R.string.times, group.breakMin, group.askMin))
+            if (group.isQuiet) Hint(stringResource(R.string.times_quiet))
+            else if (!isOpen) Hint(stringResource(if (isGroup) R.string.times_each else R.string.times, group.breakMin, group.askMin))
         }
         TextButton(onClick = { onOpen(!isOpen) }) { Text(stringResource(if (isOpen) R.string.done else R.string.change)) }
+    }
+}
+
+/** Proposes the ready-made categories to who has used the page before there were any. */
+@Composable
+private fun SortCard(onYes: () -> Unit, onNo: () -> Unit) = Column {
+    Group {
+        Column(Modifier.padding(16.dp)) {
+            Row(Modifier.padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                for (kind in listOf(AppKind.SOCIAL, AppKind.VIDEOS, AppKind.GAMES, AppKind.SHOPPING, AppKind.NEWS)) {
+                    Image(rememberPicture("app_kinds/${kind.picture}.webp"), contentDescription = null, modifier = Modifier.size(40.dp))
+                }
+            }
+            Labels(R.string.sort_title, R.string.sort_hint)
+            Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = onYes, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.sort_yes)) }
+                TextButton(onClick = onNo) { Text(stringResource(R.string.sort_no)) }
+            }
+        }
+    }
+    Spacer(Modifier.height(12.dp))
+}
+
+/** The pictures for own groups. */
+private val PICTURES = listOf("sport", "music", "book", "love", "games", "video", "social", "shopping", "news", "movies")
+
+private val AppGroup.look: String
+    get() = picture ?: kind?.picture ?: PICTURES[3]
+
+@Composable
+private fun NameAndPicture(group: AppGroup, onChange: (AppGroup) -> Unit) {
+    var name by rememberSaveable(group.id) { mutableStateOf(group.name.orEmpty()) }
+    OutlinedTextField(
+        name, {
+            name = it
+            // a group without a name would count as a single app
+            if (it.isNotBlank()) onChange(group.copy(name = it.trim()))
+        }, singleLine = true, label = { Text(stringResource(R.string.group_name)) }, modifier = Modifier.fillMaxWidth()
+    )
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        PICTURES.forEachIndexed { i, picture ->
+            val isChosen = picture == group.look
+            val words = stringResource(R.string.picture, i + 1)
+            Image(
+                rememberPicture("app_kinds/$picture.webp"), contentDescription = words,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(if (isChosen) MaterialTheme.colorScheme.primary.copy(alpha = 0.22f) else Color.Transparent)
+                    .selectable(isChosen, role = Role.RadioButton) { onChange(group.copy(picture = picture)) }
+                    .padding(6.dp)
+                    .size(44.dp)
+            )
+        }
     }
 }
 

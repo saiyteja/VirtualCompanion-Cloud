@@ -13,7 +13,8 @@ import android.os.SystemClock
 
 /**
  * Decides when the companion may be seen: only while the screen is on and the phone is unlocked, and only on the home
- * screen if the user wants it so; then it still comes for a moment when it has something to say about the screen time.
+ * screen if the user wants it so; then it still comes for a moment when it has something to say about the screen time. It is
+ * never there while an app uses the whole screen or a phone is held sideways.
  * While the phone is locked nothing is drawn and nothing is watched but the unlocking.
  */
 internal class CompanionPresence(
@@ -27,8 +28,9 @@ internal class CompanionPresence(
         private const val LOCK_CHECK_MS = 800L
 
         /** [isHome] is null while it is not known which app is in front. */
-        fun maySee(isUnlocked: Boolean, place: CompanionPlace, isHome: Boolean?, isReminding: Boolean = false): Boolean =
-            isUnlocked && (place == CompanionPlace.EVERYWHERE || isHome == true || isReminding)
+        fun maySee(
+            isUnlocked: Boolean, place: CompanionPlace, isHome: Boolean?, isReminding: Boolean = false, isFullScreen: Boolean = false
+        ): Boolean = isUnlocked && !isFullScreen && (place == CompanionPlace.EVERYWHERE || isHome == true || isReminding)
     }
 
     private val keyguard = context.getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
@@ -45,9 +47,15 @@ internal class CompanionPresence(
     private val frontApp = FrontAppWatcher(context, screenTime.log) {
         // the settings page of this app counts as home screen, so that the user sees the companion there
         isHome = screenTime.log.front?.let { it in homePackages }
-        screenTime.look(isHome == true)
+        screenTime.look(isHome == true, isFullScreen)
         update()
     }
+
+    private val screen = FullScreenWatcher(context, ::update)
+
+    /** Some home screens hide the status bar themselves. */
+    private val isFullScreen: Boolean
+        get() = screen.isSideways || screen.isBarHidden && isHome != true
 
     /** It is only there to say something, and goes again afterwards. */
     var isOnlyVisiting = false
@@ -100,6 +108,7 @@ internal class CompanionPresence(
         settings.stopWatching()
         ops.stopWatchingMode(accessListener)
         frontApp.stop()
+        screen.stop()
         handler.removeCallbacksAndMessages(null)
         // switched off by the user: then there is nobody to greet
         settings.lockedAt = 0L
@@ -124,6 +133,7 @@ internal class CompanionPresence(
             frontApp.stop()
             isHome = null
         }
+        if (isUnlocked) screen.start() else screen.stop()
         val now = SystemClock.elapsedRealtime()
         if (isUnlocked) away.onUnlocked(now)?.let(screenTime::onUnlocked)
         else {
@@ -131,7 +141,7 @@ internal class CompanionPresence(
             screenTime.onLocked()
         }
         rememberLock(now)
-        val visible = maySee(isUnlocked, place, isHome, screenTime.isReminding)
+        val visible = maySee(isUnlocked, place, isHome, screenTime.isReminding, isFullScreen)
         isOnlyVisiting = visible && !maySee(isUnlocked, place, isHome)
         if (visible == isVisible) return
         isVisible = visible

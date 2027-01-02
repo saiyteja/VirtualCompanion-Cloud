@@ -88,11 +88,23 @@ class UsageLog(private val keepMs: Long = 30 * 3_600_000L) {
  * Apps of which the user wants to use less. They have the same times, but each app has them for itself: the use of one
  * does not count for the others. [name] is null for a single app with its own times.
  * After [breakMin] minutes without a break comes a small message, and after [askMin] minutes of a day the question how
- * much longer it should be.
+ * much longer it should be. [kind] is set for the ready-made categories, and [picture] is what the user has chosen for an own
+ * one.
  */
 data class AppGroup(
-    val id: Int, val name: String?, val apps: List<String>, val breakMin: Int = BREAK_MIN, val askMin: Int = ASK_MIN
+    val id: Int, val name: String?, val apps: List<String>, val breakMin: Int = BREAK_MIN, val askMin: Int = ASK_MIN,
+    val kind: AppKind? = null, val picture: String? = null
 ) {
+    /** Only sorted: no times, no messages, and not on the dashboard. */
+    val isQuiet: Boolean
+        get() = kind?.isQuiet == true
+
+    /** The times are as proposed for this category. */
+    val hasUsualTimes: Boolean
+        get() = breakMin == (kind?.breakMin ?: BREAK_MIN) && askMin == (kind?.askMin ?: ASK_MIN)
+
+    fun withUsualTimes() = copy(breakMin = kind?.breakMin ?: BREAK_MIN, askMin = kind?.askMin ?: ASK_MIN)
+
     companion object {
         const val BREAK_MIN = 15
         const val ASK_MIN = 30
@@ -108,8 +120,29 @@ object AppGroups {
 
     private fun List<AppGroup>.freeId() = (maxOfOrNull { it.id } ?: 0) + 1
 
-    fun addTogether(all: List<AppGroup>, apps: List<String>, name: String): List<AppGroup> =
-        if (apps.isEmpty()) all else all.without(apps) + AppGroup(all.freeId(), name, apps)
+    fun addTogether(all: List<AppGroup>, apps: List<String>, name: String, picture: String? = null): List<AppGroup> =
+        if (apps.isEmpty()) all else all.without(apps) + AppGroup(all.freeId(), name, apps, picture = picture)
+
+    /**
+     * Puts the apps into their categories: those that are in no group yet, and those of the groups that were proposed by
+     * the first version and never changed ([isOld]). What the user has made stays as it is.
+     */
+    fun sort(
+        all: List<AppGroup>, found: Map<AppKind, List<String>>, name: (AppKind) -> String, isOld: (AppGroup) -> Boolean = { false }
+    ): List<AppGroup> {
+        val fixed = all.filterNot(isOld).flatMapTo(mutableSetOf()) { it.apps }
+        var groups = all
+        for (kind in AppKind.entries) {
+            val apps = found[kind].orEmpty() - fixed
+            if (apps.isEmpty()) continue
+            val old = groups.find { it.kind == kind }
+            groups = if (old != null) addTo(groups, old.id, apps)
+            else groups.without(apps) + AppGroup(maxOf(groups.freeId(), all.freeId()), name(kind), apps, kind = kind).withUsualTimes()
+        }
+        return groups
+    }
+
+    fun removeGroup(all: List<AppGroup>, id: Int): List<AppGroup> = all.filter { it.id != id }
 
     fun addEach(all: List<AppGroup>, apps: List<String>): List<AppGroup> =
         all.without(apps) + apps.mapIndexed { i, app -> AppGroup(all.freeId() + i, null, listOf(app)) }
@@ -121,13 +154,14 @@ object AppGroups {
     /** Takes one app out of its group; it keeps the times until the user changes them. */
     fun single(all: List<AppGroup>, app: String): List<AppGroup> {
         val old = all.find { app in it.apps } ?: return all
-        return all.without(listOf(app)) + old.copy(id = all.freeId(), name = null, apps = listOf(app))
+        return all.without(listOf(app)) + old.copy(id = all.freeId(), name = null, apps = listOf(app), kind = null, picture = null)
     }
 
     fun remove(all: List<AppGroup>, app: String): List<AppGroup> = all.without(listOf(app))
 
     fun write(all: List<AppGroup>): String = all.joinToString("\n") {
-        listOf(it.id, it.breakMin, it.askMin, it.apps.joinToString(","), it.name?.replace('\n', ' ') ?: "").joinToString("|")
+        val look = listOf(it.id, it.kind?.name.orEmpty(), it.picture.orEmpty()).joinToString(":")
+        listOf(look, it.breakMin, it.askMin, it.apps.joinToString(","), it.name?.replace('\n', ' ') ?: "").joinToString("|")
     }
 
     /** What cannot be read is left out. A group always has a name, so an empty one stands for none. */
@@ -135,9 +169,12 @@ object AppGroups {
         val parts = line.split("|", limit = 5)
         if (parts.size < 5) return@mapNotNull null
         val apps = parts[3].split(",").filter { it.isNotEmpty() }
+        // the first version had only the number
+        val look = parts[0].split(":")
         AppGroup(
-            parts[0].toIntOrNull() ?: return@mapNotNull null, parts[4].ifEmpty { null }, apps,
-            parts[1].toIntOrNull() ?: AppGroup.BREAK_MIN, parts[2].toIntOrNull() ?: AppGroup.ASK_MIN
+            look[0].toIntOrNull() ?: return@mapNotNull null, parts[4].ifEmpty { null }, apps,
+            parts[1].toIntOrNull() ?: AppGroup.BREAK_MIN, parts[2].toIntOrNull() ?: AppGroup.ASK_MIN,
+            AppKind.entries.find { it.name == look.getOrNull(1) }, look.getOrNull(2)?.ifEmpty { null }
         ).takeIf { apps.isNotEmpty() }
     }
 }
@@ -161,6 +198,9 @@ enum class ReminderKind {
     /** The user has left an app, and until now it was used less than yesterday until the same time. */
     CLOSED_LESS,
 
+    /** The time was over, but the app was in full screen, where the companion is not shown. So it says it afterwards. */
+    LEFT_LATE,
+
     /** Good news after an unlock: until now an app was used less than yesterday until the same time. */
     WELCOME_TODAY,
 
@@ -172,7 +212,7 @@ enum class ReminderKind {
 
     /** Said on the home screen, and not about the app in front. */
     val isAtHome: Boolean
-        get() = this == PRAISE || this == CLOSED_LESS || isWelcome
+        get() = this == PRAISE || this == CLOSED_LESS || this == LEFT_LATE || isWelcome
 }
 
 /**
@@ -198,6 +238,9 @@ class ScreenTimeCoach(saved: String = "") {
 
         /** An unanswered question comes back after so many minutes. */
         const val LATER_MIN = 5
+
+        /** After it was said on the home screen only then. */
+        const val MUCH_LATER_MIN = 15
 
         /** The app should be on the screen first. */
         const val SETTLE_MS = 3_000L
@@ -257,6 +300,7 @@ class ScreenTimeCoach(saved: String = "") {
         private set
     private var isShown = false
     private var isClosing = false
+    private var wasInFullScreen = false
 
     init {
         val lines = saved.split(";")
@@ -290,11 +334,11 @@ class ScreenTimeCoach(saved: String = "") {
 
     /**
      * [sinceMs] is the start of the day. For testing a minute can be shorter than it is. Without [before] it does not
-     * compare with other days.
+     * compare with other days. While an app [isFullScreen] nothing can be shown.
      */
     fun look(
         log: UsageLog, groups: List<AppGroup>, sinceMs: Long, nowMs: Long, isHome: Boolean, minuteMs: Long = 60_000L,
-        before: DaysBefore? = null
+        before: DaysBefore? = null, isFullScreen: Boolean = false
     ) {
         this.minuteMs = minuteMs
         if (sinceMs != this.sinceMs) {
@@ -314,7 +358,12 @@ class ScreenTimeCoach(saved: String = "") {
             current.kind.isAtHome -> !isHome
             else -> group?.id != current.group.id || app != current.app
         }
-        if (isOver) end()
+        if (isFullScreen && current?.kind == ReminderKind.ASK && !isShown) wasInFullScreen = true
+        if (isOver) {
+            val isLate = isHome && wasInFullScreen && !isShown && current?.kind == ReminderKind.ASK && !current.isTest
+            end()
+            if (isLate) reminder = Reminder(ReminderKind.LEFT_LATE, current.group, current.app, current.minutes)
+        }
         val hoped = hope != null
         hope?.let {
             if (nowMs > it.untilMs) hope = null
@@ -417,6 +466,7 @@ class ScreenTimeCoach(saved: String = "") {
         val mark = marks.getOrPut(r.app) { Mark() }
         when (r.kind) {
             ReminderKind.PRAISE -> Unit
+            ReminderKind.LEFT_LATE -> askAgainIn(r, MUCH_LATER_MIN)
             ReminderKind.OPENED_LESS, ReminderKind.OPENED_MORE, ReminderKind.WELCOME_YESTERDAY -> mark.openedDay = sinceMs
             ReminderKind.CLOSED_LESS, ReminderKind.WELCOME_TODAY -> mark.closedMs = nowMs
             ReminderKind.BREAK, ReminderKind.ASK -> {
@@ -451,9 +501,15 @@ class ScreenTimeCoach(saved: String = "") {
         marks.getOrPut(r.app) { Mark() }.askAtMs = usedMs + minutes * minuteMs
     }
 
+    /** Nobody can see it any more, because of full screen. A question will come again, a message was seen. */
+    fun onHidden() {
+        if (isShown && !isClosing) end()
+    }
+
     /** Everything is said, or the phone was locked. */
     fun end() {
         reminder = null
+        wasInFullScreen = false
         isShown = false
         isClosing = false
     }

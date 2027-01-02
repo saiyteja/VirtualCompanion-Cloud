@@ -123,7 +123,7 @@ private fun grown(value: Float, after: Int, millis: Int = 750): State<Float> = a
 )
 
 @Composable
-private fun rememberPicture(file: String): ImageBitmap {
+internal fun rememberPicture(file: String): ImageBitmap {
     val context = LocalContext.current
     return remember(file) { context.assets.open(file).use { BitmapFactory.decodeStream(it) }.asImageBitmap() }
 }

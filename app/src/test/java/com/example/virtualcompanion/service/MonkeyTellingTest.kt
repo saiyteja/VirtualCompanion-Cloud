@@ -21,10 +21,10 @@ class MonkeyTellingTest {
         override var isBusy = false
         override var userIsBusy = false
         val telling = MonkeyTelling(monkey, ScreenTimeWords(Random(seed)), this)
-        var idea: ScreenTimeIdea? = null
+        var idea: MonkeyIdea? = null
         var seconds = 0f
 
-        override fun say(reminder: Reminder, idea: ScreenTimeIdea?) { events += "say ${reminder.kind}"; this.idea = idea }
+        override fun say(reminder: Reminder, idea: MonkeyIdea?) { events += "say ${reminder.kind}"; this.idea = idea }
         override fun askMinutes(reminder: Reminder) { events += "how much" }
         override fun sayThanks(minutes: Int) { events += "thanks $minutes" }
         override fun closeSpeech() { if (events.lastOrNull() != "close") events += "close" }
@@ -87,7 +87,7 @@ class MonkeyTellingTest {
             s.remind(ReminderKind.BREAK)
             val seen = s.run(40f) { "done" in s.events }
             s.idea!!.move?.let { assertTrue("$it", it in seen) }
-            assertTrue(DayTime.DAY in s.idea!!.times)
+            assertTrue(DayTime.DAY in s.idea!!.preset!!.times)
         }
     }
 
@@ -278,7 +278,7 @@ class MonkeyTellingTest {
         assertTrue(night.monkey.isAsleep)
         night.remind(ReminderKind.BREAK)
         night.run(40f) { "done" in night.events }
-        assertTrue(DayTime.NIGHT in night.idea!!.times)
+        assertTrue(DayTime.NIGHT in night.idea!!.preset!!.times)
         night.run(25f)
         assertTrue("${night.monkey.stage}", night.monkey.isAsleep)
         val s = started()
@@ -310,7 +310,7 @@ class MonkeyTellingTest {
         val words = ScreenTimeWords(Random(4))
         for (time in DayTime.entries) {
             val all = List(60) { words.idea(time) }
-            assertTrue(all.all { time in it.times })
+            assertTrue(all.all { time in it!!.preset!!.times })
             assertTrue(all.zipWithNext().none { (a, b) -> a == b })
             assertTrue("$time", all.toSet().size >= 2)
         }
