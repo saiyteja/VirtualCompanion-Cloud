@@ -320,7 +320,8 @@ class MonkeyTellingTest {
     @Test
     fun itSpeaksOfDoomscrollingOnlyForAppsWithEndlessVideos() {
         val words = ScreenTimeWords(Random(3))
-        fun texts(app: String) = ReminderKind.entries.flatMap { kind ->
+        val kinds = listOf(ReminderKind.BREAK, ReminderKind.ASK, ReminderKind.PRAISE)
+        fun texts(app: String) = kinds.flatMap { kind ->
             listOf(false, true).flatMap { again ->
                 val r = Reminder(kind, AppGroup(1, null, listOf(app)), app, 15, isAgain = again)
                 List(20) { words.title(r) } + List(20) { words.more(r) }

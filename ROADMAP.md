@@ -22,6 +22,11 @@ Every milestone is listed first and starts only after approval. The app is relea
    a question with "Close" (opens the home screen) and "Add time", which leads to a second card with 5, 10 or 15 minutes;
    praise for who stops by themselves. Every app of a group has the times for itself. For apps with endless short videos it
    speaks of doomscrolling. Needs "Usage access", and everything stays on the phone
+11. Dashboard on the page "Screen time": a ring with the minutes of today, the monkey in the mood of the day, the last 7
+   days (a tap shows the apps of that day), every app with its time left, how often an app was closed by oneself or time was
+   added, and one number for doomscrolling. It does not compare days. The monkey does that: when an app is opened for
+   the first time on a day, yesterday against the day before; when it is left, today against yesterday until the same time,
+   only if it was less and at most every three hours. The days are kept on the phone for about three months
 
 ## Fixed after trying it on the real phone
 - After pinching to a new size in the air the monkey drops to the floor
@@ -31,7 +36,6 @@ Every milestone is listed first and starts only after approval. The app is relea
   a rectangle: small corners below the ears still belong to the monkey
 
 ## Next for screen time
-- **Dashboard** with the use of the apps over days
 - **Message after unlocking** now and then: less time on an app than yesterday, and the monkey cheers
 - Own categories, own timers for them and own ideas; to be discussed
 - Ask at the start how long it should be; one slow breath after the time is over; opened often; weekly look back;

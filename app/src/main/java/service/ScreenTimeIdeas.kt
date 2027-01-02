@@ -50,6 +50,11 @@ class ScreenTimeWords(private val random: Random = Random.Default) {
         val STOPS = listOf(R.string.ask_stop_1, R.string.ask_stop_2, R.string.ask_stop_3)
         val MORES = listOf(R.string.more_1, R.string.more_2, R.string.more_3)
         val MORES_SCROLL = listOf(R.string.more_scroll_1, R.string.more_scroll_2, R.string.more_scroll_3)
+        val OPENED_LESS = listOf(R.string.opened_less_1, R.string.opened_less_2)
+        val OPENED_MORE = listOf(R.string.opened_more_1, R.string.opened_more_2)
+        val CLOSED_LESS = listOf(R.string.closed_less_1, R.string.closed_less_2)
+        val KEEP_UP = listOf(R.string.keep_up_1, R.string.keep_up_2, R.string.keep_up_3)
+        val NEW_DAY = listOf(R.string.new_day_1, R.string.new_day_2, R.string.new_day_3)
         val PRAISES = listOf(R.string.praise_1, R.string.praise_2, R.string.praise_3)
         val PRAISES_SCROLL = listOf(R.string.praise_scroll_1, R.string.praise_scroll_2, R.string.praise_scroll_3)
     }
@@ -71,8 +76,20 @@ class ScreenTimeWords(private val random: Random = Random.Default) {
                     if (reminder.isAgain) if (scrolls) QUESTIONS_AGAIN_SCROLL else QUESTIONS_AGAIN
                     else if (scrolls) QUESTIONS_SCROLL else QUESTIONS
                 ReminderKind.PRAISE -> if (scrolls) PRAISES_SCROLL else PRAISES
+                ReminderKind.OPENED_LESS -> if (reminder.minutes == 0) return R.string.opened_none else OPENED_LESS
+                ReminderKind.OPENED_MORE -> OPENED_MORE
+                ReminderKind.CLOSED_LESS -> CLOSED_LESS
             }
         )
+    }
+
+    /** Below a comparison. The ones for the end of an app have a place for the earlier time. */
+    @StringRes
+    fun below(reminder: Reminder): Int = when (reminder.kind) {
+        ReminderKind.OPENED_MORE -> pick(NEW_DAY)
+        ReminderKind.CLOSED_LESS ->
+            if (reminder.minutes * 20 in reminder.before * 9..reminder.before * 11) R.string.closed_half else R.string.closed_before
+        else -> pick(KEEP_UP)
     }
 
     /** Below the question. */

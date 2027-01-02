@@ -9,6 +9,7 @@ import android.util.Log
 import android.view.WindowManager
 import com.example.virtualcompanion.R
 import com.example.virtualcompanion.renderer.FilamentRenderer
+import kotlin.math.abs
 
 /**
  * Brings the parts of the blue monkey together: movement, clips, sounds, touch, bubble, flying food, toys and sky. All of it advances
@@ -340,17 +341,26 @@ internal class MonkeyCompanion(
     fun remind(reminder: Reminder?, isVisiting: Boolean) = telling.remind(reminder, isVisiting)
 
     private fun speak(reminder: Reminder, idea: ScreenTimeIdea?) {
-        val time = minutesText(reminder.minutes)
+        // if it compares two days, what matters is the difference
+        val isOpened = reminder.kind == ReminderKind.OPENED_LESS || reminder.kind == ReminderKind.OPENED_MORE
+        val time = minutesText(if (isOpened) abs(reminder.minutes - reminder.before) else reminder.minutes)
         val isQuestion = reminder.kind == ReminderKind.ASK
         val look = when (reminder.kind) {
             ReminderKind.BREAK -> idea?.look ?: SpeechLook.PLANT
             ReminderKind.ASK -> SpeechLook.TIME_OVER
-            ReminderKind.PRAISE -> SpeechLook.PROUD
+            ReminderKind.PRAISE, ReminderKind.OPENED_LESS -> SpeechLook.PROUD
+            ReminderKind.OPENED_MORE -> SpeechLook.MORE_TIME
+            ReminderKind.CLOSED_LESS -> SpeechLook.PLANT
+        }
+        val below = when (reminder.kind) {
+            ReminderKind.BREAK -> idea?.let { context.getString(it.text) }
+            ReminderKind.ASK -> context.getString(words.stop())
+            ReminderKind.PRAISE -> null
+            else -> context.getString(words.below(reminder), minutesText(reminder.before))
         }
         open(
             Speech(
-                look, context.getString(words.title(reminder), appName(reminder.app), time),
-                if (isQuestion) context.getString(words.stop()) else idea?.let { context.getString(it.text) },
+                look, context.getString(words.title(reminder), appName(reminder.app), time), below,
                 icon = appIcon(reminder.app), marked = time,
                 buttons = if (!isQuestion) emptyList() else listOf(
                     closeButton(reminder, isMain = true),
