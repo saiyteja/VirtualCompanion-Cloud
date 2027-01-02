@@ -16,6 +16,10 @@ Every milestone is listed first and starts only after approval. The app is relea
 9. More faces and answers to the phone: grin, sad mouth, pout, round mouth, tongue and full cheeks; headphones connected
    or disconnected, phone shaken lightly or hard, phone laid on its face. Has its own switch, needs no permission, and the
    motion sensor is only on while the monkey can be seen
+10. Screen time (digital wellbeing), first version: the companion helps the user to notice and to stop by themselves, and
+   never closes or blocks an app. Apps are chosen by the user, known ones are proposed, with a timer for a group or for one
+   app. After 15 minutes without a break a small message with an idea that fits the time of day; after 30 minutes of a day
+   the question how much longer; praise for who stops by themselves. Needs "Usage access", and everything stays on the phone
 
 ## Fixed after trying it on the real phone
 - After pinching to a new size in the air the monkey drops to the floor
@@ -24,7 +28,16 @@ Every milestone is listed first and starts only after approval. The app is relea
 - Its window is only as wide and high as the body in each move, so the screen beside it can be touched. The window stays
   a rectangle: small corners below the ears still belong to the monkey
 
+## Next for screen time
+- **Dashboard** with the use of the apps over days
+- **Message after unlocking** now and then: less time on an app than yesterday, and the monkey cheers
+- Own categories, own timers for them and own ideas; to be discussed
+- Ask at the start how long it should be; one slow breath after the time is over; opened often; weekly look back;
+  earlier messages at bedtime
+- A move with a cup for the ideas with water, tea and coffee
+
 ## Before the release
+- Check the rules of Google Play for "Usage access" and the list of apps
 - Battery saving: 60 pictures per second at most while moving, 30 while calm, 15 asleep, nearly still after a few
   minutes of sleep; less with Battery Saver or a low battery; leave out hidden food. Measure on a real phone before and
   after.
@@ -32,5 +45,3 @@ Every milestone is listed first and starts only after approval. The app is relea
 ## Future ideas
 - **Reminders**: the character reminds the user of things. Open: reminders made in this app, or taken from a reminder
   app the user already has.
-- **Digital wellbeing**: a small friendly message from the character when an app has been open for a long time. Open:
-  which apps, after how long, and how it works with "Home screen only". Must be optional and stay on the phone.

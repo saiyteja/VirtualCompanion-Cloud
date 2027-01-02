@@ -16,8 +16,8 @@ import com.example.virtualcompanion.renderer.FilamentRenderer
 /**
  * Keeps the companion alive and puts its parts together:
  * [CompanionModel] says which character it is, [CompanionWindow] shows it, [CompanionPresence] knows when it may be
- * seen, [CompanionTouch] reads the fingers and [CompanionCharacter] ([MonkeyCharacter] or [ClassicCharacter]) decides
- * what it does.
+ * seen, [CompanionTouch] reads the fingers, [ScreenTimeKeeper] counts the time in the chosen apps, and
+ * [CompanionCharacter] ([MonkeyCharacter] or [ClassicCharacter]) decides what it does.
  */
 class CompanionService : Service() {
 
@@ -33,6 +33,8 @@ class CompanionService : Service() {
     private var character: CompanionCharacter? = null
     private var touch: CompanionTouch? = null
     private var presence: CompanionPresence? = null
+    private var goesSoftly = false
+    private val screenTime by lazy { ScreenTimeKeeper(this) }
     private val sizeSettings by lazy { CompanionSettings(this) }
 
     override fun onCreate() {
@@ -60,14 +62,17 @@ class CompanionService : Service() {
             val newWindow = createWindow(ACTIVE_MODEL, size)
             window = newWindow
             val newCharacter =
-                if (ACTIVE_MODEL.isMonkey) MonkeyCharacter(newWindow, ::hide) else ClassicCharacter(newWindow, ::hide)
+                if (ACTIVE_MODEL.isMonkey) MonkeyCharacter(newWindow, screenTime, ::hide) else ClassicCharacter(newWindow, ::hide)
             character = newCharacter
 
             newCharacter.prepare()
             touch = CompanionTouch(newWindow, size, newCharacter).also { it.attach() }
             sizeSettings.watchSize { touch?.applySize() }
             newWindow.add()
-            presence = CompanionPresence(this, CompanionSettings(this), ::setVisible).also { it.start() }
+            val newPresence = CompanionPresence(this, CompanionSettings(this), screenTime, ::setVisible)
+            presence = newPresence
+            screenTime.start(onSwitch = newPresence::update, onReminder = ::remind)
+            newPresence.start()
         } catch (e: Exception) {
             Log.e(LOG_TAG, "Failed to create floating character overlay", e)
             removeCharacter()
@@ -103,8 +108,18 @@ class CompanionService : Service() {
             touch?.release()
             character.onHidden()
             window.renderer.stop()
-            window.hide()
+            window.hide(goesSoftly)
         }
+    }
+
+    /** In an app where it is not shown, it appears for this and goes away when everything is said. */
+    private fun remind(reminder: Reminder?) {
+        val presence = presence ?: return
+        if (reminder == null) character?.remind(null, isVisiting = false)
+        goesSoftly = reminder == null && presence.isOnlyVisiting
+        presence.update()
+        goesSoftly = false
+        if (reminder != null) character?.remind(reminder, presence.isOnlyVisiting)
     }
 
     /** "Hide" in the menu. */
@@ -115,6 +130,7 @@ class CompanionService : Service() {
 
     private fun removeCharacter() {
         sizeSettings.stopWatching()
+        screenTime.stop()
         presence?.stop()
         presence = null
         touch = null

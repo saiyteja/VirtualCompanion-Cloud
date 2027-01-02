@@ -30,18 +30,25 @@ class CompanionPresenceTest {
     }
 
     @Test
+    fun withSomethingToSayItComesOutInOtherAppsButNeverOnTheLockScreen() {
+        assertTrue(CompanionPresence.maySee(true, HOME_SCREEN, false, isReminding = true))
+        assertFalse(CompanionPresence.maySee(false, HOME_SCREEN, false, isReminding = true))
+        assertFalse(CompanionPresence.maySee(false, EVERYWHERE, true, isReminding = true))
+    }
+
+    @Test
     fun frontAppFollowsTheNewestEntry() {
-        val front = FrontApp(setOf("launcher"))
-        assertNull(front.isHome)
-        front.onOpened("launcher", 100)
-        assertEquals(true, front.isHome)
-        front.onOpened("chat", 200)
-        assertEquals(false, front.isHome)
+        val log = UsageLog()
+        fun open(app: String, timeMs: Long) = log.on(AppEvent(app, "main", timeMs, true))
+        assertNull(log.front)
+        open("launcher", 100)
+        assertEquals("launcher", log.front)
+        open("chat", 200)
         // the same list is read again with some overlap
-        front.onOpened("launcher", 100)
-        front.onOpened("chat", 200)
-        assertEquals(false, front.isHome)
-        front.onOpened("launcher", 200)
-        assertEquals(true, front.isHome)
+        open("launcher", 100)
+        open("chat", 200)
+        assertEquals("chat", log.front)
+        open("launcher", 200)
+        assertEquals("launcher", log.front)
     }
 }

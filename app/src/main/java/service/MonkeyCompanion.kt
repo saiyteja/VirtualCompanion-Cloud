@@ -1,10 +1,12 @@
 package com.example.virtualcompanion.service
 
 import android.content.Context
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.Log
 import android.view.WindowManager
+import com.example.virtualcompanion.R
 import com.example.virtualcompanion.renderer.FilamentRenderer
 
 /**
@@ -20,7 +22,8 @@ internal class MonkeyCompanion(
     private val closeMenu: () -> Unit,
     private val isMusicPlaying: () -> Boolean,
     private val battery: MonkeyBattery,
-    private val senses: MonkeySenses
+    private val senses: MonkeySenses,
+    private val screenTime: ScreenTimeKeeper
 ) : MonkeyBubble.Listener {
 
     /** Size of the screen, height of the status bar and the places the monkey window may take. */
@@ -47,6 +50,9 @@ internal class MonkeyCompanion(
         private const val SEATED_LOWER = 0.13f
         private const val LYING_LOWER = 0.27f
 
+        /** A bubble points here while it stands. */
+        private const val CROWN = 0.10f
+
         /** Middle of the head while it stands. */
         private const val HEAD_Y = 0.31f
 
@@ -68,6 +74,9 @@ internal class MonkeyCompanion(
 
         /** After it has appeared the user first sees where it is, then it answers to the battery. */
         private const val BATTERY_AFTER_SEC = 0.8f
+
+        /** What the user can answer to the question how much longer, in minutes. */
+        private val MORE_MINUTES = listOf(5, 10, 15)
 
         /** The tired look comes in this time and goes twice as fast. */
         private const val TIRED_IN_SEC = 0.4f
@@ -110,6 +119,27 @@ internal class MonkeyCompanion(
     private val sky = MonkeySky(context, windowManager)
     private val flight = MonkeyFoodFlight(context, windowManager)
     private val bubble = MonkeyBubble(context, windowManager, { pictures.getValue(it) }, { toyPicture(it?.file ?: "tricks") }, sounds::play, this)
+
+    private val speech = MonkeySpeech(context, windowManager)
+    private val speaking = object : TellingStage {
+        override val isBusy get() = userIsBusy || shownSec < BATTERY_AFTER_SEC
+
+        override fun say(reminder: Reminder, idea: ScreenTimeIdea?) {
+            speak(reminder, idea)
+            if (!monkey.brain.isNight) sounds.play(MonkeySound.POP)
+        }
+
+        override fun sayThanks(minutes: Int) =
+            open(context.getString(R.string.thanks, minutesText(minutes)), context.getString(R.string.thanks_back))
+
+        override fun closeSpeech() = speech.close()
+        override fun onShown() = screenTime.onShown()
+        override fun onAnswer(minutes: Int) = screenTime.onAnswer(minutes)
+        override fun onNoAnswer() = screenTime.onNoAnswer()
+        override fun onDone() = screenTime.end()
+    }
+    private val words = ScreenTimeWords()
+    private val telling = MonkeyTelling(monkey, words, speaking)
 
     private var place = screen()
     private var screenAge = 0f
@@ -155,6 +185,8 @@ internal class MonkeyCompanion(
         if (monkey.isPetted) monkey.endPet()
         if (bubble.isOpen) monkey.goOn()
         bubble.remove()
+        telling.onHidden()
+        speech.remove()
         flight.setVisible(false)
         sky.hide()
     }
@@ -173,6 +205,7 @@ internal class MonkeyCompanion(
     fun detach() {
         renderer.onFrame = null
         bubble.remove()
+        speech.remove()
         flight.remove()
         toys.clear()
         sky.detach()
@@ -190,6 +223,7 @@ internal class MonkeyCompanion(
         touch(dt)
         followBattery(dt)
         followPhone(dt)
+        telling.step(dt)
         monkey.step(dt, place.bounds)
         playWithToys(dt)
 
@@ -238,7 +272,7 @@ internal class MonkeyCompanion(
 
     /** The toy goes at once when the user wants something else. */
     private fun playWithToys(dt: Float) {
-        if (play.isPlaying && (isMenuOpen() || bubble.isOpen || wantedList != null)) play.stop()
+        if (play.isPlaying && (telling.isOn || isMenuOpen() || bubble.isOpen || wantedList != null)) play.stop()
         val h = params.height
         val spot = MonkeyToyPaths.KICK
         play.step(
@@ -260,7 +294,7 @@ internal class MonkeyCompanion(
         monkey.brain.isCharging = battery.isCharging
         monkey.brain.isBatteryLow = battery.isTired
         val event = battery.event
-        if (event != null && shownSec > BATTERY_AFTER_SEC && !userIsBusy && monkey.react(event) != BatteryAnswer.LATER) {
+        if (event != null && shownSec > BATTERY_AFTER_SEC && !userIsBusy && !telling.isOn && monkey.react(event) != BatteryAnswer.LATER) {
             battery.onTold(event)
             if (event.isCable) sky.badge(battery.percent, isCharging = battery.isPlugged)
             tiredForSec = if (event == BatteryEvent.LOW) TIRED_ONCE_SEC else 0f
@@ -276,11 +310,49 @@ internal class MonkeyCompanion(
     /** The same with what happens to the phone in the hand: shaken, laid on its face, or something plugged into it. */
     private fun followPhone(dt: Float) {
         senses.step(dt)
-        val isBusy = userIsBusy || shownSec < BATTERY_AFTER_SEC
+        val isBusy = userIsBusy || telling.isOn || shownSec < BATTERY_AFTER_SEC
         monkey.feelShake(if (isBusy) Shake.NONE else senses.shake)
         val event = senses.event
         if (event != null && !isBusy && monkey.react(event)) senses.onTold(event)
     }
+
+    // ------------------------------------------------------------ the screen time
+
+    /** It has something to say, or nothing any more. */
+    fun remind(reminder: Reminder?, isVisiting: Boolean) = telling.remind(reminder, isVisiting)
+
+    private fun speak(reminder: Reminder, idea: ScreenTimeIdea?) {
+        val name = (if (reminder.isShared) reminder.group.name else null) ?: appName(reminder.app)
+        val title = context.getString(words.title(reminder), name, minutesText(reminder.minutes))
+        val isQuestion = reminder.kind == ReminderKind.ASK
+        open(
+            title, if (isQuestion) context.getString(R.string.ask_how_long) else idea?.let { context.getString(it.text) },
+            if (!isQuestion) emptyList() else MORE_MINUTES.map { m ->
+                MonkeySpeech.Answer(context.getString(R.string.more_minutes, m)) {
+                    sounds.play(MonkeySound.TAP)
+                    telling.onAnswer(m)
+                }
+            }
+        )
+    }
+
+    private fun open(title: String, text: String?, answers: List<MonkeySpeech.Answer> = emptyList()) {
+        refreshScreen()
+        speech.say(
+            title, text, answers, params.x + params.width / 2f, params.y + params.height * CROWN,
+            params.y + params.height * 0.97f, place.width, place.topInset,
+            onTap = if (answers.isEmpty()) telling::dismiss else null
+        )
+    }
+
+    private fun appName(app: String): String = try {
+        val packages = context.packageManager
+        packages.getApplicationLabel(packages.getApplicationInfo(app, 0)).toString()
+    } catch (_: PackageManager.NameNotFoundException) {
+        context.getString(R.string.this_app)
+    }
+
+    private fun minutesText(minutes: Int) = minutesText(context, minutes)
 
     private fun dressForNight(dt: Float) {
         val size = if (monkey.isTucked) 1f else (nightSize - dt / UNDRESS_SEC).coerceAtLeast(0f)
@@ -408,7 +480,7 @@ internal class MonkeyCompanion(
 
     /** The finger rests on it. Returns false if it rather rubs, so that the menu must not open. */
     fun onLongPress(): Boolean {
-        if (isRubbed) return false
+        if (isRubbed || telling.isOn) return false
         fingers.onLongPress()
         return true
     }
@@ -468,6 +540,7 @@ internal class MonkeyCompanion(
         if (isRubbed) return
         val spot = tapSpot
         trickIn = Float.NaN
+        if (telling.isSpeaking) return telling.onTap()
         if (fingers.onTap()) {
             bubble.close()
             return monkey.sulk()
@@ -492,6 +565,7 @@ internal class MonkeyCompanion(
     fun onDoubleTap() {
         if (isRubbed) return
         trickIn = Float.NaN
+        if (telling.isOn) return
         if (fingers.onTap()) {
             bubble.close()
             return monkey.sulk()
@@ -512,6 +586,7 @@ internal class MonkeyCompanion(
         trickIn = Float.NaN
         bubble.remove()
         flight.remove()
+        telling.dismiss()
         monkey.onHeld()
     }
 
@@ -525,6 +600,7 @@ internal class MonkeyCompanion(
         fingers.stop()
         play.stop()
         bubble.remove()
+        telling.dismiss()
         refreshScreen()
         monkey.windowHeightPx = params.height.toFloat()
         monkey.place(params.x.toFloat(), params.y.toFloat())
@@ -546,7 +622,7 @@ internal class MonkeyCompanion(
         if (!monkey.waitForUser(hoping = true)) return
         refreshScreen()
         val h = params.height
-        val crown = 0.10f + if (monkey.isLying) LYING_LOWER else if (monkey.isSeated) SEATED_LOWER else 0f
+        val crown = CROWN + if (monkey.isLying) LYING_LOWER else if (monkey.isSeated) SEATED_LOWER else 0f
         bubble.open(
             params.x + params.width / 2f, params.y + h * crown,
             params.y + h * 0.97f,

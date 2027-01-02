@@ -6,16 +6,20 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <!-- Only for "Home screen only"; the user allows it in the Android settings -->
+    <!-- Only for "Home screen only" and "Screen time"; the user allows it in the Android settings -->
     <uses-permission
         android:name="android.permission.PACKAGE_USAGE_STATS"
         tools:ignore="ProtectedPermissions" />
 
-    <!-- To find out which app is the home screen -->
+    <!-- To find out which app is the home screen, and for the list of apps under "Screen time" -->
     <queries>
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.HOME" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
         </intent>
     </queries>
 
@@ -40,6 +44,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".ScreenTimeActivity"
+            android:exported="false"
+            android:label="@string/screen_time"
+            android:parentActivityName=".MainActivity" />
 
         <service
             android:name=".service.CompanionService"
