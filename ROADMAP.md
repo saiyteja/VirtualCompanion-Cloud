@@ -27,6 +27,9 @@ Every milestone is listed first and starts only after approval. The app is relea
    added, and one number for doomscrolling. It does not compare days. The monkey does that: when an app is opened for
    the first time on a day, yesterday against the day before; when it is left, today against yesterday until the same time,
    only if it was less and at most every three hours. The days are kept on the phone for about three months
+12. Good news after an unlock: in the morning about yesterday, later about today, for the app with the most saved time, and
+   the monkey cheers. Never bad news; from 10 minutes on; at most twice a day with four hours in between; only after
+   5 minutes or more away, on the home screen, and not at night
 
 ## Fixed after trying it on the real phone
 - After pinching to a new size in the air the monkey drops to the floor
@@ -36,7 +39,6 @@ Every milestone is listed first and starts only after approval. The app is relea
   a rectangle: small corners below the ears still belong to the monkey
 
 ## Next for screen time
-- **Message after unlocking** now and then: less time on an app than yesterday, and the monkey cheers
 - Own categories, own timers for them and own ideas; to be discussed
 - Ask at the start how long it should be; one slow breath after the time is over; opened often; weekly look back;
   earlier messages at bedtime

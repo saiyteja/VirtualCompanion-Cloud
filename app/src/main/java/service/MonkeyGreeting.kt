@@ -72,10 +72,12 @@ internal class AwayTime {
         isUnlocked = false
     }
 
-    fun onUnlocked(now: Long) {
-        if (isUnlocked) return
+    /** Returns the time away if this is an unlock. */
+    fun onUnlocked(now: Long): Long? {
+        if (isUnlocked) return null
         isUnlocked = true
         awayMs = offAt?.let { now - it }
+        return awayMs
     }
 
     /** The companion can be seen now: how long the user was away, or null if this is not the first time since the unlock. */

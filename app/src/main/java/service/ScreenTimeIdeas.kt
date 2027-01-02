@@ -53,6 +53,10 @@ class ScreenTimeWords(private val random: Random = Random.Default) {
         val OPENED_LESS = listOf(R.string.opened_less_1, R.string.opened_less_2)
         val OPENED_MORE = listOf(R.string.opened_more_1, R.string.opened_more_2)
         val CLOSED_LESS = listOf(R.string.closed_less_1, R.string.closed_less_2)
+        val WELCOME_TODAY = listOf(R.string.welcome_today_1, R.string.welcome_today_2)
+        val WELCOME_TODAY_SCROLL = listOf(R.string.welcome_today_scroll_1, R.string.welcome_today_scroll_2)
+        val WELCOME_YESTERDAY_SCROLL = listOf(R.string.welcome_yesterday_scroll_1, R.string.welcome_yesterday_scroll_2)
+        val CHEERS = listOf(R.string.cheers_1, R.string.cheers_2, R.string.cheers_3)
         val KEEP_UP = listOf(R.string.keep_up_1, R.string.keep_up_2, R.string.keep_up_3)
         val NEW_DAY = listOf(R.string.new_day_1, R.string.new_day_2, R.string.new_day_3)
         val PRAISES = listOf(R.string.praise_1, R.string.praise_2, R.string.praise_3)
@@ -79,6 +83,12 @@ class ScreenTimeWords(private val random: Random = Random.Default) {
                 ReminderKind.OPENED_LESS -> if (reminder.minutes == 0) return R.string.opened_none else OPENED_LESS
                 ReminderKind.OPENED_MORE -> OPENED_MORE
                 ReminderKind.CLOSED_LESS -> CLOSED_LESS
+                ReminderKind.WELCOME_TODAY ->
+                    if (reminder.minutes == 0) return R.string.welcome_none
+                    else if (scrolls) WELCOME_TODAY_SCROLL else WELCOME_TODAY
+                ReminderKind.WELCOME_YESTERDAY ->
+                    if (reminder.minutes == 0) return R.string.opened_none
+                    else if (scrolls) WELCOME_YESTERDAY_SCROLL else OPENED_LESS
             }
         )
     }
@@ -89,6 +99,8 @@ class ScreenTimeWords(private val random: Random = Random.Default) {
         ReminderKind.OPENED_MORE -> pick(NEW_DAY)
         ReminderKind.CLOSED_LESS ->
             if (reminder.minutes * 20 in reminder.before * 9..reminder.before * 11) R.string.closed_half else R.string.closed_before
+        ReminderKind.WELCOME_TODAY -> if (reminder.minutes == 0) R.string.closed_before else pick(CHEERS)
+        ReminderKind.WELCOME_YESTERDAY -> pick(CHEERS)
         else -> pick(KEEP_UP)
     }
 

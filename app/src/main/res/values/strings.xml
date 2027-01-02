@@ -77,6 +77,8 @@
     <string name="test_opened_less">Opened: less</string>
     <string name="test_opened_more">Opened: more</string>
     <string name="test_closed_less">Left: less</string>
+    <string name="test_welcome_today">Unlocked: today</string>
+    <string name="test_welcome_yesterday">Unlocked: yesterday</string>
     <string name="test_fast">A minute lasts one second</string>
     <string name="test_fast_hint">Open one of your apps: the message comes after 15 seconds, the question after 30. Counting starts when you switch this on</string>
 
@@ -171,6 +173,17 @@
     <string name="closed_less_2">Just %2$s on %1$s until now.</string>
     <string name="closed_half">By this time yesterday it was %1$s. That is just half!</string>
     <string name="closed_before">By this time yesterday it was %1$s.</string>
+    <!-- After an unlock: only good news -->
+    <string name="welcome_today_1">%2$s less on %1$s than by this time yesterday!</string>
+    <string name="welcome_today_2">So far you used %1$s %2$s less than yesterday!</string>
+    <string name="welcome_today_scroll_1">%2$s less doomscrolling on %1$s than by this time yesterday!</string>
+    <string name="welcome_today_scroll_2">So far %2$s less doomscrolling on %1$s than yesterday!</string>
+    <string name="welcome_none">No %1$s yet today. Wow!</string>
+    <string name="welcome_yesterday_scroll_1">%2$s less doomscrolling on %1$s yesterday than the day before!</string>
+    <string name="welcome_yesterday_scroll_2">Yesterday you did %2$s less doomscrolling on %1$s!</string>
+    <string name="cheers_1">Welcome back! Let us celebrate that!</string>
+    <string name="cheers_2">That is worth a cheer!</string>
+    <string name="cheers_3">Hooray! I am so happy for you!</string>
     <string name="keep_up_1">Keep it up!</string>
     <string name="keep_up_2">You are doing great!</string>
     <string name="keep_up_3">I am proud of you!</string>

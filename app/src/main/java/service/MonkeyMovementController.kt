@@ -724,6 +724,16 @@ class MonkeyMovementController(
         return true
     }
 
+    /**
+     * It has something to tell right after an unlock: of its greeting it only ends what it has begun. Returns false while
+     * it is still coming in or getting up.
+     */
+    fun shortenGreeting(): Boolean {
+        if (entering || isAsleep || plan.isNotEmpty() && stage == Stage.IDLE) return false
+        plan.clear()
+        return true
+    }
+
     /** Does this move while it speaks. */
     fun showWhileTelling(move: Stage) {
         if (stage == Stage.HOPE) doNow(move)

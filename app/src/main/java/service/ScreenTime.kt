@@ -159,11 +159,20 @@ enum class ReminderKind {
     OPENED_MORE,
 
     /** The user has left an app, and until now it was used less than yesterday until the same time. */
-    CLOSED_LESS;
+    CLOSED_LESS,
 
-    /** Said on the home screen, about the app before. */
-    val isAfterwards: Boolean
-        get() = this == PRAISE || this == CLOSED_LESS
+    /** Good news after an unlock: until now an app was used less than yesterday until the same time. */
+    WELCOME_TODAY,
+
+    /** The same about yesterday and the day before. */
+    WELCOME_YESTERDAY;
+
+    val isWelcome: Boolean
+        get() = this == WELCOME_TODAY || this == WELCOME_YESTERDAY
+
+    /** Said on the home screen, and not about the app in front. */
+    val isAtHome: Boolean
+        get() = this == PRAISE || this == CLOSED_LESS || isWelcome
 }
 
 /**
@@ -208,6 +217,19 @@ class ScreenTimeCoach(saved: String = "") {
         /** So long it does not compare again when the same app is left. */
         const val CLOSED_AGAIN_MS = 3 * 3_600_000L
         private const val JUST_LEFT_MS = 10_000L
+
+        /** Good news after an unlock: not after a short look away, and not too often. */
+        const val WELCOME_AFTER_MS = 5 * 60_000L
+        const val WELCOME_AGAIN_MS = 4 * 3_600_000L
+        const val WELCOMES_A_DAY = 2
+        const val WELCOME_DIFFERENCE_MS = 10 * 60_000L
+
+        /** So long after the unlock it can begin, and so long it may wait for the monkey. */
+        private const val JUST_UNLOCKED_MS = 20_000L
+        private const val WELCOME_WAITS_MS = 45_000L
+
+        /** Later on the day, yesterday is no news any more. */
+        private const val YESTERDAY_UNTIL_MS = 12 * 3_600_000L
     }
 
     /** [openedDay] is the start of the day when it compared at the opening, [closedMs] the last time it did when leaving. */
@@ -223,6 +245,9 @@ class ScreenTimeCoach(saved: String = "") {
     private var sinceMs = Long.MIN_VALUE
     private var hope: Hope? = null
     private var left: Left? = null
+    private var unlockedMs: Long? = null
+    private var welcomeMs = 0L
+    private var welcomes = 0
     private var dueBreak = Sitting(0L, 0L) to 0L
     private var usedMs = 0L
     private var minuteMs = 60_000L
@@ -235,7 +260,10 @@ class ScreenTimeCoach(saved: String = "") {
 
     init {
         val lines = saved.split(";")
-        lines.first().toLongOrNull()?.let { sinceMs = it }
+        val day = lines.first().split(",").map { it.toLongOrNull() }
+        day.first()?.let { sinceMs = it }
+        welcomeMs = day.getOrNull(1) ?: 0L
+        welcomes = day.getOrNull(2)?.toInt() ?: 0
         for (line in lines.drop(1)) {
             val n = line.split(",")
             // the first version had only four
@@ -246,7 +274,19 @@ class ScreenTimeCoach(saved: String = "") {
 
     /** To be kept, so that the same is not said twice when Android starts the app again. */
     fun save(): String =
-        (listOf("$sinceMs") + marks.map { (app, m) -> "$app,${m.askAtMs},${m.sittingStart},${m.breaks},${m.openedDay},${m.closedMs}" }).joinToString(";")
+        (listOf("$sinceMs,$welcomeMs,$welcomes") + marks.map { (app, m) ->
+            "$app,${m.askAtMs},${m.sittingStart},${m.breaks},${m.openedDay},${m.closedMs}"
+        }).joinToString(";")
+
+    /** The user is back after [awayMs]. */
+    fun onUnlocked(awayMs: Long, nowMs: Long) {
+        unlockedMs = if (awayMs >= WELCOME_AFTER_MS) nowMs else null
+    }
+
+    fun onLocked() {
+        unlockedMs = null
+        end()
+    }
 
     /**
      * [sinceMs] is the start of the day. For testing a minute can be shorter than it is. Without [before] it does not
@@ -260,6 +300,7 @@ class ScreenTimeCoach(saved: String = "") {
         if (sinceMs != this.sinceMs) {
             this.sinceMs = sinceMs
             marks.values.forEach { it.askAtMs = 0L }
+            welcomes = 0
         }
         val app = log.openApp
         val group = groups.find { app in it.apps }
@@ -269,7 +310,8 @@ class ScreenTimeCoach(saved: String = "") {
             current == null -> false
             isClosing -> isHome
             current.isTest -> false
-            current.kind.isAfterwards -> !isHome
+            current.kind.isWelcome && !isShown && nowMs - (unlockedMs ?: 0L) > WELCOME_WAITS_MS -> true
+            current.kind.isAtHome -> !isHome
             else -> group?.id != current.group.id || app != current.app
         }
         if (isOver) end()
@@ -282,7 +324,7 @@ class ScreenTimeCoach(saved: String = "") {
             }
         }
         // while it has to wait, for example because the user is typing, the minutes go on, but it is not taken back
-        val waits = reminder.let { it == null || !isShown && !it.isTest && !it.kind.isAfterwards }
+        val waits = reminder.let { it == null || !isShown && !it.isTest && !it.kind.isAtHome }
         if (waits && group != null && app != null && nowMs - log.openSinceMs >= SETTLE_MS) {
             val due = due(log, group, app, nowMs)
             if (due != null && (due.kind != reminder?.kind || due.minutes != reminder?.minutes)) {
@@ -290,7 +332,11 @@ class ScreenTimeCoach(saved: String = "") {
                 isShown = false
             }
         }
-        if (before != null && reminder == null && !hoped) reminder = compare(log, before, group, app, nowMs, isHome)
+        // who goes straight on to an app has other things in mind
+        if (app != null && !isHome) unlockedMs = null
+        if (before != null && reminder == null && !hoped) {
+            reminder = compare(log, before, group, app, nowMs, isHome) ?: if (isHome) welcome(log, before, groups, nowMs) else null
+        }
         left = if (group != null && app != null) Left(group, app, nowMs) else left?.takeIf { app == null }
     }
 
@@ -315,6 +361,34 @@ class ScreenTimeCoach(saved: String = "") {
         return Reminder(ReminderKind.CLOSED_LESS, it.group, it.app, minutes(today), before = minutes(yesterday))
     }
 
+    private class Saving(val group: AppGroup, val app: String, val nowMs: Long, val beforeMs: Long) {
+        val ms: Long get() = beforeMs - nowMs
+    }
+
+    /** Only good news, about the app with the most of it, and only if it is not worse with the others. */
+    private fun welcome(log: UsageLog, before: DaysBefore, groups: List<AppGroup>, nowMs: Long): Reminder? {
+        val unlocked = unlockedMs ?: return null
+        if (nowMs - unlocked > JUST_UNLOCKED_MS || welcomes >= WELCOMES_A_DAY || nowMs - welcomeMs < WELCOME_AGAIN_MS) return null
+        fun best(used: (String) -> Long?, usedBefore: (String) -> Long?, isNews: (AppGroup, String, Long) -> Boolean): Saving? {
+            val all = groups.flatMap { group ->
+                group.apps.map { Saving(group, it, used(it) ?: return null, usedBefore(it) ?: return null) }
+            }
+            if (all.sumOf { it.ms } < WELCOME_DIFFERENCE_MS) return null
+            return all.filter { it.ms >= WELCOME_DIFFERENCE_MS && isNews(it.group, it.app, it.nowMs) }.maxByOrNull { it.ms }
+        }
+
+        fun tell(kind: ReminderKind, it: Saving) =
+            Reminder(kind, it.group, it.app, (it.nowMs / 60_000L).toInt(), before = (it.beforeMs / 60_000L).toInt())
+        // what was already said when the app was opened or left is not said again
+        if (welcomes == 0 && nowMs - sinceMs < YESTERDAY_UNTIL_MS) {
+            best(before::yesterday, before::dayBefore) { _, app, _ -> marks[app]?.openedDay != sinceMs }
+                ?.let { return tell(ReminderKind.WELCOME_YESTERDAY, it) }
+        }
+        return best({ log.timeOf(it, sinceMs, nowMs) }, { before.yesterdayUntil(it, nowMs - sinceMs) }) { group, app, used ->
+            used < group.askMin * minuteMs && nowMs - (marks[app]?.closedMs ?: 0L) >= CLOSED_AGAIN_MS
+        }?.let { tell(ReminderKind.WELCOME_TODAY, it) }
+    }
+
     private fun due(log: UsageLog, group: AppGroup, app: String, nowMs: Long): Reminder? {
         val mark = marks.getOrPut(app) { Mark() }
         val askAt = max(group.askMin * minuteMs, mark.askAtMs)
@@ -336,11 +410,15 @@ class ScreenTimeCoach(saved: String = "") {
         val r = reminder ?: return
         isShown = true
         if (r.isTest) return
+        if (r.kind.isWelcome) {
+            welcomeMs = nowMs
+            welcomes++
+        }
         val mark = marks.getOrPut(r.app) { Mark() }
         when (r.kind) {
             ReminderKind.PRAISE -> Unit
-            ReminderKind.OPENED_LESS, ReminderKind.OPENED_MORE -> mark.openedDay = sinceMs
-            ReminderKind.CLOSED_LESS -> mark.closedMs = nowMs
+            ReminderKind.OPENED_LESS, ReminderKind.OPENED_MORE, ReminderKind.WELCOME_YESTERDAY -> mark.openedDay = sinceMs
+            ReminderKind.CLOSED_LESS, ReminderKind.WELCOME_TODAY -> mark.closedMs = nowMs
             ReminderKind.BREAK, ReminderKind.ASK -> {
                 mark.sittingStart = dueBreak.first.startMs
                 mark.breaks = dueBreak.second

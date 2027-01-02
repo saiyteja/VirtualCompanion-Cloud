@@ -124,6 +124,7 @@ internal class MonkeyCompanion(
 
     private val speech = MonkeySpeech(context, windowManager)
     private val speaking = object : TellingStage {
+        override val userIsBusy get() = this@MonkeyCompanion.userIsBusy
         override val isBusy get() = userIsBusy || shownSec < BATTERY_AFTER_SEC
 
         override fun say(reminder: Reminder, idea: ScreenTimeIdea?) {
@@ -342,13 +343,13 @@ internal class MonkeyCompanion(
 
     private fun speak(reminder: Reminder, idea: ScreenTimeIdea?) {
         // if it compares two days, what matters is the difference
-        val isOpened = reminder.kind == ReminderKind.OPENED_LESS || reminder.kind == ReminderKind.OPENED_MORE
-        val time = minutesText(if (isOpened) abs(reminder.minutes - reminder.before) else reminder.minutes)
+        val isDifference = reminder.kind.isWelcome || reminder.kind == ReminderKind.OPENED_LESS || reminder.kind == ReminderKind.OPENED_MORE
+        val time = minutesText(if (isDifference) abs(reminder.minutes - reminder.before) else reminder.minutes)
         val isQuestion = reminder.kind == ReminderKind.ASK
         val look = when (reminder.kind) {
             ReminderKind.BREAK -> idea?.look ?: SpeechLook.PLANT
             ReminderKind.ASK -> SpeechLook.TIME_OVER
-            ReminderKind.PRAISE, ReminderKind.OPENED_LESS -> SpeechLook.PROUD
+            ReminderKind.PRAISE, ReminderKind.OPENED_LESS, ReminderKind.WELCOME_TODAY, ReminderKind.WELCOME_YESTERDAY -> SpeechLook.PROUD
             ReminderKind.OPENED_MORE -> SpeechLook.MORE_TIME
             ReminderKind.CLOSED_LESS -> SpeechLook.PLANT
         }
