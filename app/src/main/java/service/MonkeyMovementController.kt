@@ -693,8 +693,9 @@ class MonkeyMovementController(
      * Comes to say something to the user, if it likes after the move [first]; then [mayTell] becomes true. It comes to the
      * middle of the screen if [toMiddle], and runs in from the side if [fromOutside]. Returns false while it has no time:
      * the user is doing something with it, or is typing. Afterwards [endTelling] must be called.
+     * [goesOn] means that it has just said something else and still stands there.
      */
-    fun comeToTell(toMiddle: Boolean, fromOutside: Boolean = false, first: Stage? = null): Boolean {
+    fun comeToTell(toMiddle: Boolean, fromOutside: Boolean = false, first: Stage? = null, goesOn: Boolean = false): Boolean {
         val b = bounds ?: return false
         if (fromOutside) {
             if (staysUp) return false
@@ -709,10 +710,13 @@ class MonkeyMovementController(
             enter(Stage.RUN)
         } else {
             val isBusy = plan.isNotEmpty() && stage !in MUSICAL && !isAsleep
-            if (hasNoTime || isBusy || (toy != null && !playsAlone) || stage == Stage.HELD) return false
-            val slept = isAsleep && (!naps || brain.isNight)
-            val stayed = stays
+            val stands = goesOn && stage == Stage.HOPE && !entering && !isPetted && !staysUp
+            if (!stands && hasNoTime || isBusy || (toy != null && !playsAlone) || stage == Stage.HELD) return false
+            // also if it says one thing after the other
+            val slept = isAsleep && (!naps || brain.isNight) || stands && backToBed
+            val stayed = stays || stands && backToStay
             perform(*listOfNotNull(first, Stage.HOPE).toTypedArray(), toMiddle = toMiddle)
+            if (stands && stage == Stage.HOPE && plan.isNotEmpty()) next()
             backToBed = slept
             backToStay = stayed
         }

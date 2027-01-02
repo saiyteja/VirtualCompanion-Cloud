@@ -19,7 +19,9 @@ Every milestone is listed first and starts only after approval. The app is relea
 10. Screen time (digital wellbeing), first version: the companion helps the user to notice and to stop by themselves, and
    never closes or blocks an app. Apps are chosen by the user, known ones are proposed, with a timer for a group or for one
    app. After 15 minutes without a break a small message with an idea that fits the time of day; after 30 minutes of a day
-   the question how much longer; praise for who stops by themselves. Needs "Usage access", and everything stays on the phone
+   a question with "Close" (opens the home screen) and "Add time", which leads to a second card with 5, 10 or 15 minutes;
+   praise for who stops by themselves. Every app of a group has the times for itself. For apps with endless short videos it
+   speaks of doomscrolling. Needs "Usage access", and everything stays on the phone
 
 ## Fixed after trying it on the real phone
 - After pinching to a new size in the air the monkey drops to the floor

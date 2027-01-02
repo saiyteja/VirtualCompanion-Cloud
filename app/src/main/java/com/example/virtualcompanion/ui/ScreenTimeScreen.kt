@@ -205,7 +205,7 @@ private fun Title(@StringRes title: Int, onBack: () -> Unit) = Row(
 private fun usedText(minutes: Int, @StringRes text: Int = R.string.today): String =
     if (minutes == 0) stringResource(R.string.today_none) else stringResource(text, minutesText(LocalContext.current, minutes))
 
-/** One group, or one app with its own timer. Opened it can be changed. */
+/** One group, or one app with its own times. Opened it can be changed. */
 @Composable
 private fun GroupCard(
     state: ScreenTimeState, group: AppGroup, isOpen: Boolean, onOpen: (Boolean) -> Unit, onChange: (AppGroup) -> Unit,
@@ -245,7 +245,7 @@ private fun GroupCard(
     }
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 16.dp, end = 4.dp)) {
         Column(Modifier.weight(1f)) {
-            if (!isOpen) Hint(stringResource(R.string.times, group.breakMin, group.askMin))
+            if (!isOpen) Hint(stringResource(if (isGroup) R.string.times_each else R.string.times, group.breakMin, group.askMin))
         }
         TextButton(onClick = { onOpen(!isOpen) }) { Text(stringResource(if (isOpen) R.string.done else R.string.change)) }
     }

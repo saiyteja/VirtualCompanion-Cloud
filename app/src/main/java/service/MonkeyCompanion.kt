@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.drawable.Drawable
 import android.util.Log
 import android.view.WindowManager
 import com.example.virtualcompanion.R
@@ -129,17 +130,34 @@ internal class MonkeyCompanion(
             if (!monkey.brain.isNight) sounds.play(MonkeySound.POP)
         }
 
-        override fun sayThanks(minutes: Int) =
-            open(context.getString(R.string.thanks, minutesText(minutes)), context.getString(R.string.thanks_back))
+        override fun askMinutes(reminder: Reminder) = open(
+            Speech(
+                SpeechLook.MORE_TIME, context.getString(words.more(reminder)), context.getString(R.string.more_how_long),
+                minutes = MORE_MINUTES, onMinutes = {
+                    sounds.play(MonkeySound.TAP)
+                    telling.onAnswer(it)
+                },
+                buttons = listOf(closeButton(reminder, isMain = false))
+            )
+        )
+
+        override fun sayThanks(minutes: Int) = open(
+            Speech(SpeechLook.MORE_TIME, context.getString(R.string.thanks, minutesText(minutes)), context.getString(R.string.thanks_back))
+        )
 
         override fun closeSpeech() = speech.close()
         override fun onShown() = screenTime.onShown()
         override fun onAnswer(minutes: Int) = screenTime.onAnswer(minutes)
+        override fun onClose() {
+            screenTime.onClose()
+            goHome(context)
+        }
+
         override fun onNoAnswer() = screenTime.onNoAnswer()
         override fun onDone() = screenTime.end()
     }
     private val words = ScreenTimeWords()
-    private val telling = MonkeyTelling(monkey, words, speaking)
+    private val telling: MonkeyTelling = MonkeyTelling(monkey, words, speaking)
 
     private var place = screen()
     private var screenAge = 0f
@@ -322,27 +340,48 @@ internal class MonkeyCompanion(
     fun remind(reminder: Reminder?, isVisiting: Boolean) = telling.remind(reminder, isVisiting)
 
     private fun speak(reminder: Reminder, idea: ScreenTimeIdea?) {
-        val name = (if (reminder.isShared) reminder.group.name else null) ?: appName(reminder.app)
-        val title = context.getString(words.title(reminder), name, minutesText(reminder.minutes))
+        val time = minutesText(reminder.minutes)
         val isQuestion = reminder.kind == ReminderKind.ASK
+        val look = when (reminder.kind) {
+            ReminderKind.BREAK -> idea?.look ?: SpeechLook.PLANT
+            ReminderKind.ASK -> SpeechLook.TIME_OVER
+            ReminderKind.PRAISE -> SpeechLook.PROUD
+        }
         open(
-            title, if (isQuestion) context.getString(R.string.ask_how_long) else idea?.let { context.getString(it.text) },
-            if (!isQuestion) emptyList() else MORE_MINUTES.map { m ->
-                MonkeySpeech.Answer(context.getString(R.string.more_minutes, m)) {
-                    sounds.play(MonkeySound.TAP)
-                    telling.onAnswer(m)
-                }
-            }
+            Speech(
+                look, context.getString(words.title(reminder), appName(reminder.app), time),
+                if (isQuestion) context.getString(words.stop()) else idea?.let { context.getString(it.text) },
+                icon = appIcon(reminder.app), marked = time,
+                buttons = if (!isQuestion) emptyList() else listOf(
+                    closeButton(reminder, isMain = true),
+                    Speech.Button(context.getString(R.string.add_time), isMain = false) {
+                        sounds.play(MonkeySound.TAP)
+                        telling.onMore()
+                    }
+                )
+            )
         )
     }
 
-    private fun open(title: String, text: String?, answers: List<MonkeySpeech.Answer> = emptyList()) {
+    private fun closeButton(reminder: Reminder, isMain: Boolean) =
+        Speech.Button(context.getString(R.string.close_app, appName(reminder.app)), isMain) {
+            sounds.play(MonkeySound.TAP)
+            telling.onClose()
+        }
+
+    private fun open(words: Speech) {
         refreshScreen()
         speech.say(
-            title, text, answers, params.x + params.width / 2f, params.y + params.height * CROWN,
+            words, params.x + params.width / 2f, params.y + params.height * CROWN,
             params.y + params.height * 0.97f, place.width, place.topInset,
-            onTap = if (answers.isEmpty()) telling::dismiss else null
+            onTap = if (words.buttons.isEmpty()) telling::dismiss else null
         )
+    }
+
+    private fun appIcon(app: String): Drawable? = try {
+        context.packageManager.getApplicationIcon(app)
+    } catch (_: PackageManager.NameNotFoundException) {
+        null
     }
 
     private fun appName(app: String): String = try {

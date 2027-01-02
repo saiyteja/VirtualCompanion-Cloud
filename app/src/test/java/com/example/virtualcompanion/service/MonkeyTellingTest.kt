@@ -23,10 +23,12 @@ class MonkeyTellingTest {
         var idea: ScreenTimeIdea? = null
 
         override fun say(reminder: Reminder, idea: ScreenTimeIdea?) { events += "say ${reminder.kind}"; this.idea = idea }
+        override fun askMinutes(reminder: Reminder) { events += "how much" }
         override fun sayThanks(minutes: Int) { events += "thanks $minutes" }
         override fun closeSpeech() { if (events.lastOrNull() != "close") events += "close" }
         override fun onShown() { events += "shown" }
         override fun onAnswer(minutes: Int) { events += "answer $minutes" }
+        override fun onClose() { events += "home" }
         override fun onNoAnswer() { events += "no answer" }
         override fun onDone() { events += "done" }
 
@@ -50,7 +52,7 @@ class MonkeyTellingTest {
     }
 
     private fun reminder(kind: ReminderKind, minutes: Int = 15) =
-        Reminder(kind, AppGroup(1, null, listOf("insta")), "insta", minutes, isShared = false)
+        Reminder(kind, AppGroup(1, null, listOf("insta")), "insta", minutes)
 
     private fun started(seed: Int = 7, hour: Int = 12) = Scene(seed, hour).apply { monkey.initialize(-125f, 1750f) }
 
@@ -96,6 +98,66 @@ class MonkeyTellingTest {
     }
 
     @Test
+    fun closingTheAppGoesHomeAndThereItIsPraised() {
+        for (isVisiting in listOf(false, true)) {
+            val s = started()
+            s.run(5f)
+            s.remind(ReminderKind.ASK, isVisiting)
+            s.run(20f) { s.isSaid() }
+            s.telling.onClose()
+            s.telling.onClose()
+            s.telling.onAnswer(5)
+            assertEquals(listOf("close", "home"), s.events.takeLast(2))
+            s.run(1f)
+            s.telling.remind(null, isVisiting = false)
+            s.remind(ReminderKind.PRAISE)
+            assertTrue(Stage.CHEER in s.run(20f) { s.isSaid() })
+            assertTrue(s.isSaid())
+        }
+        // if the home screen does not come, it asks again later
+        val s = started()
+        s.run(5f)
+        s.remind(ReminderKind.ASK)
+        s.run(20f) { s.isSaid() }
+        s.telling.onClose()
+        s.run(6f)
+        assertEquals(listOf("home", "no answer", "done"), s.events.filter { it != "close" }.takeLast(3))
+    }
+
+    @Test
+    fun atNightItStaysUpFromTheQuestionToThePraise() {
+        for (seed in 1..10) {
+            val s = started(seed, hour = 23)
+            s.run(60f) { s.monkey.isAsleep }
+            s.run(5f)
+            assertTrue(s.monkey.isAsleep)
+            s.remind(ReminderKind.ASK)
+            s.run(40f) { s.isSaid() }
+            s.telling.onClose()
+            s.run(1f)
+            s.remind(ReminderKind.PRAISE)
+            val seen = s.run(20f) { s.isSaid() }
+            assertTrue("$seen", s.isSaid() && seen.all { it == Stage.HOPE || it == Stage.CHEER })
+            s.run(60f)
+            assertTrue("and then back to bed", s.monkey.isAsleep)
+        }
+    }
+
+    @Test
+    fun ifTheNextIsTakenBackItGoesOn() {
+        val s = started()
+        s.run(5f)
+        s.remind(ReminderKind.ASK)
+        s.run(20f) { s.isSaid() }
+        s.isBusy = true
+        s.remind(ReminderKind.PRAISE)
+        s.run(1f)
+        s.telling.remind(null, isVisiting = false)
+        s.isBusy = false
+        assertTrue("life goes on", s.run(90f).size > 2)
+    }
+
+    @Test
     fun theQuestionWaitsForAnAnswerAndThenItSaysOkay() {
         val s = started()
         s.run(5f)
@@ -104,6 +166,10 @@ class MonkeyTellingTest {
         s.telling.onTap()
         s.run(20f)
         assertEquals("a tap on it does not close the question", "shown", s.events.last())
+        s.telling.onMore()
+        assertEquals("how much", s.events.last())
+        s.run(40f)
+        assertEquals("now there is time to choose", "how much", s.events.last())
         s.telling.onAnswer(10)
         assertEquals(listOf("answer 10", "thanks 10"), s.events.takeLast(2))
         s.telling.onAnswer(5)
@@ -249,5 +315,20 @@ class MonkeyTellingTest {
             val all = List(60) { words.title(reminder(kind)) }
             assertTrue(all.zipWithNext().none { (a, b) -> a == b })
         }
+    }
+
+    @Test
+    fun itSpeaksOfDoomscrollingOnlyForAppsWithEndlessVideos() {
+        val words = ScreenTimeWords(Random(3))
+        fun texts(app: String) = ReminderKind.entries.flatMap { kind ->
+            listOf(false, true).flatMap { again ->
+                val r = Reminder(kind, AppGroup(1, null, listOf(app)), app, 15, isAgain = again)
+                List(20) { words.title(r) } + List(20) { words.more(r) }
+            }
+        }.toSet()
+        val scrolling = texts("com.instagram.android")
+        assertEquals(scrolling, texts("com.google.android.youtube"))
+        assertEquals(3 + 2 + 2 + 3 + 3, scrolling.size)
+        assertTrue((scrolling intersect texts("com.netflix.mediaclient")).isEmpty())
     }
 }

@@ -33,7 +33,7 @@
     <string name="screen_time_hint">Your companion tells you when you have been in an app for a long time</string>
     <string name="screen_time_intro">Choose the apps that take too much of your time. Your companion tells you, and you decide.</string>
     <string name="screen_time_on">Remind me</string>
-    <string name="screen_time_on_hint">It never closes or blocks an app</string>
+    <string name="screen_time_on_hint">You decide: it never closes or blocks an app by itself</string>
     <string name="screen_time_usage_text">This is how your companion knows how long you use the apps below. It stays on this phone and is never sent.</string>
     <string name="screen_time_needs_companion">Your companion is switched off</string>
     <string name="screen_time_needs_companion_hint">It counts the time and speaks to you only while it is switched on</string>
@@ -47,6 +47,7 @@
     <string name="today_none">Not used today</string>
     <string name="together">%1$s today, all together</string>
     <string name="times">Message %1$d min · Question %2$d min</string>
+    <string name="times_each">Each app: message %1$d min · question %2$d min</string>
     <string name="break_after">Message after</string>
     <string name="break_after_hint">Minutes without a break</string>
     <string name="ask_after">Question after</string>
@@ -56,15 +57,15 @@
     <string name="more">More</string>
     <string name="change">Change</string>
     <string name="done">Done</string>
-    <string name="own_timer">Own timer</string>
+    <string name="own_timer">Own times</string>
     <string name="remove">Remove</string>
     <string name="remove_app">Remove %1$s</string>
     <string name="add_apps">Add apps</string>
     <string name="add_to_group">Add apps to this group</string>
     <string name="group_name">Name of the group</string>
     <string name="group_default">My group</string>
-    <string name="add_together">One timer together</string>
-    <string name="add_each">Each its own timer</string>
+    <string name="add_together">Together as a group</string>
+    <string name="add_each">Each with its own times</string>
     <string name="add_these">Add to the group</string>
     <string name="search">Search</string>
     <string name="back">Back</string>
@@ -79,7 +80,8 @@
     <string name="test_fast">A minute lasts one second</string>
     <string name="test_fast_hint">Open one of your apps: the message comes after 15 seconds, the question after 30. Counting starts when you switch this on</string>
 
-    <!-- Screen time: what the companion says. The first place is the app or group, the second the time -->
+    <!-- Screen time: what the companion says. The first place is the app, the second the time.
+         The ones with "scroll" are for the apps with endless short videos -->
     <plurals name="minutes">
         <item quantity="one">%d\u00A0minute</item>
         <item quantity="other">%d\u00A0minutes</item>
@@ -93,25 +95,46 @@
     <string name="break_1">You have been on %1$s for %2$s.</string>
     <string name="break_2">Time flies! %2$s on %1$s already.</string>
     <string name="break_3">%2$s on %1$s without a break.</string>
+    <string name="break_scroll_1">%2$s of doomscrolling on %1$s.</string>
+    <string name="break_scroll_2">Doomscrolling alert! %2$s on %1$s already.</string>
+    <string name="break_scroll_3">Your thumb has been doomscrolling on %1$s for %2$s.</string>
     <string name="ask_1">That makes %2$s on %1$s today.</string>
     <string name="ask_2">You have spent %2$s on %1$s today.</string>
+    <string name="ask_scroll_1">That makes %2$s of doomscrolling on %1$s today.</string>
+    <string name="ask_scroll_2">%2$s on %1$s today. Enough doomscrolling?</string>
     <string name="ask_again_1">Your extra time is over. %2$s on %1$s today.</string>
     <string name="ask_again_2">Here I am again! %2$s on %1$s today.</string>
-    <string name="ask_how_long">How much longer do you want?</string>
-    <string name="more_minutes">%1$d min</string>
+    <string name="ask_again_scroll_1">Your extra time is over. %2$s of doomscrolling on %1$s today.</string>
+    <string name="ask_again_scroll_2">Here I am again! Still doomscrolling? %2$s on %1$s today.</string>
+    <string name="ask_stop_1">How about stopping here?</string>
+    <string name="ask_stop_2">This is a good moment to stop.</string>
+    <string name="ask_stop_3">Shall we do something else now?</string>
+    <string name="add_time">Add time</string>
+    <string name="more_1">Take only what you really need.</string>
+    <string name="more_2">Your time is precious. Spend it well!</string>
+    <string name="more_3">A little more is fine, if you choose the end.</string>
+    <string name="more_scroll_1">Doomscrolling has no end, so you set one.</string>
+    <string name="more_scroll_2">A few minutes, then no more doomscrolling. Deal?</string>
+    <string name="more_scroll_3">Your time is worth more than doomscrolling.</string>
+    <string name="more_how_long">How much longer do you want?</string>
+    <string name="more_unit">min</string>
+    <string name="close_app">Close %1$s</string>
     <string name="thanks">Okay, %1$s more.</string>
     <string name="thanks_back">I will come back then!</string>
     <string name="praise_1">You stopped by yourself. Well done!</string>
     <string name="praise_2">That was your own decision. I am proud of you!</string>
     <string name="praise_3">Great, now there is time for something else!</string>
-    <string name="idea_stretch">🙆 Let us stretch for a moment.</string>
-    <string name="idea_water">💧 How about a glass of water?</string>
-    <string name="idea_window">🪟 Look out of the window for a moment. Your eyes will like it.</string>
-    <string name="idea_break">🌿 How about a short break?</string>
-    <string name="idea_walk">🚶 A few steps would feel good now.</string>
-    <string name="idea_tea">☕ Time for a cup of tea or coffee?</string>
-    <string name="idea_eyes">😌 Close your eyes for a moment.</string>
-    <string name="idea_bed">🌙 It is late. How about going to bed soon?</string>
+    <string name="praise_scroll_1">You stopped doomscrolling by yourself. Well done!</string>
+    <string name="praise_scroll_2">No more doomscrolling. I am proud of you!</string>
+    <string name="praise_scroll_3">Doomscrolling over. Now there is time for something else!</string>
+    <string name="idea_stretch">Let us stretch for a moment.</string>
+    <string name="idea_water">How about a glass of water?</string>
+    <string name="idea_window">Look out of the window for a moment. Your eyes will like it.</string>
+    <string name="idea_break">How about a short break?</string>
+    <string name="idea_walk">A few steps would feel good now.</string>
+    <string name="idea_tea">Time for a cup of tea or coffee?</string>
+    <string name="idea_eyes">Close your eyes for a moment.</string>
+    <string name="idea_bed">It is late. How about going to bed soon?</string>
 
     <!-- Only while the app is being developed -->
     <string name="test_title">For testing</string>

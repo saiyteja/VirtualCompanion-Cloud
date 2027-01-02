@@ -7,12 +7,18 @@ internal interface TellingStage {
 
     /** Shows the first words of the reminder, with the answers if it is a question. */
     fun say(reminder: Reminder, idea: ScreenTimeIdea?)
+
+    /** The user wants more time: lets them choose how much. */
+    fun askMinutes(reminder: Reminder)
     fun sayThanks(minutes: Int)
     fun closeSpeech()
 
     /** The user can read it. */
     fun onShown()
     fun onAnswer(minutes: Int)
+
+    /** The user wants to leave the app: shows the home screen. */
+    fun onClose()
     fun onNoAnswer()
 
     /** Nothing more to say. */
@@ -37,9 +43,12 @@ internal class MonkeyTelling(
 
         /** If it was only there for this, it waves and then goes away. */
         const val GOODBYE_SEC = 2.3f
+
+        /** The home screen should be there long before. */
+        const val CLOSING_SEC = 4f
     }
 
-    private enum class Step { NOTHING, WAITING, COMING, SPEAKING, THANKING, LEAVING }
+    private enum class Step { NOTHING, WAITING, COMING, SPEAKING, THANKING, CLOSING, LEAVING }
 
     private var step = Step.NOTHING
     private var reminder: Reminder? = null
@@ -47,6 +56,9 @@ internal class MonkeyTelling(
     private var isVisiting = false
     private var comesIn = false
     private var hasMoved = false
+
+    /** One thing is said and the next comes at once, so it stays where it is and does not go back to bed in between. */
+    private var staysForNext = false
     private var sec = 0f
 
     /** It is coming or speaking, so nothing else should begin now. */
@@ -66,7 +78,10 @@ internal class MonkeyTelling(
         val isSame = reminder != null && !isSpeaking && step != Step.LEAVING && reminder?.kind == new.kind
         reminder = new
         if (isSame) return
-        if (isOn) finish()
+        if (isSpeaking || step == Step.CLOSING) {
+            staysForNext = true
+            show.closeSpeech()
+        } else if (isOn) finish()
         reminder = new
         this.isVisiting = isVisiting
         comesIn = isVisiting
@@ -81,8 +96,9 @@ internal class MonkeyTelling(
             // for a visit it comes at once, because it must not be seen where it was before
             Step.WAITING -> if (comesIn || !show.isBusy) {
                 val first = if (r.kind == ReminderKind.PRAISE) MonkeyMovementController.Stage.CHEER else null
-                if (monkey.comeToTell(toMiddle = r.kind == ReminderKind.ASK, fromOutside = comesIn, first = first)) {
+                if (monkey.comeToTell(toMiddle = r.kind == ReminderKind.ASK, fromOutside = comesIn, first = first, goesOn = staysForNext)) {
                     comesIn = false
+                    staysForNext = false
                     step = Step.COMING
                 }
             }
@@ -116,6 +132,11 @@ internal class MonkeyTelling(
                 stand()
                 if (sec > THANKS_SEC || monkey.staysUp) leave()
             }
+            // on the home screen the reminder is taken back; this is only for the case that it does not come
+            Step.CLOSING -> if (sec > CLOSING_SEC) {
+                show.onNoAnswer()
+                done()
+            }
             // the user may still hold it
             Step.LEAVING -> if (sec > GOODBYE_SEC && !show.isBusy) done()
         }
@@ -131,12 +152,28 @@ internal class MonkeyTelling(
         sec = 0f
     }
 
+    /** The user wants more time and will say how much. */
+    fun onMore() {
+        val r = reminder ?: return
+        if (step != Step.SPEAKING || r.kind != ReminderKind.ASK) return
+        sec = 0f
+        show.askMinutes(r)
+    }
+
     fun onAnswer(minutes: Int) {
         if (step != Step.SPEAKING) return
         show.onAnswer(minutes)
         begin(Step.THANKING)
         show.sayThanks(minutes)
         monkey.showWhileTelling(MonkeyMovementController.Stage.SALUTE)
+    }
+
+    /** The user wants to stop now. */
+    fun onClose() {
+        if (step != Step.SPEAKING) return
+        begin(Step.CLOSING)
+        show.closeSpeech()
+        show.onClose()
     }
 
     /** The user has closed the message, or has begun something else with the monkey. */
@@ -173,7 +210,8 @@ internal class MonkeyTelling(
     }
 
     private fun finish() {
-        val wasOn = isOn && step != Step.LEAVING
+        val wasOn = isOn && step != Step.LEAVING || staysForNext
+        staysForNext = false
         step = Step.NOTHING
         reminder = null
         show.closeSpeech()

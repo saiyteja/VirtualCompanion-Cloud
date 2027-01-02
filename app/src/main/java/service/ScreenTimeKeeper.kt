@@ -86,7 +86,7 @@ internal class ScreenTimeKeeper(private val context: Context) {
         val kind = settings.test ?: return
         val group = groups.firstOrNull() ?: AppGroup(0, null, listOf("com.instagram.android"))
         val minutes = if (kind == ReminderKind.ASK) group.askMin else group.breakMin
-        coach.pretend(Reminder(kind, group, group.apps.first(), minutes, isShared = false, isTest = true))
+        coach.pretend(Reminder(kind, group, group.apps.first(), minutes, isTest = true))
         tell()
     }
 
@@ -98,6 +98,8 @@ internal class ScreenTimeKeeper(private val context: Context) {
     }
 
     fun onAnswer(minutes: Int) = coach.onAnswer(minutes, System.currentTimeMillis())
+
+    fun onClose() = coach.onClose(System.currentTimeMillis())
 
     fun onNoAnswer() = coach.onNoAnswer()
 

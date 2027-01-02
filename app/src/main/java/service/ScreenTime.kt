@@ -5,7 +5,7 @@ import kotlin.math.max
 /** One entry of Android's usage list. [app] is null if everything is closed, for example because the screen went off. */
 data class AppEvent(val app: String?, val screen: String?, val timeMs: Long, val isOpened: Boolean)
 
-/** How long some apps were used without a real break, and since when. */
+/** How long an app was used without a real break, and since when. */
 data class Sitting(val startMs: Long, val usedMs: Long)
 
 /** Knows from the entries which app is in front and when each app was in front before. */
@@ -64,16 +64,16 @@ class UsageLog {
 
     private fun endOf(stay: Stay, nowMs: Long) = if (isOpen && stay === stays.last()) max(nowMs, stay.fromMs) else stay.toMs
 
-    /** How long these apps were in front together since [sinceMs]. */
-    fun timeOf(apps: Collection<String>, sinceMs: Long, nowMs: Long): Long =
-        stays.sumOf { if (it.app in apps) (endOf(it, nowMs) - max(it.fromMs, sinceMs)).coerceAtLeast(0L) else 0L }
+    /** How long this app was in front since [sinceMs]. */
+    fun timeOf(app: String, sinceMs: Long, nowMs: Long): Long =
+        stays.sumOf { if (it.app == app) (endOf(it, nowMs) - max(it.fromMs, sinceMs)).coerceAtLeast(0L) else 0L }
 
-    /** The use that goes on until now. A time without these apps that is shorter than [breakMs] does not end it. */
-    fun sittingOf(apps: Collection<String>, sinceMs: Long, nowMs: Long, breakMs: Long): Sitting {
+    /** The use that goes on until now. A time without this app that is shorter than [breakMs] does not end it. */
+    fun sittingOf(app: String, sinceMs: Long, nowMs: Long, breakMs: Long): Sitting {
         var start = nowMs
         var used = 0L
         for (stay in stays.asReversed()) {
-            if (stay.app !in apps) continue
+            if (stay.app != app) continue
             val end = endOf(stay, nowMs)
             if (start - end >= breakMs || end < sinceMs) break
             start = max(stay.fromMs, sinceMs)
@@ -81,14 +81,11 @@ class UsageLog {
         }
         return Sitting(start, used)
     }
-
-    /** True if more than one of these apps was used since [sinceMs]. */
-    fun usedSeveral(apps: Collection<String>, sinceMs: Long, nowMs: Long): Boolean =
-        stays.filter { it.app in apps && endOf(it, nowMs) > sinceMs }.distinctBy { it.app }.size > 1
 }
 
 /**
- * Apps of which the user wants to use less. They share one timer. [name] is null for a single app with its own timer.
+ * Apps of which the user wants to use less. They have the same times, but each app has them for itself: the use of one
+ * does not count for the others. [name] is null for a single app with its own times.
  * After [breakMin] minutes without a break comes a small message, and after [askMin] minutes of a day the question how
  * much longer it should be.
  */
@@ -120,7 +117,7 @@ object AppGroups {
         all.map { if (it.id == id) it.copy(apps = it.apps + (apps - it.apps.toSet())) else it.copy(apps = it.apps - apps.toSet()) }
             .filter { it.apps.isNotEmpty() }
 
-    /** Takes one app out of its group; it keeps the times but counts alone from now on. */
+    /** Takes one app out of its group; it keeps the times until the user changes them. */
     fun single(all: List<AppGroup>, app: String): List<AppGroup> {
         val old = all.find { app in it.apps } ?: return all
         return all.without(listOf(app)) + old.copy(id = all.freeId(), name = null, apps = listOf(app))
@@ -155,9 +152,9 @@ enum class ReminderKind {
     PRAISE
 }
 
-/** What the companion has to say. [app] is the one in front, [isShared] means that [minutes] counts several of the group. */
+/** What the companion has to say. [app] is the one in front, and [minutes] is how long it was used. */
 class Reminder(
-    val kind: ReminderKind, val group: AppGroup, val app: String, val minutes: Int, val isShared: Boolean,
+    val kind: ReminderKind, val group: AppGroup, val app: String, val minutes: Int,
     /** The user has already asked for more time today. */
     val isAgain: Boolean = false,
     val isTest: Boolean = false
@@ -188,7 +185,8 @@ class ScreenTimeCoach(saved: String = "") {
     private class Mark(var askAtMs: Long = 0L, var sittingStart: Long = 0L, var breaks: Long = 0L)
     private class Hope(val group: AppGroup, val app: String, val untilMs: Long)
 
-    private val marks = mutableMapOf<Int, Mark>()
+    /** For every app. */
+    private val marks = mutableMapOf<String, Mark>()
     private var sinceMs = Long.MIN_VALUE
     private var hope: Hope? = null
     private var dueBreak = Sitting(0L, 0L) to 0L
@@ -199,19 +197,20 @@ class ScreenTimeCoach(saved: String = "") {
     var reminder: Reminder? = null
         private set
     private var isShown = false
+    private var isClosing = false
 
     init {
         val lines = saved.split(";")
         lines.first().toLongOrNull()?.let { sinceMs = it }
         for (line in lines.drop(1)) {
-            val n = line.split(",").map { it.toLongOrNull() ?: 0L }
-            if (n.size == 4) marks[n[0].toInt()] = Mark(n[1], n[2], n[3])
+            val n = line.split(",")
+            if (n.size == 4) marks[n[0]] = n.map { it.toLongOrNull() ?: 0L }.let { Mark(it[1], it[2], it[3]) }
         }
     }
 
     /** To be kept, so that the same is not said twice when Android starts the app again. */
     fun save(): String =
-        (listOf("$sinceMs") + marks.map { (id, m) -> "$id,${m.askAtMs},${m.sittingStart},${m.breaks}" }).joinToString(";")
+        (listOf("$sinceMs") + marks.map { (app, m) -> "$app,${m.askAtMs},${m.sittingStart},${m.breaks}" }).joinToString(";")
 
     /** [sinceMs] is the start of the day. For testing a minute can be shorter than it is. */
     fun look(log: UsageLog, groups: List<AppGroup>, sinceMs: Long, nowMs: Long, isHome: Boolean, minuteMs: Long = 60_000L) {
@@ -222,17 +221,21 @@ class ScreenTimeCoach(saved: String = "") {
         }
         val app = log.openApp
         val group = groups.find { app in it.apps }
-        if (group != null) usedMs = log.timeOf(group.apps, sinceMs, nowMs)
+        if (group != null && app != null) usedMs = log.timeOf(app, sinceMs, nowMs)
         val current = reminder
-        if (current != null && !current.isTest) {
-            val isOver = if (current.kind == ReminderKind.PRAISE) !isHome else group?.id != current.group.id
-            if (isOver) end()
+        val isOver = when {
+            current == null -> false
+            isClosing -> isHome
+            current.isTest -> false
+            current.kind == ReminderKind.PRAISE -> !isHome
+            else -> group?.id != current.group.id || app != current.app
         }
+        if (isOver) end()
         hope?.let {
             if (nowMs > it.untilMs) hope = null
             else if (isHome && reminder == null) {
                 hope = null
-                reminder = Reminder(ReminderKind.PRAISE, it.group, it.app, 0, isShared = false)
+                reminder = Reminder(ReminderKind.PRAISE, it.group, it.app, 0)
             }
         }
         // while it has to wait, for example because the user is typing, the minutes go on, but it is not taken back
@@ -247,23 +250,19 @@ class ScreenTimeCoach(saved: String = "") {
     }
 
     private fun due(log: UsageLog, group: AppGroup, app: String, nowMs: Long): Reminder? {
-        val mark = marks.getOrPut(group.id) { Mark() }
+        val mark = marks.getOrPut(app) { Mark() }
         val askAt = max(group.askMin * minuteMs, mark.askAtMs)
-        val sitting = log.sittingOf(group.apps, sinceMs, nowMs, max(BREAK_MINUTES * minuteMs, SETTLE_MS * 2))
+        val sitting = log.sittingOf(app, sinceMs, nowMs, max(BREAK_MINUTES * minuteMs, SETTLE_MS * 2))
         val breaks = sitting.usedMs / (group.breakMin * minuteMs)
         dueBreak = sitting to breaks
         if (usedMs >= askAt) return Reminder(
-            ReminderKind.ASK, group, app, (usedMs / minuteMs).toInt(), log.usedSeveral(group.apps, sinceMs, nowMs),
-            isAgain = mark.askAtMs > 0L
+            ReminderKind.ASK, group, app, (usedMs / minuteMs).toInt(), isAgain = mark.askAtMs > 0L
         )
         // from the first question on there are only questions
         if (usedMs >= group.askMin * minuteMs || askAt - usedMs < TOO_CLOSE_MIN * minuteMs) return null
         val said = if (mark.sittingStart == sitting.startMs) mark.breaks else 0L
         if (breaks <= said) return null
-        return Reminder(
-            ReminderKind.BREAK, group, app, (sitting.usedMs / minuteMs).toInt(),
-            log.usedSeveral(group.apps, sitting.startMs, nowMs)
-        )
+        return Reminder(ReminderKind.BREAK, group, app, (sitting.usedMs / minuteMs).toInt())
     }
 
     /** The user can read it now. */
@@ -271,7 +270,7 @@ class ScreenTimeCoach(saved: String = "") {
         val r = reminder ?: return
         isShown = true
         if (r.isTest || r.kind == ReminderKind.PRAISE) return
-        marks.getOrPut(r.group.id) { Mark() }.apply {
+        marks.getOrPut(r.app) { Mark() }.apply {
             sittingStart = dueBreak.first.startMs
             breaks = dueBreak.second
         }
@@ -286,19 +285,27 @@ class ScreenTimeCoach(saved: String = "") {
         hope = Hope(r.group, r.app, nowMs + max(minutes * minuteMs, PRAISE_MS))
     }
 
+    /** The user closes the app and is on the way to the home screen, where this is praised. Until then nothing else is said. */
+    fun onClose(nowMs: Long) {
+        val r = reminder ?: return
+        isClosing = true
+        hope = Hope(r.group, r.app, nowMs + PRAISE_MS)
+    }
+
     /** The user has not answered the question. */
     fun onNoAnswer() {
         reminder?.let { if (!it.isTest) askAgainIn(it, LATER_MIN) }
     }
 
     private fun askAgainIn(r: Reminder, minutes: Int) {
-        marks.getOrPut(r.group.id) { Mark() }.askAtMs = usedMs + minutes * minuteMs
+        marks.getOrPut(r.app) { Mark() }.askAtMs = usedMs + minutes * minuteMs
     }
 
     /** Everything is said, or the phone was locked. */
     fun end() {
         reminder = null
         isShown = false
+        isClosing = false
     }
 
     /** For testing: as if this happened now. */
