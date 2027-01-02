@@ -52,6 +52,7 @@ enum class SpeechLook(val picture: String, val top: Int, val bottom: Int, val ac
     BED("moon", 0xFF454AA0.toInt(), 0xFF1D2054.toInt(), 0xFFFFD978.toInt(), isNight = true),
     TIME_OVER("clock", 0xFFF1F4FF.toInt(), 0xFFC6D3FF.toInt(), 0xFF3B55E0.toInt()),
     MORE_TIME("sand", 0xFFF1F4FF.toInt(), 0xFFC6D3FF.toInt(), 0xFF3B55E0.toInt()),
+    IDEA("bulb", 0xFFFFFBE2.toInt(), 0xFFFFE89A.toInt(), 0xFF8A5A00.toInt()),
     PROUD("trophy", 0xFFFFF9DF.toInt(), 0xFFFFDF85.toInt(), 0xFF8A5600.toInt());
 
     fun top(dark: Boolean): Int = if (dark && !isNight) ColorUtils.blendARGB(accent, 0xFF17181F.toInt(), 0.62f) else top

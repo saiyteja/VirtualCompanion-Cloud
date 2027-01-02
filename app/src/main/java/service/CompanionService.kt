@@ -104,11 +104,14 @@ class CompanionService : Service() {
             window.show()
             window.renderer.start()
             character.onShown(awayMs)
+            // it had to wait, because an app was in full screen
+            screenTime.reminder?.let { character.remind(it, presence?.isOnlyVisiting == true) }
         } else {
             touch?.release()
             character.onHidden()
             window.renderer.stop()
             window.hide(goesSoftly)
+            screenTime.onHidden()
         }
     }
 

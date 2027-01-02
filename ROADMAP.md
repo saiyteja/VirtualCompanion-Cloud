@@ -30,6 +30,11 @@ Every milestone is listed first and starts only after approval. The app is relea
 12. Good news after an unlock: in the morning about yesterday, later about today, for the app with the most saved time, and
    the monkey cheers. Never bad news; from 10 minutes on; at most twice a day with four hours in between; only after
    5 minutes or more away, on the home screen, and not at night
+13. Full screen, categories and own ideas: the companion goes away while an app uses the full screen or a phone is held
+    sideways, and comes back in portrait; what it could not say in a game it says on the home screen. Apps are sorted into
+    categories with times that fit them (movies have none), all can be changed, and the user can make own categories with a
+    picture. The page "Ideas" switches the ideas of the monkey on and off and takes own ones. Still to be tried on a real
+    phone: coming back after full screen and after turning the phone
 
 ## Fixed after trying it on the real phone
 - After pinching to a new size in the air the monkey drops to the floor
@@ -39,7 +44,6 @@ Every milestone is listed first and starts only after approval. The app is relea
   a rectangle: small corners below the ears still belong to the monkey
 
 ## Next for screen time
-- Own categories, own timers for them and own ideas; to be discussed
 - Ask at the start how long it should be; one slow breath after the time is over; opened often; weekly look back;
   earlier messages at bedtime
 - A move with a cup for the ideas with water, tea and coffee

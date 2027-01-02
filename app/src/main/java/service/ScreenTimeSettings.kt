@@ -9,6 +9,9 @@ class ScreenTimeSettings(context: Context) {
     private companion object {
         const val KEY_ON = "screen_time_on"
         const val KEY_GROUPS = "screen_time_groups"
+        const val KEY_SORTED = "screen_time_sorted"
+        const val KEY_IDEAS_OFF = "screen_time_ideas_off"
+        const val KEY_OWN_IDEAS = "screen_time_own_ideas"
         const val KEY_SAID = "screen_time_said"
         const val KEY_FAST_SINCE = "screen_time_fast_since"
         const val KEY_TEST = "screen_time_test"
@@ -27,6 +30,23 @@ class ScreenTimeSettings(context: Context) {
     var groups: List<AppGroup>?
         get() = prefs.getString(KEY_GROUPS, null)?.let(AppGroups::read)
         set(value) = prefs.edit().putString(KEY_GROUPS, value?.let(AppGroups::write)).apply()
+
+    /** The apps are in their categories, or the user does not want that. */
+    var isSorted: Boolean
+        get() = prefs.getBoolean(KEY_SORTED, false)
+        set(value) = prefs.edit().putBoolean(KEY_SORTED, value).apply()
+
+    /** What the monkey may propose. */
+    var ideas: IdeaChoice
+        get() = IdeaChoice(
+            prefs.getString(KEY_IDEAS_OFF, null).orEmpty().split(",")
+                .mapNotNullTo(mutableSetOf()) { name -> ScreenTimeIdea.entries.find { it.name == name } },
+            OwnIdea.read(prefs.getString(KEY_OWN_IDEAS, null).orEmpty())
+        )
+        set(value) = prefs.edit()
+            .putString(KEY_IDEAS_OFF, value.off.joinToString(",") { it.name })
+            .putString(KEY_OWN_IDEAS, OwnIdea.write(value.own))
+            .apply()
 
     /** See [ScreenTimeCoach.save]. */
     var said: String

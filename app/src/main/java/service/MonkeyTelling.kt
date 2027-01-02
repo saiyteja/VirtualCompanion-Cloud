@@ -9,7 +9,7 @@ internal interface TellingStage {
     val userIsBusy: Boolean
 
     /** Shows the first words of the reminder, with the answers if it is a question. */
-    fun say(reminder: Reminder, idea: ScreenTimeIdea?)
+    fun say(reminder: Reminder, idea: MonkeyIdea?)
 
     /** The user wants more time: lets them choose how much. */
     fun askMinutes(reminder: Reminder)
@@ -56,7 +56,7 @@ internal class MonkeyTelling(
 
     private var step = Step.NOTHING
     private var reminder: Reminder? = null
-    private var idea: ScreenTimeIdea? = null
+    private var idea: MonkeyIdea? = null
     private var isVisiting = false
     private var comesIn = false
     private var hasMoved = false
@@ -105,7 +105,7 @@ internal class MonkeyTelling(
             // good news after an unlock belong to the greeting, so it does not wait any longer than for that
             Step.WAITING -> if (isGreeting && monkey.shortenGreeting()) isGreeting = false
             else if (comesIn || !(if (r.kind.isWelcome) show.userIsBusy else show.isBusy)) {
-                val first = if (r.kind.isAtHome && !r.kind.isWelcome) MonkeyMovementController.Stage.CHEER else null
+                val first = if (r.kind == ReminderKind.PRAISE || r.kind == ReminderKind.CLOSED_LESS) MonkeyMovementController.Stage.CHEER else null
                 if (monkey.comeToTell(toMiddle = r.kind == ReminderKind.ASK, fromOutside = comesIn, first = first, goesOn = staysForNext)) {
                     comesIn = false
                     staysForNext = false
@@ -114,7 +114,7 @@ internal class MonkeyTelling(
             }
             Step.COMING -> when {
                 monkey.mayTell -> {
-                    idea = if (r.kind == ReminderKind.BREAK) words.idea(monkey.brain.dayTime) else null
+                    idea = if (r.kind == ReminderKind.BREAK || r.kind == ReminderKind.LEFT_LATE) words.idea(monkey.brain.dayTime) else null
                     hasMoved = false
                     begin(Step.SPEAKING)
                     show.say(r, idea)
@@ -129,14 +129,14 @@ internal class MonkeyTelling(
                     ReminderKind.PRAISE, ReminderKind.CLOSED_LESS, ReminderKind.OPENED_LESS -> MonkeyMovementController.Stage.LOVE
                     ReminderKind.OPENED_MORE -> MonkeyMovementController.Stage.SALUTE
                     ReminderKind.WELCOME_TODAY, ReminderKind.WELCOME_YESTERDAY -> MonkeyMovementController.Stage.CHEER
-                    ReminderKind.BREAK, ReminderKind.ASK -> idea?.move
+                    ReminderKind.BREAK, ReminderKind.ASK, ReminderKind.LEFT_LATE -> idea?.move
                 }
                 if (move != null && !hasMoved && sec > if (idea == null) PROUD_AFTER_SEC else MOVE_AFTER_SEC) {
                     hasMoved = true
                     monkey.showWhileTelling(move)
                 }
                 val most = when (r.kind) {
-                    ReminderKind.BREAK -> MESSAGE_SEC
+                    ReminderKind.BREAK, ReminderKind.LEFT_LATE -> MESSAGE_SEC
                     ReminderKind.ASK -> QUESTION_SEC
                     ReminderKind.PRAISE -> PRAISE_SEC
                     ReminderKind.OPENED_LESS, ReminderKind.OPENED_MORE, ReminderKind.CLOSED_LESS, ReminderKind.WELCOME_TODAY,

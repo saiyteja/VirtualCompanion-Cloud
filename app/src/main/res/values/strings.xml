@@ -67,8 +67,37 @@
     <string name="search">Search</string>
     <string name="back">Back</string>
     <string name="already_in">Already in your list</string>
-    <string name="group_social">Social media</string>
-    <string name="group_video">Videos</string>
+    <string name="remove_group">Remove this group</string>
+    <string name="usual_times">Back to the suggested times</string>
+    <string name="times_quiet">No times and no messages</string>
+    <string name="picture">Picture %1$d</string>
+    <string name="kind_social">Social media</string>
+    <string name="kind_short">Short videos</string>
+    <string name="kind_videos">Videos</string>
+    <string name="kind_games">Games</string>
+    <string name="kind_shopping">Shopping</string>
+    <string name="kind_news">News</string>
+    <string name="kind_movies">Movies</string>
+    <string name="sort_title">Sort my apps?</string>
+    <string name="sort_hint">Your apps go into categories with times that fit them. What you have changed yourself stays.</string>
+    <string name="sort_yes">Sort them</string>
+    <string name="sort_no">No, thanks</string>
+
+    <!-- Screen time: the ideas of the monkey -->
+    <string name="ideas">Ideas</string>
+    <string name="ideas_hint">What the monkey suggests instead of the app</string>
+    <string name="ideas_own">My own ideas</string>
+    <string name="ideas_own_hint">The monkey says them just as you write them</string>
+    <string name="ideas_ready">From the monkey</string>
+    <string name="idea_text">For example: Call mum</string>
+    <string name="idea_when">When does it fit?</string>
+    <string name="idea_add">Add idea</string>
+    <string name="idea_remove">Remove “%1$s”</string>
+    <string name="idea_all_day">All day</string>
+    <string name="time_morning">Morning</string>
+    <string name="time_day">Day</string>
+    <string name="time_evening">Evening</string>
+    <string name="time_night">Night</string>
     <string name="test_say">Say it now</string>
     <string name="test_say_hint">As if this happened at this moment</string>
     <string name="test_break">Message</string>
@@ -79,6 +108,7 @@
     <string name="test_closed_less">Left: less</string>
     <string name="test_welcome_today">Unlocked: today</string>
     <string name="test_welcome_yesterday">Unlocked: yesterday</string>
+    <string name="test_left_late">Left after full screen</string>
     <string name="test_fast">A minute lasts one second</string>
     <string name="test_fast_hint">Open one of your apps: the message comes after 15 seconds, the question after 30. Counting starts when you switch this on</string>
 
@@ -173,6 +203,11 @@
     <string name="closed_less_2">Just %2$s on %1$s until now.</string>
     <string name="closed_half">By this time yesterday it was %1$s. That is just half!</string>
     <string name="closed_before">By this time yesterday it was %1$s.</string>
+    <!-- The time was over while the app was in full screen; said on the home screen, above an idea -->
+    <string name="left_late_1">You spent %2$s on %1$s today.</string>
+    <string name="left_late_2">That was %2$s of %1$s today.</string>
+    <string name="left_late_scroll_1">%2$s of doomscrolling on %1$s today.</string>
+    <string name="left_late_scroll_2">You spent %2$s doomscrolling on %1$s today.</string>
     <!-- After an unlock: only good news -->
     <string name="welcome_today_1">%2$s less on %1$s than by this time yesterday!</string>
     <string name="welcome_today_2">So far you used %1$s %2$s less than yesterday!</string>

@@ -37,6 +37,13 @@ class CompanionPresenceTest {
     }
 
     @Test
+    fun inFullScreenItIsNeverThereAlsoNotWithSomethingToSay() {
+        for (place in CompanionPlace.entries) for (isHome in listOf(true, false, null)) {
+            assertFalse(CompanionPresence.maySee(true, place, isHome, isReminding = true, isFullScreen = true))
+        }
+    }
+
+    @Test
     fun frontAppFollowsTheNewestEntry() {
         val log = UsageLog()
         fun open(app: String, timeMs: Long) = log.on(AppEvent(app, "main", timeMs, true))

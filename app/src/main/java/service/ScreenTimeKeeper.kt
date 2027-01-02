@@ -17,7 +17,7 @@ internal class ScreenTimeKeeper(private val context: Context) {
     private val settings = ScreenTimeSettings(context)
     private val coach = ScreenTimeCoach(settings.said)
     private var saved = settings.said
-    private var groups = settings.groups.orEmpty()
+    private var groups = timed()
     private var fastSince = settings.fastSince
     private var told: Reminder? = null
 
@@ -46,7 +46,7 @@ internal class ScreenTimeKeeper(private val context: Context) {
                 onSwitch()
             },
             onGroups = {
-                groups = settings.groups.orEmpty()
+                groups = timed()
                 fastSince = settings.fastSince
                 beforeDate = null
             },
@@ -55,6 +55,12 @@ internal class ScreenTimeKeeper(private val context: Context) {
     }
 
     private var onReminder: (Reminder?) -> Unit = {}
+
+    private fun timed() = settings.groups.orEmpty().filterNot { it.isQuiet }
+
+    /** What has to be said. */
+    val reminder: Reminder?
+        get() = coach.reminder
 
     fun stop() {
         settings.stopWatching()
@@ -66,7 +72,7 @@ internal class ScreenTimeKeeper(private val context: Context) {
     }
 
     /** Must be called about once a second while the phone is used. */
-    fun look(isHome: Boolean) {
+    fun look(isHome: Boolean, isFullScreen: Boolean) {
         if (!isOn) return
         val isFast = fastSince > 0L
         if (beforeDate != LocalDate.now()) readDaysBefore()
@@ -74,7 +80,7 @@ internal class ScreenTimeKeeper(private val context: Context) {
             log, groups, if (isFast) fastSince else startOfToday(), System.currentTimeMillis(), isHome,
             if (isFast) 1_000L else 60_000L,
             // the other days were not that fast
-            before = if (isFast) null else before
+            before = if (isFast) null else before, isFullScreen = isFullScreen
         )
         tell()
     }
@@ -106,6 +112,12 @@ internal class ScreenTimeKeeper(private val context: Context) {
         tell()
     }
 
+    /** The companion is not shown any more. */
+    fun onHidden() {
+        coach.onHidden()
+        tell()
+    }
+
     private fun tell() {
         keep()
         val now = coach.reminder
@@ -128,7 +140,7 @@ internal class ScreenTimeKeeper(private val context: Context) {
         val group = groups.firstOrNull() ?: AppGroup(0, null, listOf("com.instagram.android"))
         val (minutes, before) = when (kind) {
             ReminderKind.BREAK, ReminderKind.PRAISE -> group.breakMin to 0
-            ReminderKind.ASK -> group.askMin to 0
+            ReminderKind.ASK, ReminderKind.LEFT_LATE -> group.askMin to 0
             ReminderKind.OPENED_LESS -> 20 to 45
             ReminderKind.OPENED_MORE -> 40 to 30
             ReminderKind.CLOSED_LESS -> 10 to 20
